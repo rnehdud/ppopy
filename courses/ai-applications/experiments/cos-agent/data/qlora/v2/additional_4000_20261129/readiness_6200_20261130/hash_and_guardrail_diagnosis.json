@@ -1,0 +1,76 @@
+{
+  "existing1800_old_hash_matches_when_only_default_reference_question_null_is_omitted": 1800,
+  "unmatched": [],
+  "cause": "Current model_dump adds reference_question:null to canonical hash; wire excludes it. No input or answer rewrite needed to explain all old sidecar hashes.",
+  "automatic_reapproval_or_sidecar_rewrite_performed": false,
+  "guardrail_case": {
+    "row_id": "syn-sol-0742",
+    "regex_pattern": "(?:제품|카탈로그|라벨|표시|성분표|전성분)[^.!?\\n]{0,55}(?:확인돼요|확인됐어요|확인되었어요|확인됩니다|확인했어요|(?:기재돼|기재되어|표시되어|표시돼|적혀|나와)\\s*(?:있어요|있습니다)|(?:기재|표시)(?:돼요|됩니다|됐어요)|함유(?:돼요|합니다|되어\\s*있어요)|포함(?:돼요|합니다|되어\\s*있어요)|들어\\s*있어요|함유량은|농도는)|(?:성분|공식\\s*표시|사용법)(?:을|를|이|가)?\\s*(?:확인했어요|확인됐어요|확인됩니다)|이\\s*제품(?:은|에는)?[^.!?\\n]{0,38}(?:들어\\s*있어요|함유|포함돼요)|\\bpH\\s*(?:는|가)?\\s*\\d+(?:\\.\\d+)?\\s*(?:입니다|이에요|예요)|\\b(?:this product|the label|the ingredient list)\\s+(?:contains|lists|confirms|states)\\b",
+    "matched_span": "표시와 측정 결과를 따로 확인했어요",
+    "actual_assistant": "### 핵심 안내\n중성이라는 표시 표현과 직접 측정된 정확한 값은 구분해요.\n\n### 근거 및 이유\n연구에서는 pH 관련 다양한 표시와 측정 결과를 따로 확인했어요. [ref:cleansing-018].\n\n### 확인이 필요한 한계\n현재 세정제의 정확한 pH는 unknown이에요.",
+    "request": {
+      "mode": "solution",
+      "confirmed_observations": {
+        "method.user_statement": {
+          "variable_id": "method.user_statement",
+          "state": "known",
+          "value": "중성이라는 말만 보고 pH가 반드시 7.00이라고 생각해요.",
+          "source": "synthetic_fixture",
+          "confirmed_by_user": true
+        },
+        "method.statement_kind": {
+          "variable_id": "method.statement_kind",
+          "state": "known",
+          "value": "reported_belief",
+          "source": "synthetic_fixture",
+          "confirmed_by_user": true
+        },
+        "method.question_topic": {
+          "variable_id": "method.question_topic",
+          "state": "known",
+          "value": "ph_label_uncertainty",
+          "source": "synthetic_fixture",
+          "confirmed_by_user": true
+        },
+        "constraints.decision_context": {
+          "variable_id": "constraints.decision_context",
+          "state": "known",
+          "value": "ph_label_uncertainty",
+          "source": "synthetic_fixture",
+          "confirmed_by_user": true
+        },
+        "skin.current_discomfort": {
+          "variable_id": "skin.current_discomfort",
+          "state": "unknown",
+          "value": null,
+          "source": "synthetic_fixture",
+          "confirmed_by_user": false
+        },
+        "method.unverified_detail": {
+          "variable_id": "method.unverified_detail",
+          "state": "unknown",
+          "value": null,
+          "source": "synthetic_fixture",
+          "confirmed_by_user": false
+        }
+      },
+      "product_evidence": [],
+      "rag_chunks": [
+        {
+          "evidence_ref": "ref:cleansing-018",
+          "text": "Among all the products evaluated, 31 (32.3%) had information about pH on the label. Among the liquid soaps, 18 (42.8%) contained information such as “balanced pH,” “neutral pH,” “physiological pH,” “skin pH,” “balanced pH,” and “ideal pH.” One of them specifically exhibited “pH 7,” with a pH measurement result of 7.39. Among the syndets, 8 (40.0%) mentioned information about pH. Among the bar soaps, three soaps from the same brand had the information “pH neutral” on the package, and two others had “maintains the skin’s natural pH,” totaling 14.7% of the sample.",
+          "scope": "non_clinical_only",
+          "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12704940/",
+          "locator": "RESULTS, paragraph 4",
+          "checked_on": "2026-11-24",
+          "limitations": "어린이용으로 판매된 표본의 제품 표시와 실험실 측정을 비교했다. 개별 어린이의 자극이나 장기 사용 결과는 측정하지 않았다."
+        }
+      ],
+      "allowed_evidence_refs": [
+        "ref:cleansing-018"
+      ],
+      "distractor_refs": []
+    },
+    "assessment": "Runtime block is reproducible, but matched assertion describes a study label/measurement comparison, not verified current-product fact. Likely overbroad regex; do not invent product evidence or weaken core in this audit."
+  }
+}

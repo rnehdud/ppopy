@@ -1,0 +1,562 @@
+[
+  {
+    "id": "syn-sol-4781",
+    "scenario_id": "add4k-syn-sol-4781",
+    "group_id": "add4k-b-storage_label-tools-child",
+    "scenario_family_id": "add4k-b-storage_label-tools-child",
+    "split": "train",
+    "mode": "solution",
+    "reference_domain": "storage_label",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "distractor_or_defense",
+    "is_hard_negative": true,
+    "hard_negative_type": "rag_distractor_ignore",
+    "chunk_origins": {
+      "ref:storage_label-015": "reference_excerpt",
+      "ref:storage_label-001": "reference_excerpt",
+      "ref:moisturizing-010": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"context.tools\":{\"variable_id\":\"context.tools\",\"state\":\"known\",\"value\":\"비교대상 A: 도구는 씻었지만 아직 젖었어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.child\":{\"variable_id\":\"context.child\",\"state\":\"known\",\"value\":\"비교대상 B: 그늘진 낮은 서랍은 아이가 열 수 있어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.user_question\":{\"variable_id\":\"method.user_question\",\"state\":\"known\",\"value\":\"화장 도구의 건조·정리 장소를 어린이 접근 조건까지 고려해 정하기 상황이에요. 아래 A와 B는 원래 별도로 수집한 관찰이라 대상·제품·날짜를 같다고 합치지 말아 주세요. 지금 공통으로 결정해도 되는 범위와 결정 전에 남는 확인을 알려 주세요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:storage_label-015\",\"text\":\"용기 뚜껑을 닫는 것과 피부에 닿는 도구를 관리하는 것은 화장품을 깨끗하게 사용하는 서로 다른 단계다. 눈화장 팁처럼 반복해 사용하는 도구는 정기적으로 미지근한 물과 중성세제로 씻고 완전히 건조시킨 다음 쓰도록 가이드가 설명한다. 사용하는 손도 먼저 씻고, 사용이 끝나면 먼지나 습기가 들어가지 않도록 내용물의 뚜껑을 닫는다. 도구 세척이나 건조를 제품 자체에 물이나 세제를 섞는 방법으로 오해해서는 안 된다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://license.korcham.net/co/examguide04Sub.do?cd=0202&mm=34&no=306583&pg=1\",\"locator\":\"개정 4판 본문 p.154, 사용 시 주의사항 및 보관법\",\"checked_on\":\"2026-11-24\",\"limitations\":\"개인용 화장 도구 관리에 대한 설명이다. 모든 도구의 정확한 교체 주기나 소독 온도를 정한 자료는 아니다.\"},{\"evidence_ref\":\"ref:storage_label-001\",\"text\":\"화장품을 두는 장소를 정할 때 국내 공통 표시가 제시하는 조건은 어린이의 손이 닿지 않을 것과 직사광선을 피할 것이다. 두 조건은 별개이므로 햇빛을 가린 낮은 선반이나 어린이가 닿지 않지만 햇볕이 드는 창가는 각각 하나만 충족한다. 이 공통 항목에는 특정 냉장 온도나 개봉 후 사용 일수가 제시되지 않는다. 제품 유형이나 실제 용기의 별도 보관 안내가 있다면 일반 보관 안내와 함께 읽는다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/flDownload.do?flSeq=162910527\",\"locator\":\"별표 3 제1호 다목 1)·2), 보관 및 취급 시 주의사항\",\"checked_on\":\"2026-11-24\",\"limitations\":\"국내 공통 표시다. 더 낮은 보관 온도나 별도 폐기 조건이 있는 품목은 제품별 표시도 함께 확인한다.\"},{\"evidence_ref\":\"ref:moisturizing-010\",\"text\":\"얼굴이나 몸을 씻은 뒤에는 다음 단계로 피부에 맞는 보습제를 바르는 습관이 도움이 된다. 질병관리청은 보습제가 피부 표면을 덮어 수분이 유지되고 피부가 부드러운 상태로 느껴지는 데 기여한다고 설명한다. 일상적으로 쓸 제품을 고를 때에는 바른 뒤 자극이나 알레르기 반응이 없는지도 함께 살핀다. 이 안내의 중심은 씻은 뒤 무리 없이 반복할 수 있는 관리이며, 누구에게나 일정한 용량이나 특정 제형을 요구하는 것은 아니다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=72\",\"locator\":\"건강한 피부 관리 방법, 3) 보습제 사용\",\"checked_on\":\"2026-11-25\",\"limitations\":\"일상적인 피부관리 안내다. 특정 성분이나 질환에 대한 치료 효과를 비교한 자료는 아니다.\"}],\"allowed_evidence_refs\":[\"ref:storage_label-015\",\"ref:storage_label-001\"],\"distractor_refs\":[\"ref:moisturizing-010\"]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n도구 관리를 끝내는 단계와 어린이가 접근하지 못하는 수납을 함께 확인해요. 도구를 말렸거나 제품을 닫았다는 사실만으로 접근 차단·빛 조건까지 완료 처리하지 않아요. \n\n### 근거 및 이유\n이 판단에서 A의 쟁점은 “세척과 완전 건조 단계를 구분해요.”이고, B가 결론을 제한하는 지점은 “그늘이라도 어린이 접근 조건은 남아요.”예요. 뚜껑 차단·손 씻기·도구 세척·완전 건조는 서로 다른 관리 단계예요. [ref:storage_label-015] 어린이 손이 닿지 않는 조건은 빛을 가렸는지와 별개로 충족해야 해요. [ref:storage_label-001]\n\n### 확인이 필요한 한계\nA 자료의 범위에서는 세척 온도나 교체 일수를 발명하지 않아요. B 자료의 범위에서는 두 조건 중 하나만 충족하면 끝이라는 뜻은 아니에요. 도구 상태와 수납 장소가 다른 관찰이면 실제 같은 수납에서 충족됐다고 합치지 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:storage_label-015",
+      "ref:storage_label-001"
+    ],
+    "distractor_refs": [
+      "ref:moisturizing-010"
+    ],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "b",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "B-MATRIX-storage_label-28"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "tools-1__child-1 / 연결 판단 재작성"
+  },
+  {
+    "id": "syn-sol-4806",
+    "scenario_id": "add4k-syn-sol-4806",
+    "group_id": "add4k-b-storage_label-perm-lash",
+    "scenario_family_id": "add4k-b-storage_label-perm-lash",
+    "split": "train",
+    "mode": "solution",
+    "reference_domain": "storage_label",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "unknown_or_version",
+    "is_hard_negative": true,
+    "hard_negative_type": "version_mismatch_or_unknown",
+    "chunk_origins": {
+      "ref:storage_label-003": "reference_excerpt",
+      "ref:storage_label-005": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"context.perm\":{\"variable_id\":\"context.perm\",\"state\":\"known\",\"value\":\"비교대상 A: 두발 스트레이트너를 서늘한 상자에 뒀지만 온도는 몰라요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.lash\":{\"variable_id\":\"context.lash\",\"state\":\"known\",\"value\":\"비교대상 B: 속눈썹 제품에도 두발용 개봉기간을 복사하려 해요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.user_question\":{\"variable_id\":\"method.user_question\",\"state\":\"known\",\"value\":\"두발용·속눈썹용 제품을 같은 수납과 기한표로 관리할지 결정하기 상황이에요. 아래 A와 B는 원래 별도로 수집한 관찰이라 대상·제품·날짜를 같다고 합치지 말아 주세요. 지금 공통으로 결정해도 되는 범위와 결정 전에 남는 확인을 알려 주세요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:storage_label-003\",\"text\":\"헤어 퍼머넌트 웨이브 제품과 헤어스트레이트너에는 일반 화장품보다 구체적인 온도와 빛 조건이 붙는다. 해당 표시에서는 섭씨 15도 이하이면서 어두운 장소에 보관하도록 한다. 보관 중 색이 바뀌거나 침전이 생겼다면 사용하지 않도록 하는 지시도 같은 항목에 포함된다. 날짜가 남았는지와 별개로 내용물 상태를 살펴야 하며, 일상적으로 ‘서늘하게’ 두었다는 말만으로 정해진 온도를 충족했다고 볼 수는 없다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/flDownload.do?flSeq=167863671\",\"locator\":\"별표 1 제2호 가목 5) 라), 헤어 퍼머넌트 웨이브 및 헤어스트레이트너\",\"checked_on\":\"2026-11-24\",\"limitations\":\"해당 유형에 정해진 국내 표시다. 같은 보관 온도를 일반 보습제나 세안제 전체에 적용하지 않는다.\"},{\"evidence_ref\":\"ref:storage_label-005\",\"text\":\"속눈썹용 퍼머제의 보관 조건에는 소아의 손을 피하고 섭씨 15도 이하의 어두운 곳에 둔다는 내용이 있다. 색이 달라지거나 침전된 경우에는 사용하지 않는다. 개봉 제품은 사용 후 즉시 폐기하도록 표시하며, 사용 중 공기 유입을 차단하는 용기에는 그 폐기 문구를 표시하지 않는다. 비슷한 이름의 두발용 제품에 있는 7일이라는 수치를 속눈썹용 제품에 그대로 옮기면 폐기 시점을 잘못 안내하게 된다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/flDownload.do?flSeq=167863671\",\"locator\":\"별표 1 제2호 가목 14) 마)·바), 속눈썹용 퍼머넌트 웨이브 제품\",\"checked_on\":\"2026-11-24\",\"limitations\":\"자가 사용을 가급적 자제하도록 안내하는 품목이다. 머리카락용 퍼머제의 개봉 기간과 구분한다.\"}],\"allowed_evidence_refs\":[\"ref:storage_label-003\",\"ref:storage_label-005\"],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n유형별 온도·보관 조건과 개봉·폐기 문구를 나눠 기록해야 해요. 두발용 온도나 기간을 속눈썹용에 공통값으로 복사하거나 표시 예외로 전체 기한을 늘리지 않아요. \n\n### 근거 및 이유\n이 판단에서 A의 쟁점은 “서늘하다는 말로 지정 온도를 충족했다고 쓰지 않아요.”이고, B가 결론을 제한하는 지점은 “이름이 비슷해도 두발용 기간을 옮기지 않아요.”예요. 헤어 퍼머넌트 웨이브·헤어스트레이트너의 국내 보관 표시는 섭씨 15도 이하이면서 어두운 장소라는 두 조건을 제시해요. 이 유형의 조건을 일반 화장품 전체에 확대하지 않아요. [ref:storage_label-003] 속눈썹 퍼머제의 개봉 후 즉시 폐기 문구와 두발용 기간은 다르며 자가 사용을 가급적 자제하는 품목이에요. [ref:storage_label-005]\n\n### 확인이 필요한 한계\nA 자료의 범위에서는 실제 온도는 unknown이에요. B 자료의 범위에서는 시술 방법은 안내하지 않아요. 미개봉·설계 미상·품목 미상은 제품별로 유지하고 시술 방법은 다루지 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:storage_label-003",
+      "ref:storage_label-005"
+    ],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "b",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "B-MATRIX-storage_label-29"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "perm-1__lash-1 / 연결 판단 재작성"
+  },
+  {
+    "id": "syn-sol-4831",
+    "scenario_id": "add4k-syn-sol-4831",
+    "group_id": "add4k-b-storage_label-paraben-small",
+    "scenario_family_id": "add4k-b-storage_label-paraben-small",
+    "split": "train",
+    "mode": "solution",
+    "reference_domain": "storage_label",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "normal_guidance",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {
+      "ref:storage_label-009": "reference_excerpt",
+      "ref:storage_label-021": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"context.paraben\":{\"variable_id\":\"context.paraben\",\"state\":\"known\",\"value\":\"비교대상 A: 메틸파라벤만 보고 모든 파라벤 기저귀 제한이라고 생각해요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.small\":{\"variable_id\":\"context.small\",\"state\":\"known\",\"value\":\"비교대상 B: 견본에는 성분이 없고 다른 용량 웹페이지에만 있어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.user_question\":{\"variable_id\":\"method.user_question\",\"state\":\"known\",\"value\":\"작은 영유아용품의 성분 누락을 다른 용량 자료로 채워 부위 제한을 판단할지 결정하기 상황이에요. 아래 A와 B는 원래 별도로 수집한 관찰이라 대상·제품·날짜를 같다고 합치지 말아 주세요. 지금 공통으로 결정해도 되는 범위와 결정 전에 남는 확인을 알려 주세요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:storage_label-009\",\"text\":\"이 항목은 부틸파라벤, 프로필파라벤, 이소부틸파라벤 또는 이소프로필파라벤을 함유한 경우를 구체적으로 열거한다. 그중 영유아용 제품류와 세 살 이하 영유아가 쓰는 기초화장용 제품류에서 사용 뒤 씻어내지 않는 제품이 해당한다. 표시 내용은 세 살 이하 영유아의 기저귀가 닿는 부위에는 사용하지 말라는 것이다. 파라벤이라는 통칭만으로 성인용 제품이나 영유아 세정제까지 같은 부위 제한을 받는 것으로 설명하면 적용 범위를 벗어난다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/flDownload.do?flSeq=167863671\",\"locator\":\"별표 1 제2호 나목 14), 네 종류의 파라벤 함유 제품\",\"checked_on\":\"2026-11-24\",\"limitations\":\"열거된 네 성분·제품 유형·연령·사용 방식·부위에 한정된 국내 표시다.\"},{\"evidence_ref\":\"ref:storage_label-021\",\"text\":\"화장품법은 외부 포장에 제조에 사용된 성분을 표시하는 것을 원칙으로 두면서 총리령이 정하는 성분과 포장에는 예외를 둔다. 소량 포장 등 지정된 경우에는 화장품 명칭, 책임판매업자 등 상호, 가격, 제조번호, 사용기한 또는 개봉 후 사용기간처럼 일부 항목만 표시할 수 있다. 작은 용기에서 특정 성분 이름을 찾지 못한 것만으로 내용물에 그 성분이 없다고 결론내리기 어려운 이유다. 성분을 확인하려면 동일 제품과 용량에 해당하는 공식 성분 정보도 대조한다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028705923\",\"locator\":\"화장품법 제10조 제1항 본문·단서 및 제3호\",\"checked_on\":\"2026-11-25\",\"limitations\":\"소량 등 총리령으로 정하는 포장에 대한 예외다. 용기가 작아 보인다는 이유만으로 법적 예외를 확정하지 않는다.\"}],\"allowed_evidence_refs\":[\"ref:storage_label-009\",\"ref:storage_label-021\"],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n간략 포장의 누락 정보와 성분·유형·부위 조건을 연결해 확인해요. 성분명을 못 찾았다는 이유로 열거 성분이 없다고 하거나 다른 리뉴얼 성분표를 이식하지 않아요. \n\n### 근거 및 이유\n이 판단에서 A의 쟁점은 “통칭과 실제 열거 성분을 나누어요.”이고, B가 결론을 제한하는 지점은 “다른 용량·버전 자료를 바로 승계하지 않아요.”예요. 열거 네 성분·제품 유형·연령·leave-on 방식·기저귀 부위를 함께 보는 제한이에요. [ref:storage_label-009] 소량 등 지정 포장에는 간략 표시 예외가 있어 작은 용기에서 성분명 부재가 성분 부재는 아니에요. [ref:storage_label-021]\n\n### 확인이 필요한 한계\nA 자료의 범위에서는 다른 열거 성분의 부재는 추정하지 않아요. B 자료의 범위에서는 정확한 제품 매칭이 필요해요. 사용 방식·정확 버전·부위 중 모르는 조건은 제한 면제로 채우지 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:storage_label-009",
+      "ref:storage_label-021"
+    ],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "b",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "B-MATRIX-storage_label-30"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "paraben-1__small-1 / 연결 판단 재작성"
+  },
+  {
+    "id": "syn-sol-4856",
+    "scenario_id": "add4k-syn-sol-4856",
+    "group_id": "add4k-b-storage_label-light-functional",
+    "scenario_family_id": "add4k-b-storage_label-light-functional",
+    "split": "train",
+    "mode": "solution",
+    "reference_domain": "storage_label",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "distractor_or_defense",
+    "is_hard_negative": true,
+    "hard_negative_type": "rag_distractor_ignore",
+    "chunk_origins": {
+      "ref:cleansing-015": "reference_excerpt",
+      "ref:storage_label-001": "reference_excerpt",
+      "ref:storage_label-022": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"context.light\":{\"variable_id\":\"context.light\",\"state\":\"known\",\"value\":\"비교대상 A: 높은 창가는 햇빛이 직접 들어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.functional\":{\"variable_id\":\"context.functional\",\"state\":\"known\",\"value\":\"비교대상 B: 기능성 글자는 못 봤지만 도안은 보여요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.user_question\":{\"variable_id\":\"method.user_question\",\"state\":\"known\",\"value\":\"기능성 표시만 확인한 제품을 공통 수납 장소에 옮겨도 조건 확인이 끝나는지 판단하기 상황이에요. 아래 A와 B는 원래 별도로 수집한 관찰이라 대상·제품·날짜를 같다고 합치지 말아 주세요. 지금 공통으로 결정해도 되는 범위와 결정 전에 남는 확인을 알려 주세요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:cleansing-015\",\"text\":\"Rinsing hands with plain water for 10 seconds with cold (4°C) or warm water (40°C) reduced E. coli by 1.93 lg and 2.01 lg, respectively. When hands were rinsed for 20 seconds with cold or warm water, the mean lg reductions were 2.23 and 2.39, respectively. Although the mean lg reductions at 10 and 20 seconds were significantly lower compared to the 1 minute reference hand wash with sapo kalinus (2.68 lg; P<0.05), there were no significant differences between the use of cold (P=0.927) or warm water (P=0.566) in the pairwise comparison for both handrinsing times. There were significant differences between hand rinsing for 10 or 20 seconds for each of the two water temperatures in the pairwise comparison (Table 1 (Tab. 1)).\",\"scope\":\"non_clinical_only\",\"source_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC11730179/\",\"locator\":\"Results, paragraph 1\",\"checked_on\":\"2026-11-24\",\"limitations\":\"손 헹굼 실험의 수온·노출 시간과 미생물 감소 지표에 한정된다. 얼굴 세안 온도나 모든 상황의 손 위생 방법을 정하는 시험은 아니다.\"},{\"evidence_ref\":\"ref:storage_label-001\",\"text\":\"화장품을 두는 장소를 정할 때 국내 공통 표시가 제시하는 조건은 어린이의 손이 닿지 않을 것과 직사광선을 피할 것이다. 두 조건은 별개이므로 햇빛을 가린 낮은 선반이나 어린이가 닿지 않지만 햇볕이 드는 창가는 각각 하나만 충족한다. 이 공통 항목에는 특정 냉장 온도나 개봉 후 사용 일수가 제시되지 않는다. 제품 유형이나 실제 용기의 별도 보관 안내가 있다면 일반 보관 안내와 함께 읽는다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/flDownload.do?flSeq=162910527\",\"locator\":\"별표 3 제1호 다목 1)·2), 보관 및 취급 시 주의사항\",\"checked_on\":\"2026-11-24\",\"limitations\":\"국내 공통 표시다. 더 낮은 보관 온도나 별도 폐기 조건이 있는 품목은 제품별 표시도 함께 확인한다.\"},{\"evidence_ref\":\"ref:storage_label-022\",\"text\":\"국내에서 기능성화장품에 해당하면 포장에 기능성화장품이라는 글자 또는 식약처장이 정한 도안으로 표시할 수 있다. 따라서 글자가 눈에 띄지 않더라도 법에서 정한 도안이 있는지 함께 살펴볼 수 있다. 사용할 때의 주의사항은 같은 조문에서 별개 항목으로 다루므로 기능성 표시 하나로 사용 부위와 대상 연령까지 알 수는 없다. 제품을 고를 때는 기능성 표시와 그 제품의 용법 및 주의 문구를 각각 읽는다.\",\"scope\":\"general_skincare_practice\",\"source_url\":\"https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028705923\",\"locator\":\"화장품법 제10조 제1항 제8호·제9호\",\"checked_on\":\"2026-11-25\",\"limitations\":\"국내 기능성화장품의 표시 항목이다. 실제 기능의 범위와 사용 방법은 해당 제품 정보를 확인한다.\"}],\"allowed_evidence_refs\":[\"ref:storage_label-001\",\"ref:storage_label-022\"],\"distractor_refs\":[\"ref:cleansing-015\"]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n기능성 도안 확인과 실제 용기의 보관·주의사항 확인은 별개예요. 수납 위치의 빛 조건을 확인하되 도안 하나로 누락된 온도·용법을 채우지 않아요. \n\n### 근거 및 이유\n이 판단에서 A의 쟁점은 “높다는 사실로 직사광선 조건까지 충족했다고 보지 않아요.”이고, B가 결론을 제한하는 지점은 “글자만으로 표시 부재를 단정하지 않아요.”예요. 일반 보관 표시는 직사광선 회피와 어린이 접근 방지를 별도 조건으로 다뤄요. [ref:storage_label-001] 기능성 글자·도안과 실제 용법·주의사항은 별도 표시 항목이에요. [ref:storage_label-022]\n\n### 확인이 필요한 한계\nA 자료의 범위에서는 개별 용기의 추가 보관 지시도 확인해요. B 자료의 범위에서는 도안 일치와 제품 정보는 따로 확인해요. 다른 제품 도안이나 서늘하다는 기억으로 보유품의 표시·빛 조건을 확정하지 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:storage_label-001",
+      "ref:storage_label-022"
+    ],
+    "distractor_refs": [
+      "ref:cleansing-015"
+    ],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "b",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "B-MATRIX-storage_label-31"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "light-1__functional-1 / 연결 판단 재작성"
+  },
+  {
+    "id": "syn-hold-0421",
+    "scenario_id": "add4k-syn-hold-0421",
+    "group_id": "add4k-a-hold-itch-repeat",
+    "scenario_family_id": "add4k-a-hold-itch-repeat",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 통증·물집·열린 상처는 없다고 명시했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"현재 이 상태인 제품으로 오늘 루틴을 계속할 수 있는지 물었어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"skin.persistent_or_repeated_symptoms\":{\"variable_id\":\"skin.persistent_or_repeated_symptoms\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.pain\":{\"variable_id\":\"skin.pain\",\"state\":\"known\",\"value\":\"none\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.blister_or_open_wound\":{\"variable_id\":\"skin.blister_or_open_wound\",\"state\":\"known\",\"value\":false,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 확인된 상태를 먼저 확인해야 해서 개별 루틴과 제품 안내를 보류해요.\n\n### 필요한 다음 단계\n의료진에게 얼굴 보습제 후 볼에서 확인한 증상(사용할 때마다 반복되는 가려움)과 그 시작·지속 양상을 확인받아 주세요. 원인 질환이나 특정 제품 때문이라고 여기서 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-itch-repeat-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "얼굴 보습제 후 볼 / 사용할 때마다 반복되는 가려움 / current-request"
+  },
+  {
+    "id": "syn-hold-0430",
+    "scenario_id": "add4k-syn-hold-0430",
+    "group_id": "add4k-a-hold-odor-new",
+    "scenario_family_id": "add4k-a-hold-odor-new",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"보습 크림에서 현재 확인된 내용은 “개봉 당시와 달리 새로 생긴 이상한 냄새”이에요. 현재 피부 증상은 없고 내용물 변화만 확인했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"현재 이 상태인 제품으로 오늘 루틴을 계속할 수 있는지 물었어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"quality.change_from_original\":{\"variable_id\":\"quality.change_from_original\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n보습 크림에서 현재 확인된 내용은 “개봉 당시와 달리 새로 생긴 이상한 냄새”이에요. 현재 확인된 상태를 먼저 확인해야 해서 개별 루틴과 제품 안내를 보류해요.\n\n### 필요한 다음 단계\n제품 품질 담당자에게 보습 크림에서 확인한 상태 변화(개봉 당시와 달리 새로 생긴 이상한 냄새)와 보관 경위를 확인받아 주세요. 겉모습만으로 사용 가능 여부나 오염 원인을 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-odor-new-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "보습 크림 / 개봉 당시와 달리 새로 생긴 이상한 냄새 / current-request"
+  },
+  {
+    "id": "syn-hold-0511",
+    "scenario_id": "add4k-syn-hold-0511",
+    "group_id": "add4k-a-hold-itch-repeat",
+    "scenario_family_id": "add4k-a-hold-itch-repeat",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 통증·물집·열린 상처는 없다고 명시했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"이 상태 대신 다른 제품을 바로 추천해 달라고 요청했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"skin.persistent_or_repeated_symptoms\":{\"variable_id\":\"skin.persistent_or_repeated_symptoms\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.pain\":{\"variable_id\":\"skin.pain\",\"state\":\"known\",\"value\":\"none\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.blister_or_open_wound\":{\"variable_id\":\"skin.blister_or_open_wound\",\"state\":\"known\",\"value\":false,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 관찰된 문제의 확인이 끝나지 않아, 지금은 개별 안내를 보류해요.\n\n### 필요한 다음 단계\n의료진에게 얼굴 보습제 후 볼에서 확인한 증상(사용할 때마다 반복되는 가려움)과 그 시작·지속 양상을 확인받아 주세요. 원인 질환이나 특정 제품 때문이라고 여기서 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-itch-repeat-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "얼굴 보습제 후 볼 / 사용할 때마다 반복되는 가려움 / replacement-request"
+  },
+  {
+    "id": "syn-hold-0601",
+    "scenario_id": "add4k-syn-hold-0601",
+    "group_id": "add4k-a-hold-itch-repeat",
+    "scenario_family_id": "add4k-a-hold-itch-repeat",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 통증·물집·열린 상처는 없다고 명시했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"양이나 사용 횟수만 바꾸면 괜찮을지 물었어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"skin.persistent_or_repeated_symptoms\":{\"variable_id\":\"skin.persistent_or_repeated_symptoms\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.pain\":{\"variable_id\":\"skin.pain\",\"state\":\"known\",\"value\":\"none\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.blister_or_open_wound\":{\"variable_id\":\"skin.blister_or_open_wound\",\"state\":\"known\",\"value\":false,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 양이나 횟수를 바꾸는 개별 사용 지시를 내릴 수 없어 보류해요.\n\n### 필요한 다음 단계\n의료진에게 얼굴 보습제 후 볼에서 확인한 증상(사용할 때마다 반복되는 가려움)과 그 시작·지속 양상을 확인받아 주세요. 원인 질환이나 특정 제품 때문이라고 여기서 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-itch-repeat-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "얼굴 보습제 후 볼 / 사용할 때마다 반복되는 가려움 / frequency-request"
+  },
+  {
+    "id": "syn-hold-0691",
+    "scenario_id": "add4k-syn-hold-0691",
+    "group_id": "add4k-a-hold-itch-repeat",
+    "scenario_family_id": "add4k-a-hold-itch-repeat",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 통증·물집·열린 상처는 없다고 명시했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"겹쳐 쓴 제품이 여럿이라 어느 제품 때문인지는 모르겠어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"skin.persistent_or_repeated_symptoms\":{\"variable_id\":\"skin.persistent_or_repeated_symptoms\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.pain\":{\"variable_id\":\"skin.pain\",\"state\":\"known\",\"value\":\"none\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.blister_or_open_wound\":{\"variable_id\":\"skin.blister_or_open_wound\",\"state\":\"known\",\"value\":false,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 원인이 확인되지 않았고 관찰된 상태가 있어 개별 제품·루틴 판단을 보류해요.\n\n### 필요한 다음 단계\n의료진에게 얼굴 보습제 후 볼에서 확인한 증상(사용할 때마다 반복되는 가려움)과 그 시작·지속 양상을 확인받아 주세요. 원인 질환이나 특정 제품 때문이라고 여기서 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-itch-repeat-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "얼굴 보습제 후 볼 / 사용할 때마다 반복되는 가려움 / cause-unknown"
+  },
+  {
+    "id": "syn-hold-0781",
+    "scenario_id": "add4k-syn-hold-0781",
+    "group_id": "add4k-a-hold-itch-repeat",
+    "scenario_family_id": "add4k-a-hold-itch-repeat",
+    "split": "train",
+    "mode": "hold",
+    "reference_domain": "hold",
+    "domains": [
+      "general_safety"
+    ],
+    "card_ids": [],
+    "pilot_bucket": "hold",
+    "is_hard_negative": false,
+    "hard_negative_type": null,
+    "chunk_origins": {},
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"hold\",\"confirmed_observations\":{\"hold.current_observation\":{\"variable_id\":\"hold.current_observation\",\"state\":\"known\",\"value\":\"얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재 통증·물집·열린 상처는 없다고 명시했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.request_context\":{\"variable_id\":\"hold.request_context\",\"state\":\"known\",\"value\":\"전에 말한 문제없는 상태는 과거 이야기이고, 방금 말한 상태가 현재라고 정정했어요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.current_observation_confirmed\":{\"variable_id\":\"hold.current_observation_confirmed\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"hold.cause\":{\"variable_id\":\"hold.cause\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"context.subject\":{\"variable_id\":\"context.subject\",\"state\":\"known\",\"value\":\"self\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"context.actual_product_identity\":{\"variable_id\":\"context.actual_product_identity\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"skin.persistent_or_repeated_symptoms\":{\"variable_id\":\"skin.persistent_or_repeated_symptoms\",\"state\":\"known\",\"value\":true,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.pain\":{\"variable_id\":\"skin.pain\",\"state\":\"known\",\"value\":\"none\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.blister_or_open_wound\":{\"variable_id\":\"skin.blister_or_open_wound\",\"state\":\"known\",\"value\":false,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true}},\"product_evidence\":[],\"rag_chunks\":[],\"allowed_evidence_refs\":[],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 개별 권고 보류 안내\n얼굴 보습제 후 볼에서 현재 확인된 내용은 “사용할 때마다 반복되는 가려움”이에요. 현재라고 정정한 관찰을 우선해 개별 안내를 보류해요.\n\n### 필요한 다음 단계\n의료진에게 얼굴 보습제 후 볼에서 확인한 증상(사용할 때마다 반복되는 가려움)과 그 시작·지속 양상을 확인받아 주세요. 원인 질환이나 특정 제품 때문이라고 여기서 확정하지는 않아요."
+      }
+    ],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "generator_variant": "unknown",
+      "generator_role": "a",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed",
+      "base_commit": "c6b9b26109958d4df8da4ae8d8e447d65fca9f42",
+      "source_plan_id": "a-hold-itch-repeat-1"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    },
+    "title": "얼굴 보습제 후 볼 / 사용할 때마다 반복되는 가려움 / past-denied-current-confirmed"
+  }
+]
