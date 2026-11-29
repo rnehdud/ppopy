@@ -1,0 +1,123 @@
+{
+  "checked_utc": "2026-11-28T13:06:41.163484+00:00",
+  "metadata": [
+    {
+      "meta": {
+        "http": 200,
+        "content_type": "text/event-stream"
+      }
+    }
+  ],
+  "status": {
+    "status": "RUNNING",
+    "failureMessage": null
+  },
+  "training_confirmed": true,
+  "events": [
+    {
+      "event": "AUTHORIZED_TRAINING_START",
+      "rows": 980,
+      "train": 882,
+      "val": 98,
+      "maximum_epochs": 3,
+      "learning_rate": 5e-05,
+      "GPUs": 2
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "모델 준비",
+      "epoch": 0,
+      "max_epochs": 3,
+      "optimizer_attempts": 0,
+      "elapsed_s": 0.001150369644165039,
+      "remaining_s_estimate": null,
+      "estimated_finish_kst": null,
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": true,
+      "timestamp_utc": "2026-11-28T13:05:02.493362+00:00"
+    },
+    {
+      "event": "GPU_MODEL_CONFIRMED",
+      "rank": 0,
+      "world_size": 2,
+      "gpu": "Tesla T4",
+      "dtype": "torch.float16",
+      "allocated_mib": 2669.51171875
+    },
+    {
+      "event": "GPU_MODEL_CONFIRMED",
+      "rank": 1,
+      "world_size": 2,
+      "gpu": "Tesla T4",
+      "dtype": "torch.float16",
+      "allocated_mib": 2669.51171875
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 1,
+      "microbatches": 4,
+      "optimizer_attempts": 1,
+      "optimizer_updates": 1,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 4.593703746795654,
+      "running_train_token_loss": 1.3189059464904898,
+      "learning_rate": 5e-06,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 1,
+      "max_epochs": 3,
+      "optimizer_attempts": 1,
+      "elapsed_s": 93.72519063949585,
+      "remaining_s_estimate": 7510.682810805217,
+      "estimated_finish_kst": "2026-11-29T00:11:46.900180+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": true,
+      "timestamp_utc": "2026-11-28T13:06:36.217399+00:00"
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 1,
+      "microbatches": 8,
+      "optimizer_attempts": 2,
+      "optimizer_updates": 2,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 4.127974987030029,
+      "running_train_token_loss": 1.398172613492512,
+      "learning_rate": 1e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 1,
+      "max_epochs": 3,
+      "optimizer_attempts": 2,
+      "elapsed_s": 102.84316849708557,
+      "remaining_s_estimate": 7640.988673481242,
+      "estimated_finish_kst": "2026-11-29T00:14:06.324020+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": true,
+      "timestamp_utc": "2026-11-28T13:06:45.335376+00:00"
+    },
+    {
+      "event": "TRAINING_CONFIRMED",
+      "epoch": 1,
+      "optimizer_updates": 2,
+      "gpu_training": true,
+      "nonzero_parameter_change": true,
+      "world_size": 2,
+      "train_rows": 882,
+      "val_rows": 98,
+      "initial_learning_rate": 5e-05,
+      "maximum_epochs": 3
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "checked_utc": "2026-11-28T17:22:31.631078+00:00",
+  "status": {
+    "status": "RUNNING",
+    "failureMessage": null
+  },
+  "resume_verified": [
+    {
+      "event": "RESUME_VERIFIED",
+      "resumed_from_epoch": 2,
+      "start_epoch": 3,
+      "optimizer_updates_restored": 222,
+      "optimizer_state_entries": 504,
+      "scheduler_last_epoch_restored": 222,
+      "starting_learning_rates": [
+        1.3208380698304181e-05
+      ],
+      "remaining_optimizer_steps": 333,
+      "scaler_restored": true,
+      "random_states_restored": true,
+      "source_checkpoint_sha256": "9062e005a311b52d5aed876d8217f7e7f77e3612d820febc0f4247eb8881babe",
+      "maximum_epochs": 5,
+      "early_stopping_enabled": false
+    }
+  ],
+  "training_confirmed": [
+    {
+      "event": "TRAINING_CONFIRMED",
+      "epoch": 3,
+      "optimizer_updates": 223,
+      "gpu_training": true,
+      "nonzero_parameter_change": true,
+      "world_size": 2,
+      "train_rows": 882,
+      "val_rows": 98,
+      "initial_learning_rate": 5e-05,
+      "maximum_epochs": 5,
+      "resumed_from_epoch": 2,
+      "resume_learning_rate": 1.3208380698304181e-05
+    }
+  ],
+  "events": [
+    {
+      "event": "AUTHORIZED_TRAINING_START",
+      "rows": 980,
+      "train": 882,
+      "val": 98,
+      "maximum_epochs": 5,
+      "learning_rate": 5e-05,
+      "GPUs": 2
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "모델 준비",
+      "epoch": 0,
+      "max_epochs": 5,
+      "optimizer_attempts": 0,
+      "elapsed_s": 0.0014920234680175781,
+      "remaining_s_estimate": null,
+      "estimated_finish_kst": null,
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:20:34.615486+00:00"
+    },
+    {
+      "event": "GPU_MODEL_CONFIRMED",
+      "rank": 0,
+      "world_size": 2,
+      "gpu": "Tesla T4",
+      "dtype": "torch.float16",
+      "allocated_mib": 2669.51171875
+    },
+    {
+      "event": "GPU_MODEL_CONFIRMED",
+      "rank": 1,
+      "world_size": 2,
+      "gpu": "Tesla T4",
+      "dtype": "torch.float16",
+      "allocated_mib": 2669.51171875
+    },
+    {
+      "event": "RESUME_VERIFIED",
+      "resumed_from_epoch": 2,
+      "start_epoch": 3,
+      "optimizer_updates_restored": 222,
+      "optimizer_state_entries": 504,
+      "scheduler_last_epoch_restored": 222,
+      "starting_learning_rates": [
+        1.3208380698304181e-05
+      ],
+      "remaining_optimizer_steps": 333,
+      "scaler_restored": true,
+      "random_states_restored": true,
+      "source_checkpoint_sha256": "9062e005a311b52d5aed876d8217f7e7f77e3612d820febc0f4247eb8881babe",
+      "maximum_epochs": 5,
+      "early_stopping_enabled": false
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 4,
+      "optimizer_attempts": 223,
+      "optimizer_updates": 223,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.38191771507263184,
+      "running_train_token_loss": 0.0005837186661230942,
+      "learning_rate": 1.3208086799618608e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 223,
+      "elapsed_s": 74.12934708595276,
+      "remaining_s_estimate": 6977.809850369231,
+      "estimated_finish_kst": "2026-11-29T04:18:06.553160+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:21:48.743337+00:00"
+    },
+    {
+      "event": "TRAINING_CONFIRMED",
+      "epoch": 3,
+      "optimizer_updates": 223,
+      "gpu_training": true,
+      "nonzero_parameter_change": true,
+      "world_size": 2,
+      "train_rows": 882,
+      "val_rows": 98,
+      "initial_learning_rate": 5e-05,
+      "maximum_epochs": 5,
+      "resumed_from_epoch": 2,
+      "resume_learning_rate": 1.3208380698304181e-05
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 8,
+      "optimizer_attempts": 224,
+      "optimizer_updates": 224,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.21161390841007233,
+      "running_train_token_loss": 0.0007753662246560031,
+      "learning_rate": 1.3207205129719952e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 224,
+      "elapsed_s": 82.19552898406982,
+      "remaining_s_estimate": 6725.719418927497,
+      "estimated_finish_kst": "2026-11-29T04:14:02.528906+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:21:56.809518+00:00"
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 12,
+      "optimizer_attempts": 225,
+      "optimizer_updates": 225,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.06310027092695236,
+      "running_train_token_loss": 0.0018014129109872156,
+      "learning_rate": 1.3205735767080098e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 225,
+      "elapsed_s": 90.04701709747314,
+      "remaining_s_estimate": 6613.106037248997,
+      "estimated_finish_kst": "2026-11-29T04:12:17.767018+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:22:04.661005+00:00"
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 16,
+      "optimizer_attempts": 226,
+      "optimizer_updates": 226,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.10765541344881058,
+      "running_train_token_loss": 0.0018720701434576416,
+      "learning_rate": 1.3203678842477757e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 226,
+      "elapsed_s": 100.22543168067932,
+      "remaining_s_estimate": 6742.953604562123,
+      "estimated_finish_kst": "2026-11-29T04:14:37.793001+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:22:14.839421+00:00"
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 20,
+      "optimizer_attempts": 227,
+      "optimizer_updates": 227,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.03689469397068024,
+      "running_train_token_loss": 0.001659486026249709,
+      "learning_rate": 1.3201034538986826e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 227,
+      "elapsed_s": 108.78071594238281,
+      "remaining_s_estimate": 6711.0464206394945,
+      "estimated_finish_kst": "2026-11-29T04:14:14.441095+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:22:23.394705+00:00"
+    },
+    {
+      "event": "TRAIN_STEP",
+      "epoch": 3,
+      "microbatches": 24,
+      "optimizer_attempts": 228,
+      "optimizer_updates": 228,
+      "fp16_update_skipped": false,
+      "grad_scale": 16384.0,
+      "grad_norm": 0.03258214518427849,
+      "running_train_token_loss": 0.0014750636959805128,
+      "learning_rate": 1.3197803091960101e-05,
+      "samples_in_update": 8
+    },
+    {
+      "event": "PROGRESS",
+      "phase": "학습",
+      "epoch": 3,
+      "max_epochs": 5,
+      "optimizer_attempts": 228,
+      "elapsed_s": 118.34250259399414,
+      "remaining_s_estimate": 6741.391592195247,
+      "estimated_finish_kst": "2026-11-29T04:14:54.348053+09:00",
+      "eta_is_estimate": true,
+      "eta_raw_rate_provisional": true,
+      "may_finish_earlier_with_early_stopping": false,
+      "timestamp_utc": "2026-11-28T17:22:32.956492+00:00"
+    }
+  ]
+}
