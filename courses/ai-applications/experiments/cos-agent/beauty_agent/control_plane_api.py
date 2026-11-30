@@ -33,6 +33,8 @@ def build_hub_from_env() -> ControlPlaneV3:
     """Construct ControlPlaneV3 from environment variables for zero-code team wiring."""
     fixture_raw = os.environ.get("PPOPY_AFA_FIXTURE", "").strip()
     fixture_path = Path(fixture_raw) if fixture_raw else None
+    catalog_raw = os.environ.get("PPOPY_LOCAL_CATALOG_PATH", "").strip()
+    local_catalog_path = Path(catalog_raw) if catalog_raw else None
     base_url = os.environ.get("PPOPY_SLM_BASE_URL", "").strip()
     model = os.environ.get("PPOPY_SLM_MODEL", "qwen3-4b-instruct").strip() or "qwen3-4b-instruct"
     api_key = os.environ.get("PPOPY_SLM_API_KEY", "").strip() or None
@@ -43,8 +45,9 @@ def build_hub_from_env() -> ControlPlaneV3:
             model=model,
             api_key=api_key,
             fixture_path=fixture_path,
+            local_catalog_path=local_catalog_path,
         )
-    return ControlPlaneV3(fixture_path=fixture_path)
+    return ControlPlaneV3(fixture_path=fixture_path, local_catalog_path=local_catalog_path)
 
 
 def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
@@ -81,6 +84,7 @@ def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
             "persistence": "none",
             "slm_configured": slm_configured,
             "rag_configured": runtime_hub.retriever is not None,
+            "local_catalog_loaded": runtime_hub.local_catalog is not None,
         }
 
     @app.post("/v3/turns", response_model=RuntimeTurnResponseV3)

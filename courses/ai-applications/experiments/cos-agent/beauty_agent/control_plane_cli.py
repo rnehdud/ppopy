@@ -38,6 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--slm-base-url", type=str, default=None, help="OpenAI-compatible SLM base URL")
     parser.add_argument("--slm-model", type=str, default="qwen3-4b-instruct", help="SLM model name")
     parser.add_argument("--api-key", type=str, default=None, help="Optional Bearer API key")
+    parser.add_argument(
+        "--local-catalog",
+        type=Path,
+        default=None,
+        help="Optional local CSV/JSON/JSONL catalog export path",
+    )
     args = parser.parse_args(argv)
 
     if args.slm_base_url:
@@ -46,9 +52,10 @@ def main(argv: list[str] | None = None) -> int:
             model=args.slm_model,
             api_key=args.api_key,
             fixture_path=args.fixture,
+            local_catalog_path=args.local_catalog,
         )
     else:
-        hub = ControlPlaneV3(fixture_path=args.fixture)
+        hub = ControlPlaneV3(fixture_path=args.fixture, local_catalog_path=args.local_catalog)
 
     request_id = f"cli-{uuid.uuid4().hex[:8]}"
     print(f"Ppopy v3 Control Plane · session={request_id}")

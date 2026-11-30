@@ -26,6 +26,7 @@ from typing import Any, Protocol
 
 from .contracts import ObservationSlot
 from .guardrail.hard_guardrail import HardSafetyGuardrail
+from .local_catalog import LocalCatalogOverlay
 from .rag.backends import HashFallback, NoOpReranker
 from .rag.corpus import load_corpus_entries
 from .rag.handoff import prepare_rag_input
@@ -112,6 +113,8 @@ class ControlPlaneV3:
         retriever: TwoStageReferenceRetriever | None = None,
         slm_client: SolutionGenerator | None = None,
         guardrail: HardSafetyGuardrail | None = None,
+        local_catalog_path: Path | None = None,
+        local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
         enable_default_offline_rag: bool = True,
     ) -> None:
@@ -127,6 +130,12 @@ class ControlPlaneV3:
             slm_client if slm_client is not None else _FallbackOnlyGenerator()
         )
         self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
+        if local_catalog is not None:
+            self.local_catalog: LocalCatalogOverlay | None = local_catalog
+        elif local_catalog_path is not None:
+            self.local_catalog = LocalCatalogOverlay.from_file(local_catalog_path)
+        else:
+            self.local_catalog = None
         self.top_k = top_k
         self._sessions: dict[str, _ControlPlaneSession] = {}
 
@@ -139,6 +148,8 @@ class ControlPlaneV3:
         api_key: str | None = None,
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
+        local_catalog_path: Path | None = None,
+        local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
     ) -> ControlPlaneV3:
         """Convenience factory wired to an OpenAI-Compatible vLLM/Ollama/Modal SLM server."""
@@ -147,6 +158,8 @@ class ControlPlaneV3:
             fixture_path=fixture_path,
             retriever=retriever,
             slm_client=client,
+            local_catalog_path=local_catalog_path,
+            local_catalog=local_catalog,
             top_k=top_k,
         )
 
@@ -268,8 +281,7 @@ class ControlPlaneV3:
                 )
         return confirmed
 
-    @staticmethod
-    def _extract_product_evidence(session: _ControlPlaneSession) -> tuple[list[dict[str, Any]], list[str]]:
+    def _extract_product_evidence(self, session: _ControlPlaneSession) -> tuple[list[dict[str, Any]], list[str]]:
         evidence: list[dict[str, Any]] = []
         allowed_refs: list[str] = []
         catalog = getattr(session.bridge.engine, "catalog", {})
@@ -278,18 +290,27 @@ class ControlPlaneV3:
             version = str(versions.get(product_id, meta.get("version", "unknown")))
             ref = f"catalog:{product_id}@{version}"
             status = "verified" if meta.get("verified") is True else "unverified"
-            evidence.append(
-                {
-                    "product_id": str(product_id),
-                    "version": version,
-                    "name": str(meta.get("name", product_id)),
-                    "role": str(meta.get("role", "unknown")),
-                    "status": status,
-                    "evidence_ref": ref,
-                }
-            )
-            if status == "verified":
-                allowed_refs.append(ref)
+            roles = meta.get("roles")
+            role_val = roles[0] if isinstance(roles, list) and roles else meta.get("role", "unknown")
+            fallback_record = {
+                "product_id": str(product_id),
+                "version": version,
+                "name": str(meta.get("name", product_id)),
+                "role": str(role_val),
+                "status": status,
+                "evidence_ref": ref,
+            }
+            if self.local_catalog is not None:
+                merged, allowed_ref = self.local_catalog.enrich_product_evidence(
+                    str(product_id),
+                    fallback_record,
+                )
+            else:
+                merged = fallback_record
+                allowed_ref = ref if status == "verified" else None
+            evidence.append(merged)
+            if allowed_ref is not None:
+                allowed_refs.append(allowed_ref)
         return evidence, allowed_refs
 
     @staticmethod
