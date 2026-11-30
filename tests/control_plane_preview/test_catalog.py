@@ -81,7 +81,7 @@ def test_care_uses_selected_ids_and_versions_and_no_recommendation_plan(catalog)
     assert '테스트 cream 조합으로 줄여' in body['message']
     assert '이번 트러블의 원인으로 확정한 것은 아니' in body['message']
     assert '잠재적인 자극·알레르기' in body['message']
-    assert '트러블이 있는 동안에는 노출을 줄이고' in body['message']
+    assert '향료 노출을 줄이고' in body['message']
     assert '무향료' in body['message']
     assert set(session.bridge.engine.catalog)==set(session.doc['product_versions'])
     assert session.doc['context']['discomfort']=='unknown'
@@ -109,7 +109,9 @@ def test_pain_pauses_exact_cosmetic_not_all_functional_products(catalog):
     body,ids,_,_=run(catalog,answers={'r2~evening|context.product_discomfort':'exception'})
     assert '테스트 serum · 저녁: 따갑거나 아픈 부위에는 이 제품 사용을 잠시 쉬어' in body['message']
     assert 'preview.sufficient:evening' not in ids
-    assert '미백' not in body['message'] and '주름' not in body['message']
+    assert '미백·주름 개선 등 추가 관리 제품을 새로 늘리지' in body['message']
+    assert '특히 레티놀·각질관리처럼 자극을 줄 수 있는 추가 관리' in body['message']
+    assert '기능성 제품을 모두 중단' not in body['message']
 
 
 def test_worsening_blocks_all_local_actions(catalog):

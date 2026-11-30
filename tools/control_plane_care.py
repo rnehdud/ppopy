@@ -51,6 +51,8 @@ def add_care(env,answers,view,guarded,selected,ask,discomfort_field):
     def add(key,text,target,evidence):
         view.actions.append({'id':key,'text':text,'target':target,'card':'preview:'+CARE_VERSION,
             'fields':{'state':'preview.skin_state','basis':CARE_VERSION},'evidence':[evidence]})
+    if troubled:
+        add("precaution_additional_care",CARE["copy"]["additional"],None,"https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol")
     for uid in sorted(selected):
         use,p=rows[uid]
         if uid in env['exceptions'] or uid in env['blocked']:
