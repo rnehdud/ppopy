@@ -27,6 +27,7 @@ from typing import Any, Protocol
 from .contracts import ObservationSlot
 from .guardrail.hard_guardrail import HardSafetyGuardrail
 from .local_catalog import LocalCatalogOverlay
+from .modal_inference import ModalInferenceClient, RAGUnavailable
 from .rag.backends import HashFallback, NoOpReranker
 from .rag.corpus import load_corpus_entries
 from .rag.handoff import prepare_rag_input
@@ -117,10 +118,16 @@ class ControlPlaneV3:
         local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
         enable_default_offline_rag: bool = True,
+        remote_rag: ModalInferenceClient | None = None,
     ) -> None:
         default_fixture, self._afa_start, self._afa_assess, self._afa_edit = _import_afa_v5()
         self.fixture_path = Path(fixture_path) if fixture_path is not None else Path(default_fixture)
-        if retriever is not None:
+        if remote_rag is not None and retriever is not None:
+            raise ValueError("Select either remote Modal RAG or a local retriever")
+        self.remote_rag = remote_rag
+        if remote_rag is not None:
+            self.retriever = None
+        elif retriever is not None:
             self.retriever: TwoStageReferenceRetriever | None = retriever
         elif enable_default_offline_rag and DEFAULT_CORPUS_DIR.is_dir():
             self.retriever = build_default_offline_retriever()
@@ -138,6 +145,28 @@ class ControlPlaneV3:
             self.local_catalog = None
         self.top_k = top_k
         self._sessions: dict[str, _ControlPlaneSession] = {}
+
+    @classmethod
+    def with_modal_inference(
+        cls,
+        *,
+        client: ModalInferenceClient | None = None,
+        app_name: str = "ppopy-rag-slm",
+        environment_name: str | None = None,
+        fixture_path: Path | None = None,
+        local_catalog_path: Path | None = None,
+        top_k: int = 5,
+    ) -> ControlPlaneV3:
+        remote = client if client is not None else ModalInferenceClient(
+            app_name=app_name, environment_name=environment_name
+        )
+        return cls(
+            fixture_path=fixture_path,
+            local_catalog_path=local_catalog_path,
+            slm_client=remote,
+            remote_rag=remote,
+            top_k=top_k,
+        )
 
     @classmethod
     def with_openai_compat_slm(
@@ -424,7 +453,20 @@ class ControlPlaneV3:
 
         # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY)
         rag_chunk_refs: list[str] = []
-        if slm_mode == "solution" and self.retriever is not None:
+        rag_failure: str | None = None
+        if slm_mode == "solution" and self.remote_rag is not None:
+            rag_start = perf_counter()
+            try:
+                prepared = await self.remote_rag.prepare(slm_request, top_k=self.top_k)
+                if prepared.request is None:
+                    rag_failure = "invalid_response"
+                else:
+                    slm_request = prepared.request
+                    rag_chunk_refs = [c.evidence_ref for c in prepared.retrieval.chunks]
+            except RAGUnavailable as error:
+                rag_failure = str(error)
+            latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
+        elif slm_mode == "solution" and self.retriever is not None:
             rag_start = perf_counter()
             prepared = prepare_rag_input(slm_request, self.retriever, top_k=self.top_k)
             latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
@@ -434,7 +476,12 @@ class ControlPlaneV3:
 
         # Stage 3: OpenAI-Compat SLM Generation (with 15s Timeout Fallback)
         slm_start = perf_counter()
-        raw_response = await self.slm_client.generate(slm_request)
+        if rag_failure is not None:
+            # Never silently switch to local HashFallback or invoke the SLM
+            # with missing/stale remote evidence after a retrieval failure.
+            raw_response = RuleBaselineFallback().build(slm_request, reason=rag_failure)
+        else:
+            raw_response = await self.slm_client.generate(slm_request)
         latency_ms["slm_ms"] = round((perf_counter() - slm_start) * 1000.0, 3)
 
         # Stage 4: Hard Safety Guardrail
