@@ -56,15 +56,21 @@ function render(turn) {
       content.append(finish);
     }
   } else {
-    heading(turn.status === 'held' ? '추가 확인이 필요해요' : '확인한 내용의 안내');
-    if (turn.hold_reason) content.append(node('p', turn.hold_reason.replace('(USER_REQUEST)', '(현재 답으로 마침)'), 'hold'));
+    heading(turn.status === 'held' ? '추가 확인이 필요해요' : '점검 결과');
+    // The preview's result includes specific withheld scopes; do not repeat
+    // the same reasons and internal stop codes above the result.
     // Text only: model content must not create HTML, links or executable markup.
     const answer = node('div', '', 'answer');
     for (const block of turn.message.split(/\n\s*\n/)) {
-      for (const line of block.split('\n')) {
+      const lines = block.split('\n');
+      const title = lines[0]?.match(/^#{1,6}\s+(.+)$/)?.[1];
+      const collapsible = ['확인한 답변', '답변이 남은 항목'].includes(title);
+      const section = collapsible ? node('details', '') : node('section', '');
+      for (const [index, line] of lines.entries()) {
         const heading = line.match(/^#{1,6}\s+(.+)$/);
-        answer.append(node(heading ? 'h3' : 'p', heading ? heading[1] : line));
+        section.append(node(collapsible && index === 0 ? 'summary' : heading ? 'h3' : 'p', heading ? heading[1] : line));
       }
+      answer.append(section);
     }
     content.append(answer);
     if (turn.evidence_refs.length) {
@@ -72,7 +78,7 @@ function render(turn) {
       const list = node('ul',''); for (const ref of turn.evidence_refs) list.append(node('li',ref));
       d.append(list); content.append(d);
     }
-    if (turn.trace?.slm_fallback_used) content.append(node('p','모델 생성 대신 기본 안내가 표시됐어요.', 'muted'));
+    if (turn.trace?.slm_fallback_used) content.append(node('p','확인한 답변과 점검 규칙으로 정리한 결과예요.', 'muted'));
     content.append(button('새 점검 시작', showPurposes, true));
   }
 }
@@ -95,7 +101,7 @@ async function connect() {
     const health = await response.json();
     if (!response.ok || health.mode !== 'development_preview' || health.production_enabled !== false || health.persistence !== 'none') throw Error('incompatible_server');
     status.textContent = '';
-    document.querySelector('#provider').textContent = health.slm_configured ? '모델 연결이 설정된 서버입니다. 실제 생성·대체 안내 여부는 결과에서 확인할 수 있어요.' : '현재는 모델 호출 없이 기본 안내를 사용합니다.';
+    document.querySelector('#provider').textContent = health.slm_configured ? '모델 연결이 설정된 서버입니다. 실제 생성·대체 안내 여부는 결과에서 확인할 수 있어요.' : '현재는 모델 호출 없이 확인한 답변과 점검 규칙으로 결과를 정리합니다.';
     showPurposes();
   } catch {
     status.textContent = '미리보기 서버에 연결하지 못했어요.';

@@ -27,6 +27,8 @@ def create_app(hub=None):
     from fastapi.staticfiles import StaticFiles
 
     runtime_hub = hub if hub is not None else build_hub_from_env()
+    from tools.control_plane_review import ReviewHub
+    runtime_hub = ReviewHub(runtime_hub)
     app = create_control_plane_app(runtime_hub)
 
     @app.post('/preview/start', response_model=RuntimeTurnResponseV3)

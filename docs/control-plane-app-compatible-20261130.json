@@ -4,7 +4,6 @@
   "base_branch": "feat/v3-control-plane-afa-v5",
   "base_commit": "96eb610d9f0861602de02d4949025aeb52925771",
   "task_branch": "codex/afa-v5-no-recommendation-plan",
-  "backend_files_modified": false,
   "openapi_equal_to_team": false,
   "tests": {
     "existing_team": 17,
@@ -70,6 +69,61 @@
     "logs": {
       "pytest-purpose.log": "5f3acc0e1ea5a0ecbcc67a03904639d522705c69a0f9c15e6fdf018cf233e3fd",
       "node-purpose.log": "216ae445006c44bd9e439a0db9e73e85921a6e1f425c4f568360f069ecf9caf2"
+    }
+  },
+  "team_backend_files_modified": false,
+  "review_results_followup": {
+    "profile": "team-preview-observable-review-v1",
+    "excluded_question_templates": [
+      "dose.proxy_amount",
+      "sun.reapplication"
+    ],
+    "auto_inserted_answers": false,
+    "result_source": "existing_scoped_AFA_decisions_outside_SLM",
+    "recommendation_plan_added": false,
+    "team_backend_files_modified": false,
+    "tests": {
+      "http_and_result": 19,
+      "client": 9,
+      "existing_team": 17
+    },
+    "verified": [
+      "counterfactual_strong_vs_gentle",
+      "unknown_stays_unknown",
+      "excluded_fields_not_in_history",
+      "am_pm_scopes",
+      "multiple_product_scope",
+      "global_safety_stop",
+      "unchanged_v3_wire_and_slm_input",
+      "browser_full_flow",
+      "result_details",
+      "no_overflow_360_390_430"
+    ],
+    "live_model_calls": 0,
+    "synthetic_traces": [
+      {
+        "file": "outputs/control-plane-compatible/virtual_user_01_cleansing_sun.json",
+        "sha256": "cb9a71fffbd007f1044aca9f6c5008719805affa770beae5efb6009bfe5264ce",
+        "http_turns": 11,
+        "final_status": "held"
+      },
+      {
+        "file": "outputs/control-plane-compatible/virtual_user_02_moisturizing_dry.json",
+        "sha256": "0018fb2bdf385e28e479f950f44b5aac8efe4b55a2abe5253e43a9c5819228d5",
+        "http_turns": 21,
+        "final_status": "held"
+      },
+      {
+        "file": "outputs/control-plane-compatible/virtual_user_03_recent_breakout_hold.json",
+        "sha256": "c986361ba259e9bccc2f40a4fce7c80835ba0ca3e05e6152238e6220ad42101c",
+        "http_turns": 23,
+        "final_status": "completed"
+      }
+    ],
+    "logs": {
+      "pytest-review.log": "87cf4377c14270faf4db2a777cb009d4f9c7d0e6cee87266b4e6521a07c310af",
+      "node-review.log": "19111fb18b93df1c9613b170d1c6ad6563917792b0127d9663d6fc16ae4332cc",
+      "pytest-team-review.log": "6a775483cc1267fff0239f28b8b125641fe96400918d50f2b98646ff2e767219"
     }
   }
 }

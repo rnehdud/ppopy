@@ -20,7 +20,7 @@ courses/ai-applications/experiments/cos-agent/.venv/bin/python -m tools.control_
   --fixture courses/ai-applications/experiments/cos-agent/data/fixtures/virtual_users/virtual_user_02_moisturizing_dry.json
 ```
 
-SLM 연결은 기존 서버의 `PPOPY_SLM_BASE_URL`, `PPOPY_SLM_MODEL`, `PPOPY_SLM_API_KEY` 설정을 그대로 따른다. 미설정이면 네트워크 모델 호출 없이 팀 기본 안내를 사용한다. 비밀은 프론트에 전달하거나 저장하지 않는다. 이번 검증은 오프라인 기본 안내 및 기존 팀의 mock SLM 테스트 범위다.
+SLM 연결은 기존 서버의 `PPOPY_SLM_BASE_URL`, `PPOPY_SLM_MODEL`, `PPOPY_SLM_API_KEY` 설정을 그대로 따른다. 미설정이면 네트워크 모델 호출 없이 팀 fallback을 실행하며, 미리보기 결과 어댑터가 AFA에서 이미 확인한 행동과 미확인 범위를 표시한다. 비밀은 프론트에 전달하거나 저장하지 않는다. 이번 검증은 오프라인 결과 및 기존 팀의 mock SLM 테스트 범위다.
 
 ## 연결 경계
 
@@ -28,6 +28,7 @@ SLM 연결은 기존 서버의 `PPOPY_SLM_BASE_URL`, `PPOPY_SLM_MODEL`, `PPOPY_S
 app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
                                                ├ 질문: quick reply 반환
                                                └ 종료: RAG(해당 시) → SLM/기본 안내 → guardrail
+                                                     → 미리보기 결과 표시(확인한 AFA 행동·미확인 범위)
 ```
 
 - `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 목적 시작용 `/preview/start`만 추가한다.
@@ -35,7 +36,7 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
 - 후속 요청은 `RuntimeTurnRequestV3`, 응답은 `RuntimeTurnResponseV3`다. `request_id`는 팀 구현상 세션 키이며 매 버튼 응답마다 새로 만들지 않는다.
 - 질문은 서버의 scoped `question_id`, `choice_id`, `turn_index`로 응답한다. 현재 답으로 마치기는 팀 CLI와 동일하게 `afa.stop/stop`을 보낸다.
 - 핵심 답변만 큰 버튼으로 표시한다. 모름·건너뛰기는 보조 동작, 거절·해당 없음·정보 충돌은 접힌 ‘다른 답변’, 점검 종료는 분리된 하단 동작이다. 선택지 ID를 삭제하거나 의미를 합치지 않는다.
-- 따가움 문항의 `ordinary/exception` 표시만 `아니오/예`로 맞췄다. 전송값·질문 정책·미상/건너뛰기의 의미는 변경하지 않는다.
+- 따가움 문항의 `ordinary/exception` 표시를 질문과 결과에서 `아니오/예`로 맞췄다. 전송값·미상/건너뛰기의 의미는 변경하지 않는다.
 - 결과는 `message`, `hold_reason`, `evidence_refs`를 표시한다. 모델 텍스트를 HTML로 삽입하지 않는다. 제목 서식만 안전한 DOM 텍스트로 표현한다.
 - Recommendation Plan/별도 explanation slots/운영 앱의 plan 저장 모듈은 가져오지 않는다. AFA v5 내부의 실행 대안 탐색은 팀 알고리즘이므로 유지한다.
 - 한 번에 요청 하나만 보낸다. HTTP/통신/계약 오류는 예전 선택지를 비활성화하고 같은 요청을 자동 재전송하지 않는다. 서버 결과를 모르는 상태에서 중복 응답을 만들지 않는다.
@@ -44,7 +45,7 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
 
 현재 팀 구현은 `development_preview`, `production_enabled=false`, `saved=false`, `requires_approval=true`, 메모리 세션이다. 별도 웹 화면이 운영 앱과 같은 데이터·기능을 갖는 것은 아니다.
 
-운영 로그인/동의/카탈로그 조회/DB 저장/이전 점검 재조회는 이 버전에 연결하지 않았다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 목적은 무시되는 message/profile 필드에 넣지 않고 별도 시작 어댑터에서 기존 AFA 문맥으로 연결한다. 자유서술·제품 변경을 처리된 것으로 표시하지 않는다. 질문 내용은 팀 브랜치 정책이며 운영 auth43의 질문 제거 정책을 덮어씌우지 않았다.
+운영 로그인/동의/카탈로그 조회/DB 저장/이전 점검 재조회는 이 버전에 연결하지 않았다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 목적은 무시되는 message/profile 필드에 넣지 않고 별도 시작 어댑터에서 기존 AFA 문맥으로 연결한다. 자유서술·제품 변경을 처리된 것으로 표시하지 않는다. 질문은 팀 정책에 아래의 명시적 미리보기 제외 정책을 적용하며 운영 auth43 전체를 이식하지 않았다.
 
 팀 hub는 `turn_index`를 받지만 현재 서버에서 오래된 턴을 거절하는 검사는 없다. 이 클라이언트는 동시 전송/실패 재전송을 막지만 서버 멱등성·영속 복구를 구현한 것은 아니다. 앱 새로고침은 새 점검이며 이전 답이 복구된다고 안내하지 않는다. 운영 연결은 이 계약들을 팀과 추가하는 별도 작업이다.
 
@@ -76,3 +77,13 @@ node --test app-preview/client.test.mjs
 Chrome의 실제 API 흐름에서 첫 목적 선택, 현재 루틴 확인/함께 쓰는 방법 확인 시작, 목적 변경, 종료 후 재선택을 검증했다. 세안 후 물기 질문의 360/390/430px 화면은 핵심 답변 두 개·모름/건너뛰기·접힌 기타 답변으로 구성되고 가로 넘침이 없다. 다른 답변을 펼치면 원래 거절/해당 없음/충돌 응답에 접근할 수 있고 다음 문항에서는 다시 접힌다. 사용량 문항의 동일 그룹 규칙은 클라이언트 테스트로 확인했다.
 
 로컬 운영 주소는 계속 <http://127.0.0.1:4188>이며 기존 페이지는 새로고침해야 새 첫 화면이 반영된다.
+
+## 2026-11-30 후속 수정: 준수 여부 질문 제거 및 구체적인 결과
+
+표시 사용법을 잘 지키는지를 사용자 스스로 판정하게 하던 `dose.proxy_amount`와 같은 의미의 `sun.reapplication`을 새 세션의 질문 후보에서 제외했다. `skin_engine/config/team_preview_review.json`이 이 미리보기의 제외 정책이며 세션의 정책 스냅샷·해시에 포함된다. 질문만 화면에서 숨기거나 자동으로 ‘정상’ 답을 넣지 않는다. 제거한 조건이 필요한 판단은 미확인으로 유지하며 결과에서도 사용량·덧바름의 미판단 범위를 표시한다.
+
+의미 없는 결과의 원인은 모델 미연결 시 팀 fallback이 AFA의 `reduce_rubbing`·`pat_dry` 같은 이미 계산된 행동을 표시하지 않고 항상 일반 문구를 반환한 데 있었다. `tools/control_plane_review.py`는 기존 팀 Hub를 감싸서 결과 표시 단계에서 제품·시간대별 행동, 유지할 점, 보류 범위, 실제 답변을 구성한다. 동작 규칙 자체나 Recommendation Plan을 생성하지 않는다. KB 판단을 SLMRequest에 주입하지 않으며 팀의 v3 wire 모델과 모델 인용 근거 계약도 유지한다. 전역 안전 중단은 부분 행동보다 우선하고 기존 안전 문구를 보존한다.
+
+HTTP·결과 회귀 **19 passed**, 클라이언트 **9 passed**, 기존 팀 **17 passed**. 강한/부드러운 세안 답변의 행동 차이, 모름 답변의 보류, 아침·저녁 분리, 복수 제품 범위, 전역 안전 중단, 제거 문항 미출현과 답변 이력에 임의 사실이 들어가지 않음을 확인했다. 세 가상 루틴의 팀 스키마/SLM 입력 경계 검사도 통과했다. 모델 품질·임상 효과·실제 회원 데이터 검증으로 해석하지 않는다.
+
+Chrome에서 목적 선택부터 가상 루틴을 끝까지 진행해 표시 사용법 준수 질문 없이 세안 행동 두 가지가 결과 상단에 나오는 것을 확인했다. 확인한 답변을 펼칠 수 있으며 360/390/430px에서 가로 넘침이 없다. 이전 합성 trace 경로는 테스트 실행 시 재생성되므로 검증 기록의 초기 해시는 그 당시 실행 기록이고 최신 결과는 후속 기록의 해시를 따른다.
