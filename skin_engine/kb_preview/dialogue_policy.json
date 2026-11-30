@@ -1,0 +1,57 @@
+{
+  "version": "dialogue-acquisition-3-consumer-actions",
+  "production_enabled": false,
+  "detail_only_observation_fields": ["method.tools"],
+  "excluded_basic_suffixes": [
+    "method.rinse",
+    "label_followed",
+    "label_match",
+    "dose.proxy_amount"
+  ],
+  "concern_observation_prefixes": {
+    "dryness": [
+      "skin.dryness",
+      "moisturizing.",
+      "method."
+    ],
+    "friction": [
+      "method.friction",
+      "method.drying"
+    ],
+    "pilling": [
+      "moisturizing.comfort",
+      "method."
+    ]
+  },
+  "note": "질문 획득 정책만 제한한다. 원본 KB 결과·미확인·예외는 보존하며 사용행동 공통 규칙 질문은 유지한다. 상세 점검은 선택 사항이다.",
+  "priorities": {
+    "current_discomfort": 0,
+    "explicit_concern_start": 1,
+    "sun_exposure": 3,
+    "sun_context": 4,
+    "important_combination": 5,
+    "optional_detail": 6
+  },
+  "concern_question_focus": {
+    "dryness": [
+      "skin.dryness",
+      "moisturizing."
+    ],
+    "friction": [
+      "action",
+      "friction",
+      "method.friction",
+      "method.tools",
+      "method.drying"
+    ],
+    "pilling": [
+      "flow",
+      "mode"
+    ]
+  },
+  "current_discomfort_fields": [
+    "discomfort",
+    "moisturizing.comfort",
+    "skin.eye_stinging"
+  ]
+}
