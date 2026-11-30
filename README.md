@@ -54,6 +54,8 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
+**Team-compatible app preview (2026-11-30).** [Run the separate v3/AFA v5 UI without Recommendation Plan](app-preview/README.md). It uses the team API unchanged with synthetic memory sessions; it does not replace the operational app.
+
 **Try the app’s AFA v5 locally.** From the repository root, run `python3 -m tools.afa_preview --interactive` to answer a synthetic routine check. [Setup, replay, and Python integration (한국어)](examples/afa/README.md)
 
 **November 30, 2026.** Ppopy’s whole-routine adaptive review now supports follow-up questions, corrections, saving, and reopening on iPhone. The v5 planning features have reached limited owner QA. The searchable catalog has grown from 1,977 to 3,093 product records. Faster responses and independent evaluation remain open. [November project update and AFA results (한국어)](docs/project-progress-2026-11-30.md)
