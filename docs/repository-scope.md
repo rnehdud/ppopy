@@ -34,3 +34,15 @@ The Reference RAG stores full source PDFs and full-page captures in the designat
 4. Bring useful course work back to the application through a reviewed integration. Course test success does not activate production or approve new data use.
 
 Existing team names, emails, roles, and proposal text in the root README were retained. This export does not grant access, invite collaborators, change repository visibility, or assign new team responsibilities.
+
+## Local catalog preview port (2026-11-30)
+
+The separate app preview can read two explicitly configured local SkinAnalysis catalog projections without copying them into this repository or modifying their source. This is an authorized local test integration, not an expansion of public dataset redistribution or production collection. Shared tests use fabricated catalog rows; actual product QA keeps traces in ignored `outputs/`. See [preview setup and conditions](../app-preview/README.md).
+
+## User-authorized catalog sharing (2026-11-30)
+
+The user subsequently requested sharing the local preview with its catalog on a new ppopy branch. This supersedes the local-only/no-copy scope above for the two selected factual catalog projections in `app-preview/catalog/` only. Their original hashes, public product source links and limits are documented there. Private spreadsheets, user records, credentials, raw page collections and operational histories remain excluded. The preview defaults to the bundled snapshot; generated routine inputs are explicitly synthetic and stay in ignored `outputs/`. No production gate, Recommendation Plan or team API contract is added.
+
+## App field integration ownership correction (2026-11-30)
+
+The user explicitly requested the v2 AFA/SLM field proposal, actual implementation, deployment follow-up and verification to be published in **ppopy**, correcting the earlier SkinAnalysis remote publication. [app-integration](../app-integration/README.md) is the shared source for this change: an exact, hash-listed backend/frontend overlay, synthetic regression sources and offline package checks. This supersedes the previous no-application-source scope for these selected files. Existing team preview and Plan-free contracts remain unchanged. Cloud credentials, native authentication bindings, personal records and complete operational archives remain outside the public repository.
