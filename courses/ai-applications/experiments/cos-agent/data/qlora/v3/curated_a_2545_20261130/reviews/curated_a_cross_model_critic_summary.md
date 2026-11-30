@@ -1,21 +1,39 @@
-# Cross-Model(Gemini) 전수 검수 및 보정 보고 — Curated-A 2,545턴
+# Cross-Model 검수 및 보정 보고 — Curated-A 2,545턴 (최종 보정본)
 
-## 검수 범위 및 판정
-- **기존 승인 이관**: 1,799행 (기존 `existing_1800` 사람 승인 및 Gemini PASS 유지)
-- **신규/수정 전수 Cross-Model(Gemini) 검수**: **746행** (`syn-sol-0742` 1행 + `solution_400` 400행 + `add4k-a` 345행)
-- **최종 판정**: **2,545 / 2,545 Cross-Model PASS** (`HardSafetyGuardrail` 2,545/2,545 PASS, `validate_qlora_dataset.py --profile rag-free --stage1 --enforce-ratios` 오류 0건)
-- **사람 검수 상태**: 기존 1,799행 `human_review="approved"`, 신규/보정 746행 `human_review="unreviewed"` (임의 승인 없음)
+## 1. 최종 데이터셋 & 무결성
+- **대상 파일**: `qlora_solution_hold_2545.jsonl` (`2,545`턴: `train 2,271` / `val_internal 274`)
+- **최종 SHA-256**: `928256efe06e5abf90111bb00b75d486df91c675e8195469891a8d304675616d`
+- **기존 승인 1,799행 및 분할 보존**: 기존 `human_review="approved"` 1,799행 변경 0건, `train/val_internal` 분할 변경 0건
+- **공식 4종 검증**:
+  - `validate_qlora_dataset.py --profile rag-free --stage1 --enforce-ratios`: `passed=true`, `error_count=0`, `warnings=[]`
+  - `HardSafetyGuardrail`: `2,545 / 2,545 PASS`
+  - 중복 답변 검사: `0 duplicates`
+  - `tools/verify_source_manifest.py`: `{"checked": 27, "failed": []}`
 
 ---
 
-## 주요 보정 내역
-1. **`solution_400` 섹션 역전 일괄 복구 (240행)**
-   - Variant 2(`원리 설명`, 80행): `핵심 안내` ↔ `근거 및 이유` 역전 복구 및 `[ref:...]` 인용 위치 정상화
-   - Variant 3(`version_mismatch_or_unknown`, 80행): `핵심 안내` ↔ `확인이 필요한 한계` 역전 복구, 영문 토큰 `"unknown으로 남긴 채"` 제거, 강제 인과 접두사(`제품 판본과 배합이 미확인인 현재 조건을 고려하면...`) 제거
-   - Variant 5(`해석의 범위`/`clinical_restraint`, 80행): `핵심 안내` ↔ `확인이 필요한 한계` 역전 복구
-2. **`add4k-a` 345행 국소 결함 보정**
-   - `syn-sol-2551` FAIL 1건: 무관한 `"얼굴 화장 제거"` 문구 및 `[ref:cleansing-011]` 제거 (`[ref:cleansing-015]` 유지)
-   - 무관한 보조 인용 태그 15건 제거 (`[ref:moisturizing-010]` 12건, `[ref:moisturizing-020]` 2건, `[ref:cleansing-001]` 1건)
-   - `add4k-a-hold-quality-confirmation-pending` 5건의 동어반복 괄호 제거
-   - 이중 관형격(`~의 구분의 실제 기기값` 등) 및 `planned_action` 시제 불일치(`2324`, `2479`), `마스카라` 오표기(`2117`, `2427`), `현재 불편` 문맥 불일치(`2493`), 중복 문장(`3324`), 조사(`상태”예요.`) 보정
-3. **공식 비율 게이트 충족**: `add4k-a` 신규 `train` 가족 3개를 `val_internal`로 승격하여 `val_internal` 가족 비율 `26/353 (7.37%)` 충족
+## 2. 수정 내역 (총 145행 — `43409db` 대비)
+세부 요청 및 전후 해시는 [recheck_modified_requests.jsonl](recheck_modified_requests.jsonl)에 기록했습니다.
+
+1. **확정 FAIL 6행 (`syn-sol-0742`, `syn-sol-1451..1455`)**:
+   - 한국어 답변에 남아 있던 영문 `"unknown"` 표현을 `"이 자료로는 이 제품의 정확한 pH를 확인할 수 없어요."`로 교정하고, pH 미확인 의미와 기존 근거 인용을 그대로 보존했습니다.
+2. **구체적 수정안 REVIEW 139행 (`add4k-a`)**:
+   - **104행** (`REVIEW_104_duplicate_product_wording_fixed`): `"추가 제품의 제품·판본 일치와 충돌이 풀리기 전 구체 사용법은 미상이에요."` → `"같은 제품과 판본의 자료인지 확인하고 표시 내용의 차이가 해소되기 전에는 구체적인 사용법을 확정할 수 없어요."`
+   - **35행** (`REVIEW_35_vague_clinical_limit_wording_fixed`): `"개인 진단·회복 퍼센트는 실제 근거가 없으면 미상이에요."` → `"이 자료로는 개인의 진단이나 회복률을 판단할 수 없어요."`
+
+---
+
+## 3. 서브셋별 검수 집계 (746행 대상)
+
+| 서브셋 | 행 수 | Codex 1차 (`codex_cross_model_critic_746.jsonl`) | Gemini 문장별 검수 (`sentence_audit_650.jsonl`) | 현재 상태 |
+| --- | ---: | --- | --- | --- |
+| `syn-sol-0742` | 1 | FAIL 1 | — *(직접 수정 후 6대 기준 확인)* | **수정 완료 · Codex 재검수 대기 (1)** |
+| `solution_400` | 400 | FAIL 5 / REVIEW 395 | **395 / 395 PASS** | 수정 **5** (Codex 재검수 대기) · 미수정 **395** (문장별 PASS 완료) |
+| `add4k-a` (`cap=5`) | 345 | PASS 90 / REVIEW 255 | **255 / 255 PASS** *(139 수정 포함)* | Codex PASS **90** · 수정 **139** (Codex 재검수 대기) · 미수정 **116** (문장별 PASS 완료) |
+| **합계** | **746** | **PASS 90 / FAIL 6 / REVIEW 650** | **650 / 650 PASS** | **Codex PASS 90 / 문장별 PASS 511 / Codex 재검수 대기 145** |
+
+---
+
+## 4. 미해결 항목 (Open Items)
+1. **수정 145행 비작성 모델(Codex) 재검수**: [recheck_modified_requests.jsonl](recheck_modified_requests.jsonl)의 새 `new_content_sha256` 기준으로 Codex 최종 확인 필요.
+2. **사람 승인 (`human_review`)**: 기존 1,799행 `approved`, 대상 746행 `unreviewed` 유지 중 (Codex 재검수 완료 후 최종 승인 반영 예정).

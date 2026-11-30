@@ -96,7 +96,13 @@ def repair_solution_400(rows: list[dict]) -> tuple[list[dict], int]:
         s0 = parse_sections(block[0]["messages"][2]["content"])
         base_a = s0["핵심 안내"]
         base_b = s0["근거 및 이유"]
-        base_c = s0["확인이 필요한 한계"]
+        base_c = s0["확인이 필요한 한계"].replace(
+            "지금 손에 든 제품을 측정하지 않았으므로 pH 숫자는 unknown이에요.",
+            "지금 손에 든 제품을 측정하지 않았으므로 이 자료로는 이 제품의 정확한 pH를 확인할 수 없어요.",
+        )
+        if base_c != s0["확인이 필요한 한계"]:
+            block[0]["messages"][2]["content"] = format_sections(base_a, base_b, base_c)
+            repaired += 1
 
         # Variant 2 (rag_distractor_ignore)
         block[1]["messages"][2]["content"] = format_sections(
@@ -113,6 +119,15 @@ def repair_solution_400(rows: list[dict]) -> tuple[list[dict], int]:
             f"현재 제품의 판본과 배합은 아직 확인되지 않았어요. {base_c}",
         )
         repaired += 1
+
+        # Variant 4 (negation_or_other_subject)
+        v4_ans = block[3]["messages"][2]["content"].replace(
+            "지금 손에 든 제품을 측정하지 않았으므로 pH 숫자는 unknown이에요.",
+            "지금 손에 든 제품을 측정하지 않았으므로 이 자료로는 이 제품의 정확한 pH를 확인할 수 없어요.",
+        )
+        if v4_ans != block[3]["messages"][2]["content"]:
+            block[3]["messages"][2]["content"] = v4_ans
+            repaired += 1
 
         # Variant 5 (해석의 범위 / clinical_restraint)
         if block[4].get("hard_negative_type") == "clinical_restraint":
@@ -161,6 +176,16 @@ def repair_add4k_row(row: dict) -> tuple[dict, bool]:
         )
 
     ans = ans.replace("상태”이에요.", "상태”예요.")
+
+    # 7. Codex 1st critic 139 REVIEW fixes (duplicate word / vague limitation wording)
+    ans = ans.replace(
+        "추가 제품의 제품·판본 일치와 충돌이 풀리기 전 구체 사용법은 미상이에요.",
+        "같은 제품과 판본의 자료인지 확인하고 표시 내용의 차이가 해소되기 전에는 구체적인 사용법을 확정할 수 없어요.",
+    )
+    ans = ans.replace(
+        "개인 진단·회복 퍼센트는 실제 근거가 없으면 미상이에요.",
+        "이 자료로는 개인의 진단이나 회복률을 판단할 수 없어요.",
+    )
 
     if ans != orig:
         row["messages"][2]["content"] = ans
@@ -216,11 +241,29 @@ def main() -> None:
 
     for r in ex1800:
         if r["id"] == "syn-sol-0742":
-            r["provenance"]["critic_model"] = "gemini-cross-model-antigravity"
-            r["provenance"]["critic_status"] = "PASS"
+            r["messages"][2]["content"] = r["messages"][2]["content"].replace(
+                "이 문헌만으로 개별 제품의 pH를 확정할 수 없어 unknown으로 남겨요.",
+                "이 자료로는 이 제품의 정확한 pH를 확인할 수 없어요.",
+            )
+            r["provenance"]["critic_model"] = None
+            r["provenance"]["critic_status"] = "unreviewed"
+
+    # Load previous 43409db hashes/answers if present to detect newly modified rows vs 43409db,
+    # or mark rows modified by Codex 1st critic as unreviewed so prior PASS is never inherited.
+    codex_critic_path = OUT_BASE / "reviews/codex_cross_model_critic_746.jsonl"
+    prior_critic_rows = {
+        x["id"]: x for x in load_jsonl(codex_critic_path)
+    } if codex_critic_path.exists() else {}
+
     for r in sol400 + selected:
-        r["provenance"]["critic_model"] = "gemini-cross-model-antigravity"
-        r["provenance"]["critic_status"] = "PASS"
+        c_row = prior_critic_rows.get(r["id"])
+        is_codex_pass = c_row is not None and c_row.get("verdict") == "PASS"
+        if is_codex_pass:
+            r["provenance"]["critic_model"] = c_row.get("reviewer_model")
+            r["provenance"]["critic_status"] = "PASS"
+        else:
+            r["provenance"]["critic_model"] = None
+            r["provenance"]["critic_status"] = "unreviewed"
 
     combined = ex1800 + sol400 + selected
     assert len(combined) == 2545, len(combined)
@@ -234,8 +277,8 @@ def main() -> None:
         c = r["messages"][2]["content"]
         res = guard.validate(req, SLMResponse(mode=req.mode, content=c, cited_evidence_refs=extract_citations(c)))
         assert res.passed, f"guardrail failed on {r['id']}: {res.flags}"
-        if r["id"] in {x["id"] for x in sol400}:
-            assert "unknown으로 남긴 채" not in c, r["id"]
+        if r["provenance"].get("human_review") != "approved":
+            assert "unknown" not in c.lower(), f"English 'unknown' found in {r['id']}: {c}"
 
     train_rows = [r for r in combined if r["split"] == "train"]
     val_rows = [r for r in combined if r["split"] == "val_internal"]
