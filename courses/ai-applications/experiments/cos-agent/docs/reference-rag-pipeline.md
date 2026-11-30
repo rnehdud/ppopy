@@ -133,3 +133,113 @@ threshold 0.99의 held-out 진단값은 음성 차단 100%, Recall@5 0.90625이�
 ## 2계층 호환성 추가 (2026-11-27)
 
 `regulatory` 76문단과 `safety_method` 16문단의 명시적 판본 선택 검색을 지원한다. 기존 기본값과 151문단 평가 자료는 유지한다. [2계층 실행 가이드](../data/rag/layer2/README.md) 및 [호환성 검사](reference-rag-layer2-compatibility.md)를 따른다. 위 기존 평가 수치는 2계층 추가 코퍼스의 평가 결과가 아니다.
+
+## Modal T4 Control Plane 연결 (2026-11-30)
+
+### 작업 기준과 책임
+
+- 기준: `feat/v3-control-plane-afa-v5`의 **`7acdcbc40bff3f38aab8b109492e68023eee50c9`**. 통합 작업 브랜치: `feat/control-plane-modal-rag-slm`.
+- **실행 담당 팀원의 노트북:** AFA v5·세션 상태·제품 카탈로그·Hard Guardrail·CLI/FastAPI를 CPU에서 실행한다.
+- **그 팀원의 Modal workspace / T4 컨테이너:** 기존 Qwen 임베딩·리랭커와 FAISS CPU 인덱스, NF4 Qwen3-4B + 선택한 QLoRA 어댑터를 실행한다. 한 컨테이너에서 순차 호출하며 `max_containers=1`이다.
+- 작성 컴퓨터에서는 배포·Modal 인증·GPU 호출·가중치 업로드를 실행하지 않는다. 테스트 성공과 실제 클라우드 실행 성공을 구분한다.
+- 별도 공개 HTTP 추론 서버 대신 인증된 `modal.Cls.from_name(...).method.remote.aio(...)`를 사용한다. 기존 `OpenAICompatSLMClient` 경로도 그대로 남는다.
+
+```text
+팀원 노트북의 Control Plane / AFA v5
+  질문 반환 → 원격 RAG/SLM 호출 0회
+  SOLUTION 종료 → Modal T4 RAG → 원문·허용 참조 확인 → Modal T4 SLM
+  HOLD 종료 → RAG 건너뜀 → Modal T4 SLM
+  생성 답변 → 노트북의 Hard Guardrail → 승인 필요·미저장 응답
+```
+
+### 연결 파일
+
+| 파일 | 역할 |
+|---|---|
+| `beauty_agent/modal_inference.py` | SDK 지연 로딩, 비동기 호출·15초 기본 제한, 원격 결과 검증, 안전한 대체 응답 |
+| `beauty_agent/inference_worker.py` | 기존 RAG 백엔드와 정식 `build_messages()`를 재사용하는 T4 추론 구현 |
+| `deploy/modal_inference.py` | 팀원이 배포할 Modal App·T4·모델/캐시 Volume 선언 |
+| `deploy/control-plane-modal.env.example` | 컴퓨터 경로·토큰 값이 없는 로컬 설정 예시 |
+| `tests/test_modal_inference.py` | 실제 Modal 호출 없이 질문/종료/HOLD·실패·안전장치를 검증 |
+
+`v3_contracts.py`, KB, AFA 정책, 코퍼스 본문, 원본 source manifest 및 학습 데이터는 바꾸지 않는다. 현재 Control Plane의 루틴 경로는 **Tier 1 151개 청크만** 사용한다. Tier 2의 명시적 문헌·판본 선택을 자동 추측하지 않으며, 원격 클라이언트는 로컬 코퍼스와 원문·메타데이터가 다른 결과를 거부한다. 기존 Tier 2 검색 구현을 삭제하거나 Tier 1에 합치지 않는다.
+
+### 실행 담당자의 준비
+
+아래 명령은 **통합 브랜치를 공유받은 뒤 실행 담당자의 컴퓨터에서만** 실행한다. 다른 팀원의 Modal 계정·workspace 인증을 사용하며, 작성자의 인증 파일을 복사하지 않는다. Modal GPU 사용에 필요한 계정/결제 조건도 실행 담당자가 준비한다. 이 작업에서 원격 자원이나 과금을 발생시키는 명령은 실행하지 않았다.
+
+저장소 루트에서:
+
+```powershell
+Set-Location courses/ai-applications/experiments/cos-agent
+uv sync --locked --group modal
+uv run --locked --group modal modal token new
+```
+
+선택한 **SOLUTION/HOLD 어댑터**만 업로드한다. NLU 어댑터·optimizer·기반 모델 전체·개인 카탈로그를 올리는 명령이 아니다. 로컬 경로는 실행 담당자 자신의 경로로 바꾼다.
+
+```powershell
+uv run --locked --group modal modal volume create ppopy-inference-models
+uv run --locked --group modal modal volume put ppopy-inference-models "C:/team-local/selected-solution-adapter/adapter_config.json" /solution-adapter/adapter_config.json
+uv run --locked --group modal modal volume put ppopy-inference-models "C:/team-local/selected-solution-adapter/adapter_model.safetensors" /solution-adapter/adapter_model.safetensors
+uv run --locked --group modal modal deploy deploy/modal_inference.py
+```
+
+Volume이 이미 있으면 create를 반복하지 않는다. 기반 모델은 `Qwen/Qwen3-4B-Instruct-2507`과 revision `cdbee75f17c01a7cc42f958dc650907174af0554`에 고정한다. 어댑터 파일이 없거나 기반 모델/명시된 revision이 다르면 오류로 중단하며, 몰래 Base 모델로 대신하지 않는다. 어댑터 revision은 설정과 가중치 파일을 순서대로 SHA-256에 넣어 기록한다. 원본 가중치·어댑터·FAISS 바이너리는 Git에 넣지 않는다.
+
+### 먼저 배포된 worker를 예열·확인
+
+```powershell
+uv run --locked --group modal python -c "import modal; print(modal.Cls.from_name('ppopy-rag-slm', 'InferenceWorker')().health.remote())"
+```
+
+이 명령은 **실제 T4 로딩·모델 다운로드가 발생하는 원격 실행**이다. 출력에서 실제 GPU, `corpus_chunks=151`, 기반 모델/revision, 어댑터 SHA, `production_enabled=false`를 확인한다. `modal run`으로 별도 ephemeral App을 예열한 결과를 배포된 worker의 준비 완료로 착각하지 않는다. 기본 `min_containers=0`, idle 300초 후 종료될 수 있으므로 오래 쉰 뒤에는 다시 예열한다. CLI/FastAPI 자체의 `/health`는 설정 여부만 보여 주며 `remote_readiness_checked=false`이다.
+
+### 팀원 노트북에서 Control Plane 연결
+
+PowerShell:
+
+```powershell
+$env:PPOPY_INFERENCE_BACKEND = "modal"
+$env:PPOPY_MODAL_APP = "ppopy-rag-slm"
+Remove-Item Env:PPOPY_SLM_BASE_URL -ErrorAction SilentlyContinue
+uv run --locked --group modal uvicorn beauty_agent.control_plane_api:app --host 127.0.0.1 --port 8000
+```
+
+다른 터미널에서 합성 1회 전체 흐름을 확인하거나 CLI만 사용한다:
+
+```powershell
+uv run --locked --group modal python -m beauty_agent.control_plane_cli --modal --one-turn-solution
+```
+
+FastAPI의 `POST /v3/demo/solution-turn`도 같은 hub를 사용한다. Jupyter에서 직접 호출하려면 동기 래퍼 대신 이미 실행 중인 event loop에서 다음처럼 호출한다:
+
+```python
+from beauty_agent.control_plane import ControlPlaneV3
+from beauty_agent.v3_contracts import RuntimeTurnRequestV3
+
+hub = ControlPlaneV3.with_modal_inference(app_name="ppopy-rag-slm")
+response = await hub.handle_turn(RuntimeTurnRequestV3(request_id="synthetic-team-demo"))
+# awaiting_user이면 같은 hub/request_id에 반환된 question/choice를 넣어 재개한다.
+```
+
+별도 Modal environment를 사용한다면 배포 환경과 `PPOPY_MODAL_ENVIRONMENT`/`environment_name`을 맞춘다. 카탈로그는 필요할 때만 `PPOPY_LOCAL_CATALOG_PATH` 또는 CLI `--local-catalog`에 팀원 로컬 파일을 지정한다. 예시 설정 파일은 자동으로 읽히지 않으므로 위처럼 환경변수를 설정한다.
+
+### 유지하는 한계와 장애 동작
+
+- 임베딩·리랭커 revision과 제목+본문 임베딩, FAISS CPU Top-15→최대5개 검색을 재사용한다. threshold는 기존 calibration 선택값 **0.95**를 유지한다. 과거 4070 평가를 Modal T4 성능 측정으로 바꾸어 적지 않는다.
+- T4는 FP16, 4B는 NF4+double quantization이다. prompt+생성 예산 4,096토큰을 넘으면 조용히 자르지 않고 실패한다. 기본 생성 상한은384토큰이다.
+- HF 생성 `max_time` 목표는 최대12초(연산 단계 경계에서 검사)이며 완결 EOS가 없는 부분 답변은 정상 답변으로 돌려주지 않는다. 클라이언트는 기본15초 제한을 별도로 적용한다. cold start를 숨기려고 계약의 제한을 늘리지 않는다.
+- RAG 네트워크·시간 초과·원문 불일치는 **SLM 호출을 생략**하고 기존 규칙 대체 응답+Hard Guardrail을 거친다. 원격 실패를 로컬 Hash RAG 성공으로 가장하지 않는다.
+- 응답의 참조·임상/수치 단정 등은 최종 Hard Guardrail에서 계속 검증한다. 원격 모델은 AFA/KB 판단·사용자 관찰·제품 승인·저장 권한을 만들지 않는다.
+- NLU 자유 발화 연결, Tier 2 source selector, 실사용 인증·수집·영속 저장은 이번 연결 범위가 아니다. 실제 T4 동시 상주 메모리·cold/warm 지연·SFT 품질은 팀원의 실제 실행에서 기록해야 한다.
+
+### 로컬 검증 명령 (원격 실행 없음)
+
+```powershell
+uv run --locked --group modal pytest -q tests/test_modal_inference.py tests/test_control_plane_v3.py tests/test_control_plane_api.py tests/test_v3_contracts.py
+```
+
+저장소 루트의 `python tools/verify_source_manifest.py`도 실행한다. 모의 호출 테스트 및 SDK 선언 import는 배포·GPU 준비·실제 모델 추론 완료의 증거가 아니다.
+
+구현 API 근거: [Modal T4 지정](https://modal.com/docs/guide/gpu), [배포된 class lookup](https://modal.com/docs/guide/trigger-deployed-functions), [비동기 호출](https://modal.com/docs/guide/async), [초기 모델 로딩 hook](https://modal.com/docs/guide/lifecycle-functions), [모델 Volume](https://modal.com/docs/guide/volumes).
