@@ -81,6 +81,10 @@ def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
             "persistence": "none",
             "slm_configured": slm_configured,
             "rag_configured": runtime_hub.retriever is not None,
+            "rag_tier2_configured": (
+                runtime_hub.retriever is not None
+                and any(entry.chunk.layer2 is not None for entry in runtime_hub.retriever.entries)
+            ),
         }
 
     @app.post("/v3/turns", response_model=RuntimeTurnResponseV3)
