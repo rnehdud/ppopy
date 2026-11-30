@@ -197,6 +197,8 @@ class PurposeAdapter:
                 entry['target'] = ','.join(dict.fromkeys(scopes)) or None
                 entry['fields'].update({str(action.get('target'))+'|'+field:ref for field,ref in action.get('fields',{}).items()})
             view.actions = list(combined.values())
+        precaution_scopes={a.get('target') for a in view.actions if a['id']=='prefer_fragrance_free'}
+        view.actions=[a for a in view.actions if not (a['id'].startswith('keep') and a.get('target') in precaution_scopes)]
         view.actions = list({(a.get('target'),a['id']):a for a in view.actions}.values())
         view.withheld = list(dict.fromkeys(view.withheld))
         return view

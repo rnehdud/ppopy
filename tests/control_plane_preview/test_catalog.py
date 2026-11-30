@@ -79,7 +79,9 @@ def test_care_uses_selected_ids_and_versions_and_no_recommendation_plan(catalog)
     body,ids,session,generator=run(catalog)
     assert '테스트 toner + 테스트 serum 단계를 잠시 빼고' in body['message']
     assert '테스트 cream 조합으로 줄여' in body['message']
-    assert '향료가 이번 트러블의 원인이라는 뜻은 아니' in body['message']
+    assert '이번 트러블의 원인으로 확정한 것은 아니' in body['message']
+    assert '잠재적인 자극·알레르기' in body['message']
+    assert '트러블이 있는 동안에는 노출을 줄이고' in body['message']
     assert '무향료' in body['message']
     assert set(session.bridge.engine.catalog)==set(session.doc['product_versions'])
     assert session.doc['context']['discomfort']=='unknown'
@@ -136,3 +138,12 @@ def test_comfort_stays_selected_product_only(catalog):
     assert all(not key.startswith(('r1~','r3~')) for key in ids)
     assert 'preview.sufficient:evening' not in ids
     assert '무향료' not in body['message']
+
+
+def test_precaution_does_not_keep_fragranced_cream_as_sole_moisturizer(catalog):
+    cream=next(p for p in catalog.products.values() if p['category']=='moisturizer')
+    cream['facts']['product.fragrance']={'state':'known','source':'catalog_record','value':'declared_present','reference':cream['version'],'derivation':{'validator_passed':True}}
+    body,ids,_,_=run(catalog)
+    assert 'preview.sufficient:evening' not in ids
+    assert '이 제품만 남기는 조합은 제안하지 않았어요' in body['message']
+    assert '단계를 잠시 빼고' not in body['message']

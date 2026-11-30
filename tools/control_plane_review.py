@@ -86,7 +86,7 @@ def review_message(session, response):
             '답변한 항목에서 추가로 바꿀 행동은 확인되지 않았어요. 전체 루틴이 적절하다는 판정은 아니에요.'))
 
     care_sources = sorted({ref for decision in ([] if blocked else decisions)
-                           for ref in decision.get('evidence', []) if isinstance(ref, str) and ref.startswith('https://www.aad.org/')})
+                           for ref in decision.get('evidence', []) if isinstance(ref, str) and ref.startswith(('https://www.aad.org/','https://www.fda.gov/'))})
     if care_sources:
         sections.append('### 안내 근거\n' + '\n'.join(care_sources))
 

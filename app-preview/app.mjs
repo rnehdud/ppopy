@@ -157,8 +157,8 @@ function render(turn) {
       const section = collapsible ? node('details', '') : node('section', '');
       for (const [index, line] of lines.entries()) {
         const heading = line.match(/^#{1,6}\s+(.+)$/);
-        if (title === '안내 근거' && /^https:\/\/www\.aad\.org\/[a-z0-9/-]+$/.test(line)) {
-          const link=node('a','미국피부과학회 안내');link.href=line;link.target='_blank';link.rel='noopener noreferrer';
+        if (title === '안내 근거' && /^https:\/\/(?:www\.aad\.org|www\.fda\.gov)\/[a-z0-9/-]+$/.test(line)) {
+          const link=node('a',line.includes('www.fda.gov')?'미국 FDA 향료 안내':'미국피부과학회 안내');link.href=line;link.target='_blank';link.rel='noopener noreferrer';
           const p=node('p','');p.append(link);section.append(p);
         } else section.append(node(collapsible && index === 0 ? 'summary' : heading ? 'h3' : 'p', heading ? heading[1] : line));
       }

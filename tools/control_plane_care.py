@@ -63,10 +63,11 @@ def add_care(env,answers,view,guarded,selected,ask,discomfort_field):
         fragrance=p.get('facts',{}).get('product.fragrance',{})
         if (troubled and fragrance.get('state')=='known' and fragrance.get('value')=='declared_present'
                 and fragrance.get('reference') and fragrance.get('derivation',{}).get('validator_passed')):
-            add('prefer_fragrance_free', '전성분에 향료가 표시돼 있어요. 추가로 제품을 고를 때는 무향료 표시가 확인된 제품을 우선 살펴보세요. 향료가 이번 트러블의 원인이라는 뜻은 아니에요.',uid,SIMPLE)
+            add('prefer_fragrance_free', CARE['copy']['fragrance_precaution'],uid,CARE['sources']['fragrance'])
     if not troubled or env['preview_goal'] not in ('review','detail'):
         return
     for period in ('morning','evening'):
+        label={'morning':'아침','evening':'저녁'}[period]
         period_ids=[uid for uid in sorted(selected) if rows[uid][0]['session']==period]
         creams=[uid for uid in period_ids if rows[uid][1].get('display_category') in ('cream','lotion')]
         optional=[uid for uid in period_ids if rows[uid][1].get('category') in ('toner','serum')]
@@ -77,13 +78,16 @@ def add_care(env,answers,view,guarded,selected,ask,discomfort_field):
             view.withheld.append('보습 단계를 줄인 조합은 제품별 불편 여부가 확인된 뒤 제안할 수 있어요.')
             continue
         cream=creams[0]
+        if any(a['id']=='prefer_fragrance_free' and a.get('target')==cream for a in view.actions):
+            view.withheld.append(label+' 보습제에 향료가 확인되어 이 제품만 남기는 조합은 제안하지 않았어요. 편안하게 쓸 수 있는 무향료 보습 대안을 먼저 확인해 주세요.')
+            continue
         retained={'cream_only':[cream]}
+        fragrance_scopes={a.get('target') for a in view.actions if a['id']=='prefer_fragrance_free'}
         if any(rows[uid][1].get('category')=='toner' for uid in optional):
             for uid in optional:
-                if rows[uid][1].get('category')=='serum':
+                if rows[uid][1].get('category')=='serum' and uid not in fragrance_scopes:
                     retained[uid]=[uid,cream]
         choices={key:' + '.join(rows[uid][1]['name'] for uid in ids) for key,ids in retained.items()}
-        label={'morning':'아침','evening':'저녁'}[period]
         chosen=ask('preview.sufficient:'+period,{'text':label+' 보습 단계를 줄여 썼을 때도 건조하거나 불편하지 않았던 조합이 있나요?',
             'choices':{**choices,'not_tried':'줄여 써본 적이 없어요','uncomfortable':'줄이면 건조하거나 불편해요',
                        'unknown':'잘 모르겠어요','skipped':'건너뛰기'}},tier=1)
