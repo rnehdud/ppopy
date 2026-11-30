@@ -1,0 +1,411 @@
+{
+  "version": "poppy-behavior-guidance-v1",
+  "research_enabled": false,
+  "basis": "existing_v06_compiled_clauses_no_new_thresholds",
+  "actions": [
+    {
+      "id": "keep_lukewarm",
+      "card": "B-C01",
+      "status": "aligned",
+      "when": {
+        "method.water_temperature": [
+          "lukewarm"
+        ]
+      },
+      "text": "뜨겁지 않은 미온수로 세안하는 방식을 유지해 주세요.",
+      "observations": {
+        "method.water_temperature": "뜨겁지 않은 미온수로 세안한다고 답했어요."
+      }
+    },
+    {
+      "id": "reduce_hot_water",
+      "card": "B-C01",
+      "status": "difference",
+      "when": {
+        "method.water_temperature": [
+          "hot"
+        ]
+      },
+      "text": "세안할 때 뜨겁게 느껴지는 물을 미온수로 바꿔 보세요.",
+      "observations": {
+        "method.water_temperature": "세안할 때 물이 뜨겁게 느껴진다고 답했어요."
+      }
+    },
+    {
+      "id": "reduce_rubbing",
+      "card": "B-C02",
+      "status": "difference",
+      "when": {
+        "method.friction": [
+          "strong"
+        ]
+      },
+      "text": "세안할 때 강하게 문지르는 힘을 줄여 보세요.",
+      "observations": {
+        "method.friction": "세안할 때 강하게 문지른다고 답했어요."
+      }
+    },
+    {
+      "id": "pat_dry",
+      "card": "B-C02",
+      "status": "difference",
+      "when": {
+        "method.drying": [
+          "rubbing_strongly"
+        ]
+      },
+      "text": "물기를 닦을 때 비비는 대신 가볍게 눌러 닦아 보세요.",
+      "observations": {
+        "method.drying": "세안 후 물기를 강하게 비벼 닦는다고 답했어요."
+      }
+    },
+    {
+      "id": "keep_gentle_cleanse",
+      "card": "B-C02",
+      "status": "aligned",
+      "when": {
+        "method.tools": [
+          "hands"
+        ],
+        "method.friction": [
+          "gentle"
+        ],
+        "method.drying": [
+          "pat_gently"
+        ]
+      },
+      "text": "손으로 부드럽게 세안하고 물기를 가볍게 눌러 닦는 방식을 유지해 주세요.",
+      "observations": {
+        "method.tools": "손으로 세안한다고 답했어요.",
+        "method.friction": "부드럽게 문지른다고 답했어요.",
+        "method.drying": "물기를 가볍게 눌러 닦는다고 답했어요."
+      }
+    },
+    {
+      "id": "moisturize_before_dry",
+      "card": "B-M01",
+      "status": "difference",
+      "when": {
+        "moisturizing.after_wash_delay": [
+          "until_completely_dry"
+        ],
+        "method.current_routine": [
+          "moisturizing_needed"
+        ]
+      },
+      "text": "세안 뒤 피부가 완전히 마를 때까지 기다리지 말고, 약간 촉촉할 때 보습해 보세요. 제품의 별도 사용법이 있다면 먼저 따라 주세요.",
+      "observations": {
+        "moisturizing.after_wash_delay": "세안 뒤 피부가 완전히 마를 때까지 기다린다고 답했어요.",
+        "method.current_routine": "현재 건조함 때문에 보습을 점검하는 상황이에요."
+      }
+    },
+    {
+      "id": "keep_prompt_moisturizing",
+      "card": "B-M01",
+      "status": "aligned",
+      "when": {
+        "moisturizing.after_wash_delay": [
+          "prompt_while_slightly_damp"
+        ],
+        "method.current_routine": [
+          "moisturizing_function_used"
+        ]
+      },
+      "text": "세안 뒤 피부가 약간 촉촉할 때 보습하는 방식을 유지해 주세요.",
+      "observations": {
+        "moisturizing.after_wash_delay": "피부가 약간 촉촉할 때 바로 바른다고 답했어요.",
+        "method.current_routine": "현재 보습 단계를 사용하고 있어요."
+      }
+    },
+    {
+      "id": "keep_comfortable_moisturizer",
+      "card": "B-M02",
+      "status": "aligned",
+      "when": {
+        "skin.dryness": [
+          "none"
+        ],
+        "moisturizing.comfort": [
+          "comfortable"
+        ],
+        "method.current_routine": [
+          "moisturizing_function_used"
+        ]
+      },
+      "text": "이 보습제는 지금의 사용 방식으로 이어가도 좋아요.",
+      "observations": {
+        "skin.dryness": "이 부위에 건조한 불편감이 없다고 답했어요.",
+        "moisturizing.comfort": "이 보습제를 바를 때 편안하다고 답했어요.",
+        "method.current_routine": "현재 보습 단계를 사용하고 있어요."
+      }
+    },
+    {
+      "id": "review_blanket_moisturizer_reduction",
+      "card": "B-M02",
+      "status": "difference",
+      "when": {
+        "skin.dryness": [
+          "persistent"
+        ],
+        "dose.proxy_amount": [
+          "reduced_all_products"
+        ]
+      },
+      "text": "건조함이 남는다면 보습제까지 무조건 줄이기보다, 이 제품의 사용법에 맞춰 양과 횟수를 다시 살펴보세요.",
+      "observations": {
+        "skin.dryness": "이 부위의 건조함이 계속 남는다고 답했어요.",
+        "dose.proxy_amount": "건조해도 모든 제품의 양을 줄인다고 답했어요."
+      }
+    },
+    {
+      "id": "cover_exposed_gaps",
+      "card": "B-P02",
+      "status": "difference",
+      "when": {
+        "sun.coverage_gaps": [
+          "intentional_exposed_gaps"
+        ]
+      },
+      "text": "햇빛에 노출되는 부위 중 일부러 빼고 바르는 곳도 제품 사용법에 맞춰 발라 주세요.",
+      "observations": {
+        "sun.coverage_gaps": "노출 부위 중 일부러 빼고 바르는 곳이 있다고 답했어요."
+      }
+    },
+    {
+      "id": "use_label_sunscreen_amount",
+      "card": "B-P02",
+      "status": "difference",
+      "when": {
+        "dose.proxy_amount": [
+          "deliberately_minimal"
+        ],
+        "sun.outdoor_time": [
+          "prolonged"
+        ]
+      },
+      "text": "오래 야외에 있는 날에는 이 선크림을 아주 적게만 바르기보다, 표시된 사용량에 맞춰 발라 주세요.",
+      "observations": {
+        "dose.proxy_amount": "이 선크림을 아주 적게만 바른다고 답했어요.",
+        "sun.outdoor_time": "이 회차 이후 오래 야외에 있다고 답했어요."
+      }
+    },
+    {
+      "id": "keep_sunscreen_coverage",
+      "card": "B-P02",
+      "status": "aligned",
+      "when": {
+        "sun.coverage_gaps": [
+          "none"
+        ],
+        "dose.proxy_amount": [
+          "according_to_label"
+        ]
+      },
+      "text": "노출 부위에 빠짐없이, 표시 사용법에 맞춰 바르는 방식을 유지해 주세요.",
+      "observations": {
+        "sun.coverage_gaps": "노출 부위 중 빼고 바르는 곳은 없다고 답했어요.",
+        "dose.proxy_amount": "표시 사용법에 맞춰 사용한다고 답했어요."
+      }
+    },
+    {
+      "id": "keep_contextual_reapplication",
+      "card": "B-P03",
+      "status": "aligned",
+      "when": {
+        "sun.reapplication": [
+          "matched_to_exposure_and_label"
+        ]
+      },
+      "text": "야외 활동과 표시 사용법에 맞춰 덧바르는 방식을 유지해 주세요.",
+      "observations": {
+        "sun.reapplication": "노출 상황과 표시 사용법에 맞춰 덧바른다고 답했어요."
+      }
+    },
+    {
+      "id": "reapply_after_outdoor_time",
+      "card": "B-P03",
+      "status": "difference",
+      "when": {
+        "sun.outdoor_time": [
+          "prolonged"
+        ],
+        "sun.reapplication": [
+          "none"
+        ]
+      },
+      "text": "이 상황에서는 제품에 표시된 사용법에 맞춰 선크림을 덧발라 주세요.",
+      "observations": {
+        "sun.outdoor_time": "이 회차 이후 오래 야외에 있다고 답했어요.",
+        "sun.reapplication": "이후 선크림을 덧바르지 않는다고 답했어요."
+      }
+    },
+    {
+      "id": "reapply_after_water_contact",
+      "card": "B-P03",
+      "status": "difference",
+      "when": {
+        "sun.water_contact": [
+          "yes"
+        ],
+        "sun.reapplication": [
+          "none"
+        ]
+      },
+      "text": "이 상황에서는 제품에 표시된 사용법에 맞춰 선크림을 덧발라 주세요.",
+      "observations": {
+        "sun.water_contact": "이 회차에 물이 닿는다고 답했어요.",
+        "sun.reapplication": "이후 선크림을 덧바르지 않는다고 답했어요."
+      }
+    },
+    {
+      "id": "reapply_after_sweat",
+      "card": "B-P03",
+      "status": "difference",
+      "when": {
+        "sun.sweat": [
+          "yes"
+        ],
+        "sun.reapplication": [
+          "none"
+        ]
+      },
+      "text": "이 상황에서는 제품에 표시된 사용법에 맞춰 선크림을 덧발라 주세요.",
+      "observations": {
+        "sun.sweat": "이 회차에 땀이 난다고 답했어요.",
+        "sun.reapplication": "이후 선크림을 덧바르지 않는다고 답했어요."
+      }
+    },
+    {
+      "id": "reapply_after_towel_contact",
+      "card": "B-P03",
+      "status": "difference",
+      "when": {
+        "sun.towel_contact": [
+          "yes"
+        ],
+        "sun.reapplication": [
+          "none"
+        ]
+      },
+      "text": "이 상황에서는 제품에 표시된 사용법에 맞춰 선크림을 덧발라 주세요.",
+      "observations": {
+        "sun.towel_contact": "이 회차에 수건으로 닦는다고 답했어요.",
+        "sun.reapplication": "이후 선크림을 덧바르지 않는다고 답했어요."
+      }
+    }
+  ],
+  "use_actions": [
+    {
+      "card": "B-I02",
+      "id": "adjust_layer_application",
+      "status": "difference",
+      "when": {
+        "flow": [
+          "pilling",
+          "running"
+        ]
+      },
+      "source_texts": [
+        "양·바르는 방법·간격을 조정해 고르게 바르기 쉬운지 확인하세요. 잔여감을 없애려고 반복해서 문지르지 않아요."
+      ],
+      "text": "제품이 고르게 발리도록 양·바르는 방법·간격을 조정해 보세요. 밀리는 것을 없애려고 계속 문지르지는 마세요.",
+      "observations": {
+        "flow": "이 제품을 바를 때 밀리거나 흘러내린다고 답했어요."
+      }
+    },
+    {
+      "card": "B-I02",
+      "id": "keep_even_application",
+      "status": "aligned",
+      "when": {
+        "flow": [
+          "none"
+        ]
+      },
+      "source_texts": [
+        "고르게 바르고 불편이 없다면 지금 방식을 유지해요. 모든 단계에 완전 건조나 고정 대기시간을 더하지 않아요."
+      ],
+      "text": "지금처럼 고르게 바르는 방식을 유지해 주세요. 단계마다 완전히 마를 때까지 기다릴 필요는 없어요.",
+      "observations": {
+        "flow": "이 제품이 밀리거나 흘러내리지 않는다고 답했어요."
+      }
+    },
+    {
+      "card": "B-G05",
+      "id": "reduce_repeated_wiping",
+      "status": "difference",
+      "when": {
+        "action": [
+          "wipe"
+        ],
+        "friction": [
+          "strong",
+          "repeated"
+        ]
+      },
+      "source_texts": [
+        "같은 부위를 반복해서 닦거나 강하게 문지르는 방식을 줄여보세요."
+      ],
+      "text": "같은 부위를 반복해서 닦거나 강하게 문지르는 횟수와 힘을 줄여 보세요.",
+      "observations": {
+        "action": "이 제품을 닦아내는 방식으로 사용한다고 답했어요.",
+        "friction": "같은 부위를 반복하거나 강하게 문지른다고 답했어요."
+      }
+    },
+    {
+      "card": "B-G05",
+      "id": "keep_light_toner_application",
+      "status": "aligned",
+      "when": {
+        "action": [
+          "wipe"
+        ],
+        "friction": [
+          "gentle"
+        ]
+      },
+      "source_texts": [
+        "가볍게 전달하는 솜 사용 자체를 문제로 보지 않아요. 손 도포가 가능하면 부드러운 손 도포를 우선할 수 있어요."
+      ],
+      "text": "가볍게 바르는 방식은 유지해도 좋아요. 손으로 바를 수 있는 제품이라면 부드러운 손 도포도 가능해요.",
+      "observations": {
+        "action": "이 제품을 닦아내는 방식으로 사용한다고 답했어요.",
+        "friction": "가볍게 문지른다고 답했어요."
+      }
+    },
+    {
+      "card": "B-G04",
+      "id": "use_products_separately_palm_mix",
+      "status": "difference",
+      "when": {
+        "mode": [
+          "palm_mix"
+        ]
+      },
+      "source_texts": [
+        "별도 완제품은 섞지 않고 각 제품의 사용법대로 개별 사용을 기본으로 해요. 혼합 후 원래 성능·안정성이 유지된다고 가정하지 않아요."
+      ],
+      "text": "별도 제품은 미리 섞지 않고, 각각의 사용법에 맞춰 사용해 보세요. 함께 쓰도록 별도 안내받은 조합은 그 지침을 먼저 확인해 주세요.",
+      "observations": {
+        "mode": "제품을 손바닥에서 미리 섞는다고 답했어요."
+      }
+    },
+    {
+      "card": "B-G04",
+      "id": "use_products_separately_container_mix",
+      "status": "difference",
+      "when": {
+        "mode": [
+          "container_mix"
+        ]
+      },
+      "source_texts": [
+        "별도 완제품은 섞지 않고 각 제품의 사용법대로 개별 사용을 기본으로 해요. 혼합 후 원래 성능·안정성이 유지된다고 가정하지 않아요. 섞어서 보관하는 용기·취급·보존 방법도 확인하세요. 오염이 확정됐다는 뜻은 아니에요."
+      ],
+      "text": "별도 제품은 미리 섞지 않고, 각각의 사용법에 맞춰 사용해 보세요. 함께 쓰도록 별도 안내받은 조합은 그 지침을 먼저 확인해 주세요.",
+      "observations": {
+        "mode": "제품을 용기에 섞어 보관한다고 답했어요."
+      }
+    }
+  ]
+}

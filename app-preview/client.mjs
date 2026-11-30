@@ -1,0 +1,90 @@
+/** Thin v3 client: no plan construction, model prompts, or browser persistence. */
+export function readTurn(body, requestId) {
+  if (!body || body.schema_version !== 'v3.0' || body.request_id !== requestId ||
+      body.mode !== 'development_preview' || body.production_enabled !== false ||
+      body.saved !== false || body.requires_approval !== true ||
+      !['awaiting_user', 'completed', 'held'].includes(body.status) ||
+      typeof body.message !== 'string' || !Array.isArray(body.questions) ||
+      !Array.isArray(body.evidence_refs) || body.evidence_refs.some(v => typeof v !== 'string') ||
+      (body.hold_reason != null && typeof body.hold_reason !== 'string') ||
+      'recommendation_plan' in body) throw new Error('incompatible_response');
+  if (body.status === 'awaiting_user') {
+    if (body.questions.length !== 1) throw new Error('incompatible_question');
+    const q = body.questions[0];
+    if (typeof q.id !== 'string' || !q.id || typeof q.text !== 'string' || !q.text ||
+        !Number.isInteger(q.turn_index) || q.turn_index < 1 || !Array.isArray(q.choices) ||
+        !q.choices.length || q.choices.some(c => typeof c.id !== 'string' || !c.id || typeof c.label !== 'string' || !c.label) ||
+        new Set(q.choices.map(c => c.id)).size !== q.choices.length) throw new Error('incompatible_question');
+  } else if (body.questions.length) throw new Error('incompatible_response');
+  return body;
+}
+
+export function choiceRequest(turn, choiceId) {
+  const q = turn.questions[0];
+  if (turn.status !== 'awaiting_user' || !q?.choices.some(c => c.id === choiceId)) throw new Error('inactive_choice');
+  return {
+    schema_version: 'v3.0', deployment_context: 'synthetic_test', request_id: turn.request_id,
+    choice_selection: {
+      turn_index: q.turn_index,
+      // The team CLI maps this explicit control to afa.stop; it is not a KB answer.
+      question_id: choiceId === 'stop' ? 'afa.stop' : q.id,
+      choice_id: choiceId,
+    },
+  };
+}
+
+export class PreviewClient {
+  constructor(fetcher = globalThis.fetch.bind(globalThis), newId = () => crypto.randomUUID()) {
+    this.fetcher = fetcher; this.newId = newId; this.turn = null; this.busy = false;
+  }
+  async send(payload, path = '/v3/turns') {
+    if (this.busy) throw new Error('busy');
+    this.busy = true;
+    this.turn = null; // Unknown outcome must not leave a replayable old button.
+    try {
+      const response = await this.fetcher(path, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!response.ok) throw new Error(`http_${response.status}`);
+      this.turn = readTurn(await response.json(), payload.request_id);
+      return this.turn;
+    } finally { this.busy = false; }
+  }
+  start(goal, products) {
+    if (!PURPOSES.some(p => p.id === goal)) return Promise.reject(new Error('purpose_required'));
+    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal, ...(products ? {products} : {})}, '/preview/start');
+  }
+  answer(id) {
+    if (!this.turn) return Promise.reject(new Error('inactive_choice'));
+    return this.send(choiceRequest(this.turn, id));
+  }
+}
+
+// Presentation-only copy; IDs and unknown/declined semantics stay server-owned.
+export function choiceLabel(question, choice) {
+  if (choice.id === 'stop') return '확인한 내용으로 마치기';
+  if (question.id.split('|').at(-1) === 'context.product_discomfort') {
+    if (choice.id === 'ordinary') return '아니오';
+    if (choice.id === 'exception') return '예';
+  }
+  return choice.label;
+}
+
+export const PURPOSES = [
+  {id:'review', label:'현재 루틴 확인', description:'세안·보습·자외선 보호의 기본 사용 습관'},
+  {id:'comfort', label:'불편한 사용 살피기', description:'살펴볼 제품을 골라 그 사용에 집중'},
+  {id:'combination', label:'함께 쓰는 방법 확인', description:'두 제품을 바르는 방식과 밀림 확인'},
+  {id:'detail', label:'선택적 상세 점검', description:'기본 점검에 물 온도·세안 도구·보습감까지'},
+];
+
+export function groupChoices(question) {
+  const groups = {answers:[], secondary:[], other:[], finish:[]};
+  for (const choice of question.choices) {
+    const group = choice.id === 'stop' ? 'finish' :
+      ['unknown','skipped','skip'].includes(choice.id) ? 'secondary' :
+      ['declined','not_applicable','conflicting'].includes(choice.id) ? 'other' : 'answers';
+    groups[group].push(choice);
+  }
+  return groups;
+}

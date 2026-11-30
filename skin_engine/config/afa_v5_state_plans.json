@@ -1,0 +1,142 @@
+{
+  "version": "afa-v5-state-plans-3",
+  "basis_status": "reviewed_service_policy_candidate_not_clinical_effect_label",
+  "role_registry_sha256": "01ef0e4ae93bbbd99c5a79dbd1febac295534a544b72642bb2e8a4e85a399973",
+  "restricted_roles": [
+    "레티놀",
+    "AHA",
+    "BHA"
+  ],
+  "state_values": [
+    "irritated",
+    "broken"
+  ],
+  "sources": {
+    "retinol": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol",
+    "exfoliation": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home",
+    "simple_care": "https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-budget",
+    "reaction": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products"
+  },
+  "questions": {
+    "state": {
+      "text": "현재 얼굴 피부에 직접 느끼거나 보이는 상태는 무엇인가요?",
+      "choices": {
+        "irritated": "따갑거나 가렵고 붉어지는 불편이 있어요",
+        "broken": "갈라지거나 벗겨져 상처 난 곳이 있어요",
+        "bumps_only": "올라온 것만 있고 이런 불편은 없어요",
+        "none": "해당하는 상태가 없어요",
+        "other_site": "얼굴이 아닌 다른 부위의 불편이에요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "state_use": {
+      "text": "이 제품을 지금 불편한 얼굴 부위에 실제로 바르고 있나요?",
+      "choices": {
+        "yes": "그 부위에 바르고 있어요",
+        "no": "그 부위에는 바르지 않아요",
+        "individual": "그 부위에 따로 받은 사용 지시가 있어요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "single": {
+      "text": "지금과 비슷한 피부 상태에서, 같은 부위·회차의 보습 목적으로 한 제품만 썼을 때도 충분했던 제품이 있나요? 새로 시험할 필요는 없어요.",
+      "choices": {
+        "first": "첫 번째 제품만으로도 충분했어요",
+        "second": "두 번째 제품만으로도 충분했어요",
+        "neither": "한 개만으로는 부족했어요",
+        "other_purpose": "보습 외의 목적이나 두 제품을 함께 쓸 지시가 있어요",
+        "unavailable": "현재 두 제품을 함께 쓰는 계획을 계속하기 어려워요",
+        "unknown": "기억나지 않거나 잘 모르겠어요",
+        "skipped": "건너뛰기",
+        "never": "한 제품만 써 본 적은 없어요"
+      }
+    },
+    "feasible": {
+      "text": "함께 쓰기 어렵다면, 이전에 단독으로도 편안하고 보습이 충분했으며 지금 계속 쓸 수 있는 제품이 있나요?",
+      "choices": {
+        "first": "첫 번째 제품이 있어요",
+        "second": "두 번째 제품이 있어요",
+        "neither": "그런 제품이 없어요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "moisture_continuity": {
+      "text": "이 제품을 쉬는 동안 대신 보습할 수 있고, 지금도 불편 없이 쓰는 다른 제품이 있나요?",
+      "choices": {
+        "unlisted": "있지만 이 목록에 없어요",
+        "none": "그런 제품이 없어요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    }
+  },
+  "pair": {
+    "card": "B-M03",
+    "kind": "PLAN_CHOICE",
+    "obligation": "OPTIONAL",
+    "tier": 2,
+    "weight": 2,
+    "minimum_products": 2,
+    "maximum_products": 2,
+    "materiality": "MATERIAL",
+    "baseline_dryness": "none",
+    "sequential_mode": "sequential",
+    "burden_source": "reviewed_design_grade_from_confirmed_recurring_application_steps",
+    "horizon": "same_confirmed_use_episode",
+    "two_steps": {
+      "recurring_steps": "MEDIUM"
+    },
+    "one_step": {
+      "recurring_steps": "LOW"
+    },
+    "unknown_dimensions": [
+      "money",
+      "time",
+      "efficacy",
+      "combined_schedule"
+    ],
+    "replaced_actions": [
+      "keep_prompt_moisturizing",
+      "keep_comfortable_moisturizer"
+    ]
+  },
+  "copy": {
+    "pause": "지금 불편한 부위에는 이 제품의 레티놀·각질 관리를 잠시 쉬어 주세요. 이 제품이 원인이라는 뜻은 아니에요. 다시 바를 날짜를 정하거나 일부러 재시험하지 말고, 불편이 지속되거나 심해지면 피부과에 상담해 주세요.",
+    "basic": "불편한 동안에는 추가 관리를 줄이고, 자극 없이 쓰던 보습 제품과 부드러운 세정·필요한 자외선 보호를 유지해 주세요. 보습 제품이나 선크림도 불편하다면 억지로 바르지 말고 상담해 주세요. 모자·그늘 등으로 햇빛을 피할 수도 있어요.",
+    "keep_pair": "지금 편안하게 쓰고 있는 두 제품의 보습 루틴을 유지할 수 있어요. 한 제품으로 충분한지는 확인되지 않았어요.",
+    "single": "이 회차에는 전에 단독으로도 편안하고 충분했던 {name}으로 보습 단계를 줄일 수 있어요. 다른 제품의 별도 목적·개별 지시가 있다면 이 축소안을 적용하지 않아요. 필요한 보습량과 자외선 보호는 줄이지 않아요.",
+    "no_base": "두 제품을 함께 쓰는 기본안이 현재 실행 불가해요. 사용 가능한 보습 대안이 확인되지 않아 이 부분의 계획을 보류해요.",
+    "keep_never": "단독 사용 경험이 없어 한 제품으로 줄일 근거가 아직 없어요. 현재 편안한 두 단계 보습안을 유지할 수 있어요. 두 제품이 반드시 필요하다는 뜻은 아니에요.",
+    "keep_insufficient": "전에 한 제품만으로 부족했던 경험에 따라 현재 편안한 두 단계 보습안을 유지해요.",
+    "keep_other_purpose": "별도 목적이나 함께 쓰라는 지시가 있어 이번 보습 단계 축소안을 적용하지 않아요. 그 목적·지시를 먼저 따라 주세요."
+  },
+  "role_formula_states": [
+    "usable",
+    "unconfirmed"
+  ],
+  "role_formula_note": "Reuse positive role-only evidence gated by exact literal ingredient, reviewed leave-on source and record version in routine_schedule_role_labels; unconfirmed full formula is NOT promoted to validated formulation, concentration or efficacy.",
+  "reviewed_role_ids": [
+    "PKG-20260815-015",
+    "SHEET-SKINCARE-CRM-0001-f6a12951a91dc2ce",
+    "SHEET-SKINCARE-CRM-0004-81152ec8faf1642f",
+    "SHEET-SKINCARE-CRM-0038-9c4205d58cfd82be",
+    "SHEET-SKINCARE-CRM-0072-a7e1fa103ee6454b",
+    "SHEET-SKINCARE-CRM-0150-503ff0f0be27742a",
+    "SHEET-SKINCARE-CRM-0153-efccf40899a7bdc3",
+    "SHEET-SKINCARE-CRM-0309-d8c1efdb46a3d83f",
+    "SHEET-SKINCARE-CRM-0426-4c0b28da234459d8",
+    "SHEET-SKINCARE-CRM-0428-35082833950756cb",
+    "SHEET-SKINCARE-CRM-0460-070277689c8bd458",
+    "SHEET-SKINCARE-CRM-0462-b7d095303541f54c",
+    "SHEET-SKINCARE-CRM-0523-2de9c9403b7d73c9",
+    "SHEET-SKINCARE-CRM-0552-4e7a6e3c71744f9f",
+    "썸바이미-216574",
+    "이니스프리-258877",
+    "폴라초이스-144051",
+    "폴라초이스-245794"
+  ],
+  "role_registry_scope_note": "Exact previously reviewed 18 entries. Additional global entries are unsupported here until separately reviewed; original subset digest remains required."
+}

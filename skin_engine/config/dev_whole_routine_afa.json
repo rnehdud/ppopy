@@ -1,0 +1,14 @@
+{
+  "version":"whole-routine-dev-3", "production_enabled":false, "budget":4, "simulation_limit":40,
+  "questions":{
+    "safety":{"card":"B-G03","text":"지금 일반적인 루틴 조정보다 먼저 따라야 할 개별 진료 지시나, 심해지거나 지속되는 불편이 있나요?","choices":{"exception":"있어요","ordinary":"둘 다 없어요"}},
+    "change":{"card":"B-G07","text":"트러블이 신경 쓰이기 시작한 무렵, 평소와 달라진 점이 있었나요?","choices":{"new":"새 제품을 추가했어요","frequency":"기존 제품의 사용 빈도를 바꿨어요","gear":"피부에 닿는 장비나 의류 사용이 달라졌어요","none":"떠오르는 변화가 없어요","multiple":"여러 가지가 함께 달라졌어요"}},
+    "multiple_change":{"card":"B-G07","text":"함께 달라진 내용에 새 제품이나 사용 빈도 변화가 포함되나요?","choices":{"both":"새 제품과 사용 빈도 모두 달라졌어요","new":"새 제품만 추가했어요","frequency":"사용 빈도만 바꿨어요","other":"그 밖의 변화예요"}},
+    "gear":{"card":"B-L03","text":"그 장비나 옷이 불편한 부위에 반복해서 쓸리거나 젖은 채 닿나요?","choices":{"yes":"그래요","no":"아니에요"}}
+  },
+  "rules":[
+    {"id":"separate_new_changes","card":"B-G12","when":{"safety":"ordinary","change":"new"},"text":"이번에 추가한 제품과 시작한 시점을 남겨 보세요. 다음 변경은 한 번에 하나씩 하면 무엇이 달라졌는지 돌아보기 쉬워요."},
+    {"id":"compare_frequency_to_label","card":"B-G02","when":{"safety":"ordinary","change":"frequency"},"text":"횟수를 바꾼 제품만 골라 원래 쓰던 횟수와 제품의 표시 용법을 비교해 보세요. 다른 제품까지 한꺼번에 줄일 필요는 없어요."},
+    {"id":"manage_contact","card":"B-L03","when":{"safety":"ordinary","change":"gear","gear":"yes"},"text":"보호장비는 계속 착용하고, 같은 곳이 쓸리는지와 젖은 부분을 갈거나 말릴 수 있는지 확인해 보세요."}
+  ]
+}
