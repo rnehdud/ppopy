@@ -1,9 +1,101 @@
 {
-  "version": "team-preview-observable-review-v1",
+  "version": "team-preview-purpose-review-v2",
   "production_enabled": false,
   "excluded_question_templates": {
     "dose.proxy_amount": "표시 사용법과 적정량 준수 여부를 사용자가 판정하게 하지 않음",
-    "sun.reapplication": "표시 사용법에 맞춘 덧바름이라는 복합 답을 사용자에게 요구하지 않음"
+    "sun.reapplication": "표시 사용법에 맞춘 덧바름이라는 복합 답을 사용자에게 요구하지 않음",
+    "context.product_instructions": "개별 사용 지시를 모든 제품마다 반복해서 묻지 않음; 등록된 지시와 충돌은 계속 보존"
   },
-  "unassessed_notice": "제품별 사용량과 덧바름 방법은 이번 점검에서 판단하지 않았어요."
+  "unassessed_notice": "제품별 사용량과 덧바름 방법은 이번 점검에서 판단하지 않았어요.",
+  "guard_semantics": {
+    "product": "current_product_discomfort_only",
+    "global": "current_worsening_only",
+    "known_instructions": "preserve_and_hold; absence_not_inferred"
+  },
+  "purposes": {
+    "review": {
+      "label": "현재 루틴 확인",
+      "topics": [
+        "cleansing",
+        "moisture_timing",
+        "sun_coverage"
+      ],
+      "scope": "세안·보습·자외선 보호의 기본 사용 습관을 다루는 점검이에요."
+    },
+    "comfort": {
+      "label": "불편한 사용 살피기",
+      "topics": [
+        "cleansing",
+        "moisture_timing",
+        "moisture_comfort"
+      ],
+      "scope": "선택한 제품의 불편과 사용 습관을 살펴보는 점검이에요. 불편의 원인을 판정한 것은 아니에요."
+    },
+    "combination": {
+      "label": "함께 쓰는 방법 확인",
+      "topics": [],
+      "scope": "선택한 두 제품을 바르는 방법에 대한 점검이에요. 성분 궁합이나 효과·안정성 전체의 판정은 포함하지 않아요."
+    },
+    "detail": {
+      "label": "선택적 상세 점검",
+      "topics": [
+        "cleansing",
+        "moisture_timing",
+        "moisture_comfort",
+        "sun_coverage"
+      ],
+      "scope": "기본 사용 습관에 물 온도·세안 도구·보습감을 더해 살펴보는 점검이에요."
+    }
+  },
+  "questions": {
+    "comfort_focus": {
+      "text": "어떤 제품을 사용할 때의 불편을 살펴볼까요?",
+      "cost": 1
+    },
+    "pair_focus": {
+      "text": "함께 쓰는 방법을 확인할 두 제품을 골라 주세요.",
+      "cost": 1
+    },
+    "pair_mode": {
+      "text": "이 두 제품을 실제로 어떻게 바르나요?",
+      "cost": 1,
+      "choices": {
+        "sequential": "각각 차례로 발라요",
+        "palm_mix": "손바닥에서 섞어 발라요",
+        "container_mix": "용기에 섞어 보관해요",
+        "separate": "같은 회차에 함께 쓰지 않아요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "flow": {
+      "text": "이 제품을 바를 때 밀리거나 흘러내리나요?",
+      "cost": 1,
+      "choices": {
+        "none": "아니오",
+        "pilling": "밀려요",
+        "running": "흘러내려요",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "global_safety": {
+      "text": "지금 통증이 심하거나 불편이 계속 심해지나요?",
+      "choices": {
+        "ordinary": "아니오",
+        "worsening": "예",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    },
+    "product_discomfort": {
+      "text": "이 제품을 쓸 때 따갑거나 아픈가요?",
+      "choices": {
+        "ordinary": "아니오",
+        "exception": "예",
+        "unknown": "잘 모르겠어요",
+        "skipped": "건너뛰기"
+      }
+    }
+  }
 }

@@ -84,13 +84,13 @@ def test_stop_control_uses_team_cli_contract():
 def test_purpose_reaches_afa_before_first_question_and_survives_reply(goal):
     from skin_engine.kb_preview.member_afa import _environment
     hub = ControlPlaneV3()
+    client = TestClient(create_app(hub))
     original_assess = hub._afa_assess
     observed = []
     def assess(bridge, doc):
         observed.append(_environment(bridge, doc)['context']['goal'])
         return original_assess(bridge, doc)
     hub._afa_assess = assess
-    client = TestClient(create_app(hub))
     response = client.post('/preview/start',json={'request_id':'purpose-'+goal,'goal':goal})
     assert response.status_code == 200, response.text
     turn = response.json()

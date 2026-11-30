@@ -4,15 +4,13 @@ Pin the acquisition policy per new session. Display already-supported AFA decisi
 outside the SLM boundary, including partial results and their unresolved scopes.
 """
 from copy import deepcopy
-import json
-from pathlib import Path
 import re
 
-from skin_engine.dev_afa.clarity_adapter import contract
 from skin_engine.dev_afa.v5_policy import policy_config, fingerprint
 from skin_engine.kb_preview.member_afa import _environment
+from skin_engine.kb_preview.member_afa_clarity_v5 import walk, edit
+from tools.control_plane_acquisition import PROFILE, DISCOMFORT, PurposeAdapter
 
-PROFILE = json.loads((Path(__file__).resolve().parents[1] / 'skin_engine/config/team_preview_review.json').read_text())
 if PROFILE['production_enabled'] is not False:
     raise ValueError('Preview policy only')
 
@@ -24,12 +22,16 @@ def pin_policy(bridge, doc):
     policy = policy_config()
     policy['version'] = PROFILE['version']
     policy['preview_profile'] = deepcopy(PROFILE)
+    policy['coverage'] = {**policy['coverage'], 'requested_goal':doc['context']['goal'],
+                          'purpose_scope':deepcopy(PROFILE['purposes'][doc['context']['goal']])}
     for field in PROFILE['excluded_question_templates']:
         policy['question_costs'].pop(field, None)
+    policy['question_costs'][DISCOMFORT] = {'cost':1, 'reason':'Current product discomfort; no inference about individual instructions'}
     review = doc['afa_review']
     review['policy_snapshot'] = policy
     review['policy_hash'] = fingerprint(policy)
-    review['contract'] = contract(_environment(bridge, doc), policy)
+    adapter = PurposeAdapter(bridge)
+    review['contract'] = adapter.contract(adapter.prepare(_environment(bridge, doc), doc), policy)
     # No inserted answer, no invented ordinary/label-matched fact.
     return bridge, doc
 
@@ -102,7 +104,8 @@ def review_message(session, response):
         holds = [re.sub(r'^(.*)은 확인되지 않은 조건이 있어 일부 안내를 보류해요\.$',
                         r'\1: 확인되지 않은 조건이 있어 안내를 보류해요.', line) for line in holds]
         sections.append('### 아직 판단하지 못한 부분\n' + '\n'.join(holds))
-    sections.append('### 이번 점검의 범위\n' + PROFILE['unassessed_notice'])
+    goal = session.doc.get('context', {}).get('goal', 'review')
+    sections.append('### 이번 점검의 범위\n' + PROFILE['purposes'][goal]['scope'] + '\n' + PROFILE['unassessed_notice'])
     # Keep the safety guardrail/fallback message on global holds; never use a
     # supported local action to overrule global safety or individual direction.
     if safety_stop:
@@ -125,8 +128,18 @@ class ReviewHub:
     """Compose with the pinned team Hub; existing v3 wire models stay unchanged."""
     def __init__(self, hub):
         self.hub = hub
-        original_start = hub._afa_start
-        hub._afa_start = lambda fixture: pin_policy(*original_start(fixture))
+        def assess(bridge, doc):
+            if 'policy_snapshot' not in doc['afa_review']:
+                pin_policy(bridge, doc)
+            adapter = PurposeAdapter(bridge)
+            env = _environment(bridge, doc)
+            result, controls, _ = walk(env, doc['afa_review'], doc=doc, adapter=adapter)
+            if result['question']:
+                names = adapter.prepare(env, doc)['names']
+                result['question']['scope_label'] = names.get(result['question']['scope'])
+            return result, controls
+        hub._afa_assess = assess
+        hub._afa_edit = lambda bridge, doc, key, value: edit(bridge, doc, key, value, adapter=PurposeAdapter(bridge))
 
     def __getattr__(self, name):
         return getattr(self.hub, name)

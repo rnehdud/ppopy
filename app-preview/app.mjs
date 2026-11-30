@@ -18,10 +18,14 @@ function showPurposes() {
   content.replaceChildren(); status.textContent = ''; selectedGoal = null;
   heading('점검 목적을 선택해 주세요');
   const choices = node('div', '', 'choices');
-  for (const purpose of PURPOSES) choices.append(button(purpose.label, () => {
-    selectedGoal = purpose;
-    run(() => client.start(purpose.id));
-  }));
+  for (const purpose of PURPOSES) {
+    const choice = button(purpose.label, () => {
+      selectedGoal = purpose;
+      run(() => client.start(purpose.id));
+    });
+    choice.append(node('span', purpose.description, 'purpose-description'));
+    choices.append(choice);
+  }
   content.append(choices);
 }
 function textButton(text, action) {

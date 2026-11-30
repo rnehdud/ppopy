@@ -72,10 +72,10 @@ export function choiceLabel(question, choice) {
 }
 
 export const PURPOSES = [
-  {id:'review', label:'현재 루틴 확인'},
-  {id:'comfort', label:'불편한 사용 살피기'},
-  {id:'combination', label:'함께 쓰는 방법 확인'},
-  {id:'detail', label:'선택적 상세 점검'},
+  {id:'review', label:'현재 루틴 확인', description:'세안·보습·자외선 보호의 기본 사용 습관'},
+  {id:'comfort', label:'불편한 사용 살피기', description:'살펴볼 제품을 골라 그 사용에 집중'},
+  {id:'combination', label:'함께 쓰는 방법 확인', description:'두 제품을 바르는 방식과 밀림 확인'},
+  {id:'detail', label:'선택적 상세 점검', description:'기본 점검에 물 온도·세안 도구·보습감까지'},
 ];
 
 export function groupChoices(question) {
