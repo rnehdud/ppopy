@@ -54,7 +54,7 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
-Project planning and evidence collection are in progress. Planned updates will document the KB structure and review process, datasets, methods, experiments, software specifications, results, and limitations. Plans and candidate evidence should not be interpreted as completed or validated functionality.
+**November 30, 2026.** Ppopy’s whole-routine adaptive review now supports follow-up questions, corrections, saving, and reopening on iPhone. The v5 planning features have reached limited owner QA. The searchable catalog has grown from 1,977 to 3,093 product records. Faster responses and independent evaluation remain open. [November project update and AFA results (한국어)](docs/project-progress-2026-11-30.md)
 
 ## Scope and Limitations
 
