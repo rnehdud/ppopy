@@ -37,12 +37,12 @@ export class PreviewClient {
   constructor(fetcher = globalThis.fetch.bind(globalThis), newId = () => crypto.randomUUID()) {
     this.fetcher = fetcher; this.newId = newId; this.turn = null; this.busy = false;
   }
-  async send(payload) {
+  async send(payload, path = '/v3/turns') {
     if (this.busy) throw new Error('busy');
     this.busy = true;
     this.turn = null; // Unknown outcome must not leave a replayable old button.
     try {
-      const response = await this.fetcher('/v3/turns', {
+      const response = await this.fetcher(path, {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload),
         signal: AbortSignal.timeout(60000),
       });
@@ -51,7 +51,10 @@ export class PreviewClient {
       return this.turn;
     } finally { this.busy = false; }
   }
-  start() { return this.send({schema_version:'v3.0', deployment_context:'synthetic_test', request_id:this.newId()}); }
+  start(goal) {
+    if (!PURPOSES.some(p => p.id === goal)) return Promise.reject(new Error('purpose_required'));
+    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal}, '/preview/start');
+  }
   answer(id) {
     if (!this.turn) return Promise.reject(new Error('inactive_choice'));
     return this.send(choiceRequest(this.turn, id));
@@ -66,4 +69,22 @@ export function choiceLabel(question, choice) {
     if (choice.id === 'exception') return '예';
   }
   return choice.label;
+}
+
+export const PURPOSES = [
+  {id:'review', label:'현재 루틴 확인'},
+  {id:'comfort', label:'불편한 사용 살피기'},
+  {id:'combination', label:'함께 쓰는 방법 확인'},
+  {id:'detail', label:'선택적 상세 점검'},
+];
+
+export function groupChoices(question) {
+  const groups = {answers:[], secondary:[], other:[], finish:[]};
+  for (const choice of question.choices) {
+    const group = choice.id === 'stop' ? 'finish' :
+      ['unknown','skipped','skip'].includes(choice.id) ? 'secondary' :
+      ['declined','not_applicable','conflicting'].includes(choice.id) ? 'other' : 'answers';
+    groups[group].push(choice);
+  }
+  return groups;
 }

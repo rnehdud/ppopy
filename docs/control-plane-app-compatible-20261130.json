@@ -5,7 +5,7 @@
   "base_commit": "96eb610d9f0861602de02d4949025aeb52925771",
   "task_branch": "codex/afa-v5-no-recommendation-plan",
   "backend_files_modified": false,
-  "openapi_equal_to_team": true,
+  "openapi_equal_to_team": false,
   "tests": {
     "existing_team": 17,
     "http_integration": 5,
@@ -42,5 +42,34 @@
       "final_status": "completed",
       "slm_mode": "solution"
     }
-  ]
+  ],
+  "existing_v3_routes_and_schemas_unchanged": true,
+  "additive_routes": [
+    "/preview/start"
+  ],
+  "purpose_and_choice_followup": {
+    "tests": {
+      "http": 13,
+      "client": 9
+    },
+    "goals": [
+      "review",
+      "comfort",
+      "combination",
+      "detail"
+    ],
+    "goal_reaches_afa_environment": true,
+    "choice_ids_preserved": true,
+    "browser_verified": [
+      "first_purpose",
+      "purpose_change",
+      "restart_requires_purpose",
+      "drying_360_390_430",
+      "collapsed_other_choices"
+    ],
+    "logs": {
+      "pytest-purpose.log": "5f3acc0e1ea5a0ecbcc67a03904639d522705c69a0f9c15e6fdf018cf233e3fd",
+      "node-purpose.log": "216ae445006c44bd9e439a0db9e73e85921a6e1f425c4f568360f069ecf9caf2"
+    }
+  }
 }

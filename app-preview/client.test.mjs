@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readTurn, choiceRequest, PreviewClient, choiceLabel} from './client.mjs';
+import {readTurn, choiceRequest, PreviewClient, choiceLabel, groupChoices, PURPOSES} from './client.mjs';
 const turn = {schema_version:'v3.0',request_id:'synthetic-1',mode:'development_preview',production_enabled:false,saved:false,requires_approval:true,status:'awaiting_user',message:'',evidence_refs:[],questions:[{id:'row~morning|context.product_discomfort',text:'가상 질문',turn_index:3,choices:[{id:'unknown',label:'잘 모르겠어요'},{id:'stop',label:'마치기'}]}]};
 test('scoped question and unknown ID reach v3 intact, with no extra state',()=>{
   assert.deepEqual(choiceRequest(turn,'unknown'),{schema_version:'v3.0',deployment_context:'synthetic_test',request_id:'synthetic-1',choice_selection:{turn_index:3,question_id:turn.questions[0].id,choice_id:'unknown'}});
@@ -20,8 +20,8 @@ test('terminal states require no remaining question, and keep hold distinct',()=
 test('only one in-flight request and no replay after unknown outcome',async()=>{
   let reject, calls=0;
   const client=new PreviewClient(()=>{calls++;return new Promise((_,r)=>{reject=r;});},()=>turn.request_id);
-  const pending=client.start();
-  await assert.rejects(client.start(),/busy/);
+  const pending=client.start('review');
+  await assert.rejects(client.start('review'),/busy/);
   reject(Error('offline'));await assert.rejects(pending);
   await assert.rejects(client.answer('unknown'),/inactive_choice/);
   assert.equal(calls,1);
@@ -32,8 +32,8 @@ test('HTTP failure hides raw errors and restart uses a new session',async()=>{
     bodies.push(JSON.parse(options.body));
     return {ok:false,status:400,json:()=>{throw Error('raw private error must not be read');}};
   },()=>`synthetic-${++i}`);
-  await assert.rejects(client.start(),/http_400/);
-  await assert.rejects(client.start(),/http_400/);
+  await assert.rejects(client.start('review'),/http_400/);
+  await assert.rejects(client.start('review'),/http_400/);
   assert.notEqual(bodies[0].request_id,bodies[1].request_id);
 });
 test('all actual HTTP fixture traces satisfy the browser response reader',async()=>{
@@ -50,4 +50,32 @@ test('discomfort yes/no changes only display copy, not answer IDs',()=>{
   assert.equal(choiceLabel(q,{id:'exception',label:'있어요'}),'예');
   assert.equal(choiceLabel(q,{id:'unknown',label:'잘 모르겠어요'}),'잘 모르겠어요');
   assert.equal(choiceLabel({...q,id:'other|field'},{id:'ordinary',label:'없어요'}),'없어요');
+});
+
+test('purpose is required and all four purposes go through the additive start endpoint',async()=>{
+  const sent=[];
+  const client=new PreviewClient(async(path,options)=>{
+    sent.push({path,body:JSON.parse(options.body)});
+    return {ok:true,json:async()=>turn};
+  },()=>turn.request_id);
+  await assert.rejects(client.start(),/purpose_required/);
+  await assert.rejects(client.start('made-up'),/purpose_required/);
+  assert.equal(sent.length,0);
+  for(const p of PURPOSES) await client.start(p.id);
+  assert.deepEqual(sent.map(x=>x.body.goal),['review','comfort','combination','detail']);
+  assert.ok(sent.every(x=>x.path==='/preview/start'&&!('message' in x.body)&&!('observations' in x.body)));
+  await client.answer('unknown');
+  assert.equal(sent.at(-1).path,'/v3/turns');
+  assert.equal(sent.at(-1).body.choice_selection.choice_id,'unknown');
+});
+test('drying and dose expose only substantive answers while all original IDs remain available',()=>{
+  for(const substantive of [['pat_dry','rubbing_strongly'],['according_to_label','deliberately_minimal']]) {
+    const ids=[...substantive,'unknown','declined','skipped','not_applicable','conflicting','stop'];
+    const groups=groupChoices({choices:ids.map(id=>({id,label:id}))});
+    assert.deepEqual(groups.answers.map(c=>c.id),substantive);
+    assert.deepEqual(groups.secondary.map(c=>c.id),['unknown','skipped']);
+    assert.deepEqual(groups.other.map(c=>c.id),['declined','not_applicable','conflicting']);
+    assert.deepEqual(groups.finish.map(c=>c.id),['stop']);
+    assert.deepEqual(Object.values(groups).flat().map(c=>c.id).sort(),ids.sort());
+  }
 });

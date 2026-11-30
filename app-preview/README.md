@@ -30,9 +30,11 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
                                                └ 종료: RAG(해당 시) → SLM/기본 안내 → guardrail
 ```
 
-- `create_control_plane_app()`의 기존 API를 그대로 제공한다. OpenAPI는 팀 기준과 동일하다.
-- 요청은 `RuntimeTurnRequestV3`, 응답은 `RuntimeTurnResponseV3`다. `request_id`는 팀 구현상 세션 키이며 매 버튼 응답마다 새로 만들지 않는다.
+- `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 목적 시작용 `/preview/start`만 추가한다.
+- 첫 화면의 4개 목적(review/comfort/combination/detail)은 `/preview/start`로 받아 첫 AFA 실행 전에 `context.goal`에 반영한다. 목적을 고르지 않으면 시작하지 않는다. 기존 세션 ID로 목적을 덮어쓰는 요청은 409로 거절한다. 목적 변경은 새 점검을 시작하며 이전 답을 무작정 재사용하지 않는다.
+- 후속 요청은 `RuntimeTurnRequestV3`, 응답은 `RuntimeTurnResponseV3`다. `request_id`는 팀 구현상 세션 키이며 매 버튼 응답마다 새로 만들지 않는다.
 - 질문은 서버의 scoped `question_id`, `choice_id`, `turn_index`로 응답한다. 현재 답으로 마치기는 팀 CLI와 동일하게 `afa.stop/stop`을 보낸다.
+- 핵심 답변만 큰 버튼으로 표시한다. 모름·건너뛰기는 보조 동작, 거절·해당 없음·정보 충돌은 접힌 ‘다른 답변’, 점검 종료는 분리된 하단 동작이다. 선택지 ID를 삭제하거나 의미를 합치지 않는다.
 - 따가움 문항의 `ordinary/exception` 표시만 `아니오/예`로 맞췄다. 전송값·질문 정책·미상/건너뛰기의 의미는 변경하지 않는다.
 - 결과는 `message`, `hold_reason`, `evidence_refs`를 표시한다. 모델 텍스트를 HTML로 삽입하지 않는다. 제목 서식만 안전한 DOM 텍스트로 표현한다.
 - Recommendation Plan/별도 explanation slots/운영 앱의 plan 저장 모듈은 가져오지 않는다. AFA v5 내부의 실행 대안 탐색은 팀 알고리즘이므로 유지한다.
@@ -42,7 +44,7 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
 
 현재 팀 구현은 `development_preview`, `production_enabled=false`, `saved=false`, `requires_approval=true`, 메모리 세션이다. 별도 웹 화면이 운영 앱과 같은 데이터·기능을 갖는 것은 아니다.
 
-운영 로그인/동의/카탈로그 조회/DB 저장/이전 점검 재조회/목적 선택은 이 버전에 연결하지 않았다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 그래서 그런 입력 UI를 만들거나 처리된 것으로 표시하지 않는다. 질문 내용은 팀 브랜치 정책이며 운영 auth43의 질문 제거 정책을 덮어씌우지 않았다.
+운영 로그인/동의/카탈로그 조회/DB 저장/이전 점검 재조회는 이 버전에 연결하지 않았다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 목적은 무시되는 message/profile 필드에 넣지 않고 별도 시작 어댑터에서 기존 AFA 문맥으로 연결한다. 자유서술·제품 변경을 처리된 것으로 표시하지 않는다. 질문 내용은 팀 브랜치 정책이며 운영 auth43의 질문 제거 정책을 덮어씌우지 않았다.
 
 팀 hub는 `turn_index`를 받지만 현재 서버에서 오래된 턴을 거절하는 검사는 없다. 이 클라이언트는 동시 전송/실패 재전송을 막지만 서버 멱등성·영속 복구를 구현한 것은 아니다. 앱 새로고침은 새 점검이며 이전 답이 복구된다고 안내하지 않는다. 운영 연결은 이 계약들을 팀과 추가하는 별도 작업이다.
 
@@ -64,3 +66,13 @@ node --test app-preview/client.test.mjs
 실제 Chrome 360/390/430px 질문 화면에서 가로 넘침 없음·버튼 높이 약56px, 모름 선택 후 다음 질문, 현재 답으로 마치기 후 보류, 기본 안내 표시를 확인했다. 로컬 서버 종료 후 연결 오류와 새 점검 복구 화면도 확인했다. 축소 360×640px는 키보드 실기기 검증이 아니다. iPhone 업데이트·공개 배포는 이 별도 버전에서 수행하지 않았다.
 
 재현 가능한 원본 응답/로그는 `outputs/control-plane-compatible/`(Git 제외), 요약 해시는 [검증 기록](../docs/control-plane-app-compatible-20261130.json)에 둔다.
+
+## 2026-11-30 후속 수정: 목적 선택 및 답변 표시
+
+사용자가 지적한 목적 선택 누락과 모든 예외 응답의 큰 버튼 나열을 수정했다. 팀 API의 변경 없이 구현할 수 없다는 이유로 목적 기능을 빠뜨렸던 이전 범위를 정정한다. `/preview/start`를 부가 경로로 추가하고 `/v3/turns`·v3 모델·팀 코드는 그대로 유지했다. Recommendation Plan은 추가하지 않았다.
+
+새 HTTP/목적 회귀 13 passed, 클라이언트 9 passed. 네 목적이 첫 `_environment`와 다음 답변 턴까지 실제로 전달됨을 확인했다. 잘못된 목적/목적 없는 시작은 422, 기존 세션 덮어쓰기는 409이며 피부 상태를 목적에서 추정하지 않는다. 버튼 분리 전후 선택지 ID 집합은 동일하다.
+
+Chrome의 실제 API 흐름에서 첫 목적 선택, 현재 루틴 확인/함께 쓰는 방법 확인 시작, 목적 변경, 종료 후 재선택을 검증했다. 세안 후 물기 질문의 360/390/430px 화면은 핵심 답변 두 개·모름/건너뛰기·접힌 기타 답변으로 구성되고 가로 넘침이 없다. 다른 답변을 펼치면 원래 거절/해당 없음/충돌 응답에 접근할 수 있고 다음 문항에서는 다시 접힌다. 사용량 문항의 동일 그룹 규칙은 클라이언트 테스트로 확인했다.
+
+로컬 운영 주소는 계속 <http://127.0.0.1:4188>이며 기존 페이지는 새로고침해야 새 첫 화면이 반영된다.
