@@ -51,9 +51,9 @@ export class PreviewClient {
       return this.turn;
     } finally { this.busy = false; }
   }
-  start(goal) {
+  start(goal, products) {
     if (!PURPOSES.some(p => p.id === goal)) return Promise.reject(new Error('purpose_required'));
-    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal}, '/preview/start');
+    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal, ...(products ? {products} : {})}, '/preview/start');
   }
   answer(id) {
     if (!this.turn) return Promise.reject(new Error('inactive_choice'));

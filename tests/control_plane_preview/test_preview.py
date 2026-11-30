@@ -30,7 +30,7 @@ def test_api_schema_is_unchanged():
         assert preview['paths'][path] == contract
     for name, schema in team['components']['schemas'].items():
         assert preview['components']['schemas'][name] == schema
-    assert set(preview['paths']) - set(team['paths']) == {'/preview/start'}
+    assert set(preview['paths']) - set(team['paths']) == {'/preview/start', '/preview/catalog'}
     client = TestClient(create_app(ControlPlaneV3()))
     for path in ('/', '/client.mjs', '/app.mjs', '/style.css'):
         assert client.get(path).status_code == 200

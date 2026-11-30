@@ -68,6 +68,9 @@ def review_message(session, response):
         text = decision.get('text')
         if not name or not isinstance(text, str) or not text.strip():
             continue
+        if decision['id'] == 'simplify_confirmed_layers':
+            period = str(decision.get('target', '')).split(',')[0].partition('~')[2]
+            name = {'morning':'아침 보습 단계', 'evening':'저녁 보습 단계'}.get(period, name)
         line = f'{name}: {text}'
         bucket = maintained if decision['id'].startswith('keep') else changes
         if line not in bucket:
@@ -81,6 +84,11 @@ def review_message(session, response):
         sections.append('### 이번 점검 결과\n' + (
             '확인한 답변만으로는 사용 방법을 바꿀 근거가 충분하지 않아요.' if blocked else
             '답변한 항목에서 추가로 바꿀 행동은 확인되지 않았어요. 전체 루틴이 적절하다는 판정은 아니에요.'))
+
+    care_sources = sorted({ref for decision in ([] if blocked else decisions)
+                           for ref in decision.get('evidence', []) if isinstance(ref, str) and ref.startswith('https://www.aad.org/')})
+    if care_sources:
+        sections.append('### 안내 근거\n' + '\n'.join(care_sources))
 
     # Controls carry the exact question and label from this evaluated session.
     # Use scoped keys, not the SLM's field-only observations (which merge AM/PM).

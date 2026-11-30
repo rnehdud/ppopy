@@ -3,6 +3,10 @@ const client = new PreviewClient();
 const content = document.querySelector('#content');
 const status = document.querySelector('#status');
 let selectedGoal = null;
+let selectedProducts = [];
+let catalogQuery = '';
+let catalogCategory = '';
+let catalogRequest = 0;
 function node(tag, text, className) {
   const e = document.createElement(tag); e.textContent = text;
   if (className) e.className = className;
@@ -21,12 +25,88 @@ function showPurposes() {
   for (const purpose of PURPOSES) {
     const choice = button(purpose.label, () => {
       selectedGoal = purpose;
-      run(() => client.start(purpose.id));
+      showCatalog();
     });
     choice.append(node('span', purpose.description, 'purpose-description'));
     choices.append(choice);
   }
   content.append(choices);
+}
+function showCatalog() {
+  content.replaceChildren(); status.textContent = '';
+  heading('점검할 제품과 사용 순서를 정해 주세요');
+  content.append(node('p', '얼굴에 매일 사용하는 테스트 루틴을 구성해 주세요. 제품 정보는 실제 카탈로그에서 불러옵니다.', 'muted'));
+  content.append(textButton('목적 바꾸기', showPurposes));
+  const selected = node('div', '', 'selected-products');
+  content.append(selected);
+  const start = button('이 루틴으로 점검 시작', () => run(() => client.start(selectedGoal.id,
+    selectedProducts.map(p => ({product_id:p.product_id, version:p.version, schedule:p.schedule})))), true);
+  content.append(start);
+  function renderSelected() {
+    selected.replaceChildren(); start.disabled = selectedProducts.length === 0;
+    if (!selectedProducts.length) selected.append(node('p','아래에서 점검할 제품을 추가해 주세요.','muted'));
+    for (const [i,p] of selectedProducts.entries()) {
+      const row=node('section','','selected-product');
+      row.append(node('p',`${i+1}. ${p.name}`,'product-name'), node('p',p.category_label+' · '+p.formula_label,'muted product-meta'));
+      const timing=node('select',''); timing.setAttribute('aria-label',p.name+' 사용 시간');
+      for(const [v,t] of [['morning','아침'],['evening','저녁'],['both','아침·저녁']]) {
+        const option=node('option',t); option.value=v; timing.append(option);
+      }
+      timing.value=p.schedule; timing.addEventListener('change',()=>{p.schedule=timing.value;});
+      row.append(timing);
+      const actions=node('div','','secondary-actions');
+      const up=textButton('위로',()=>{[selectedProducts[i-1],selectedProducts[i]]=[p,selectedProducts[i-1]];renderSelected();});
+      up.disabled=i===0; up.setAttribute('aria-label',p.name+' 위로');
+      const down=textButton('아래로',()=>{[selectedProducts[i],selectedProducts[i+1]]=[selectedProducts[i+1],p];renderSelected();});
+      down.disabled=i===selectedProducts.length-1; down.setAttribute('aria-label',p.name+' 아래로');
+      actions.append(up,down,textButton('삭제',()=>{selectedProducts.splice(i,1);renderSelected();search();}));
+      row.append(actions); selected.append(row);
+    }
+  }
+  renderSelected();
+  const form=node('form','','catalog-search');
+  const label=node('label','제품명·브랜드 검색'); label.htmlFor='catalog-query';
+  const input=node('input',''); input.id='catalog-query'; input.type='search'; input.value=catalogQuery; input.maxLength=120;
+  const categories=node('select',''); categories.setAttribute('aria-label','카테고리');
+  for(const [v,t] of [['','전체 카테고리'],['toner','스킨/토너'],['serum','에센스/세럼/앰플'],['cream','크림'],['lotion','로션'],['sunscreen','썬케어'],['cleanser','클렌저']]) {
+    const option=node('option',t); option.value=v; categories.append(option);
+  }
+  categories.value=catalogCategory;
+  const submit=button('검색',()=>{}); submit.type='submit';
+  form.append(label,input,categories,submit);content.append(form);
+  const results=node('div','','catalog-results');content.append(results);
+  async function search() {
+    const request=++catalogRequest;catalogQuery=input.value;catalogCategory=categories.value;
+    results.replaceChildren(node('p','제품을 찾고 있어요.','muted'));
+    try {
+      const response=await fetch('/preview/catalog?'+new URLSearchParams({q:catalogQuery,category:catalogCategory}),{signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw Error('catalog_unavailable');
+      const body=await response.json();
+      if(request!==catalogRequest || !content.contains(results)) return;
+      results.replaceChildren(node('p',`${body.total.toLocaleString()}개 카탈로그 제품 중 ${body.matched.toLocaleString()}개 검색됨`,'muted'));
+      if (!body.products.length) results.append(node('p','검색 결과가 없어요. 제품명 일부나 브랜드로 다시 검색해 주세요.'));
+      if(!catalogQuery.trim() && !catalogCategory) {
+        results.replaceChildren(node('p',`${body.total.toLocaleString()}개 제품에서 제품명·브랜드를 검색하거나 카테고리를 골라 주세요.`, 'muted'));
+        return;
+      }
+      for(const p of body.products) {
+        const b=button(p.name,()=>{
+          if(selectedProducts.length>=12 || selectedProducts.some(x=>x.product_id===p.product_id)) return;
+          selectedProducts.push({...p,schedule:'evening'});renderSelected();search();
+        });
+        b.append(node('span',p.category_label+' · '+p.formula_label,'purpose-description'));
+        if(selectedProducts.some(x=>x.product_id===p.product_id)) {b.disabled=true;b.append(node('span','추가됨','purpose-description'));}
+        else if(selectedProducts.length>=12) b.disabled=true;
+        results.append(b);
+      }
+      if(body.matched>body.products.length) results.append(node('p','검색어를 더 입력하면 원하는 제품을 좁힐 수 있어요.','muted'));
+    } catch {
+      if(request!==catalogRequest || !content.contains(results)) return;
+      results.replaceChildren(node('p','카탈로그를 불러오지 못했어요. 서버의 카탈로그 연결을 확인해 주세요.'),button('다시 불러오기',search));
+    }
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();search();});
+  categories.addEventListener('change',search);search();
 }
 function textButton(text, action) {
   const b = button(text, action); b.className = 'text-action'; return b;
@@ -37,6 +117,11 @@ function render(turn) {
     const purpose = node('div', '', 'purpose-summary');
     purpose.append(node('span', selectedGoal.label), textButton('목적 바꾸기', showPurposes));
     content.append(purpose);
+    if(selectedProducts.length) {
+      const routine=node('details','','routine-summary');routine.append(node('summary','점검 중인 루틴 보기'));
+      const list=node('ol','');for(const p of selectedProducts) list.append(node('li',p.name+' · '+p.category_label+' · '+({morning:'아침',evening:'저녁',both:'아침·저녁'}[p.schedule])));
+      routine.append(list);content.append(routine);
+    }
   }
   if (turn.status === 'awaiting_user') {
     const q = turn.questions[0]; heading(q.text);
@@ -68,11 +153,14 @@ function render(turn) {
     for (const block of turn.message.split(/\n\s*\n/)) {
       const lines = block.split('\n');
       const title = lines[0]?.match(/^#{1,6}\s+(.+)$/)?.[1];
-      const collapsible = ['확인한 답변', '답변이 남은 항목'].includes(title);
+      const collapsible = ['확인한 답변', '답변이 남은 항목', '안내 근거'].includes(title);
       const section = collapsible ? node('details', '') : node('section', '');
       for (const [index, line] of lines.entries()) {
         const heading = line.match(/^#{1,6}\s+(.+)$/);
-        section.append(node(collapsible && index === 0 ? 'summary' : heading ? 'h3' : 'p', heading ? heading[1] : line));
+        if (title === '안내 근거' && /^https:\/\/www\.aad\.org\/[a-z0-9/-]+$/.test(line)) {
+          const link=node('a','미국피부과학회 안내');link.href=line;link.target='_blank';link.rel='noopener noreferrer';
+          const p=node('p','');p.append(link);section.append(p);
+        } else section.append(node(collapsible && index === 0 ? 'summary' : heading ? 'h3' : 'p', heading ? heading[1] : line));
       }
       answer.append(section);
     }

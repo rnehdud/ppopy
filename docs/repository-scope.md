@@ -34,3 +34,7 @@ The Reference RAG stores full source PDFs and full-page captures in the designat
 4. Bring useful course work back to the application through a reviewed integration. Course test success does not activate production or approve new data use.
 
 Existing team names, emails, roles, and proposal text in the root README were retained. This export does not grant access, invite collaborators, change repository visibility, or assign new team responsibilities.
+
+## Local catalog preview port (2026-11-30)
+
+The separate app preview can read two explicitly configured local SkinAnalysis catalog projections without copying them into this repository or modifying their source. This is an authorized local test integration, not an expansion of public dataset redistribution or production collection. Shared tests use fabricated catalog rows; actual product QA keeps traces in ignored `outputs/`. See [preview setup and conditions](../app-preview/README.md).

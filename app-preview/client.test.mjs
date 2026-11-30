@@ -79,3 +79,15 @@ test('drying and dose expose only substantive answers while all original IDs rem
     assert.deepEqual(Object.values(groups).flat().map(c=>c.id).sort(),ids.sort());
   }
 });
+
+test('selected catalog identity, version, schedule and order reach the start adapter',async()=>{
+  let sent;
+  const client=new PreviewClient(async(path,options)=>{sent={path,body:JSON.parse(options.body)};return {ok:true,json:async()=>turn};},()=>turn.request_id);
+  const products=[{product_id:'catalog-toner',version:'a'.repeat(64),schedule:'evening'},
+    {product_id:'catalog-cream',version:'b'.repeat(64),schedule:'both'}];
+  await client.start('review',products);
+  assert.equal(sent.path,'/preview/start');
+  assert.deepEqual(sent.body.products,products);
+  await client.answer('unknown');
+  assert.ok(!('products' in sent.body));
+});

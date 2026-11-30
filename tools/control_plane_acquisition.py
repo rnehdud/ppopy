@@ -1,6 +1,6 @@
 """Purpose-scoped preview over the team's unchanged v5 rank/stop algorithm.
 
-All behavioral advice comes from the existing KB and its action projection.
+Existing habits use the KB action projection; catalog care uses a separately versioned local policy.
 An unasked instruction is never recorded as 'none' or 'ordinary'.
 """
 from copy import copy, deepcopy
@@ -10,6 +10,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 
+from tools.control_plane_care import gate, add_care, CARE_VERSION, CARE
 from skin_engine.dev_afa import v5_adapter as legacy
 from skin_engine.dev_afa.v5_policy import Question, Target, Snapshot, advance, snapshot_record
 from skin_engine.kb_preview.behavior_guidance_v1 import project, policy as action_policy
@@ -56,9 +57,14 @@ class PurposeAdapter:
 
     def contract(self, env, policy):
         return {**legacy.contract(env, policy), 'preview_purpose':env['preview_goal'],
-                'preview_adapter':sha256(Path(__file__).read_bytes()).hexdigest()}
+                'preview_adapter':sha256(Path(__file__).read_bytes()).hexdigest(),
+                'catalog_care':CARE_VERSION, 'catalog_care_policy':sha256(json.dumps(CARE,sort_keys=True).encode()).hexdigest(),
+                'catalog_care_hash':sha256(Path(__file__).with_name('control_plane_care.py').read_bytes()).hexdigest()}
 
     def snapshot(self, env, answers, *, policy, versions, include_plan=True):
+        gate_view, gate_pending = gate(env, answers, versions, PROFILE['questions']['global_safety'])
+        if gate_pending:
+            return gate_view
         goal = env['preview_goal']
         topics = PROFILE['purposes'][goal]['topics']
         groups = [(j,b) for j,b in env['groups'] if j.topic in topics]
@@ -71,6 +77,9 @@ class PurposeAdapter:
         scoped = {**env, 'groups':groups,
                   'removal_suns':env['removal_suns'] if goal == 'detail' else {}}
         view = legacy.snapshot(scoped, answers, policy=policy, versions=versions, include_plan=include_plan)
+        if gate_view is not None:
+            view.questions.update(gate_view.questions)
+            view.targets.update(gate_view.targets)
         if 'safety' in view.questions:
             view.questions['safety'] = replace(view.questions['safety'], **PROFILE['questions']['global_safety'])
         if env.get('memory_risks'):
@@ -106,7 +115,7 @@ class PurposeAdapter:
                 view.withheld.append('확인할 두 제품을 고르지 않아 함께 바르는 방법은 판단하지 않았어요.')
                 return view
 
-        selected = set(selected_pair) if goal == 'combination' else {focus} if goal == 'comfort' else {b['target'] for _,b in groups}
+        selected = set(selected_pair) if goal == 'combination' else {focus} if goal == 'comfort' else set(env['plan_uses']) if env['preview_doc'].get('preview_catalog') else {b['target'] for _,b in groups}
         guarded = {}
         for uid in selected:
             bases = [base for _,base in env['groups'] if base['target'] == uid]
@@ -119,6 +128,8 @@ class PurposeAdapter:
             guarded[uid] = answer == 'ordinary'
             if answer == 'exception':
                 view.withheld.append(env['names'][uid] + ': 불편을 느낀다고 답해 일반적인 사용 변경을 보류해요. 불편이 계속되거나 심해지면 상담을 받아 주세요.')
+
+        add_care(env, answers, view, guarded, selected, ask, DISCOMFORT)
 
         # This copy contains only exact reported observations. It is never saved
         # as the routine, and no instruction/label-compliance answer is inserted.

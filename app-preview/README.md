@@ -8,17 +8,15 @@
 
 ```sh
 (cd courses/ai-applications/experiments/cos-agent && uv sync --locked)
-courses/ai-applications/experiments/cos-agent/.venv/bin/python -m tools.control_plane_preview
-```
-
-브라우저에서 <http://127.0.0.1:4188>을 연다. 기본 바인딩은 로컬 Mac이며 인증 없는 이 합성 서버를 공개 서버로 사용하지 않는다. Node 빌드나 별도 npm 의존성은 없다. V3 API와 UI가 같은 origin이므로 별도 CORS 설정도 없다.
-
-다른 팀 가상 루틴을 쓰려면 서버를 종료한 후:
-
-```sh
 courses/ai-applications/experiments/cos-agent/.venv/bin/python -m tools.control_plane_preview \
-  --fixture courses/ai-applications/experiments/cos-agent/data/fixtures/virtual_users/virtual_user_02_moisturizing_dry.json
+  --catalog-root /Users/mac/Desktop/SkinAnalysis
 ```
+
+브라우저에서 <http://127.0.0.1:4188>을 연다. 기본 바인딩은 로컬 Mac이며 인증 없는 이 테스트 서버를 공개 서버로 사용하지 않는다. Node 빌드나 별도 npm 의존성은 없다. V3 API와 UI가 같은 origin이므로 별도 CORS 설정도 없다.
+
+`--catalog-root`는 실제 카탈로그가 있는 SkinAnalysis 디렉터리다. 카탈로그를 이 저장소로 복사하지 않고 `member_sheet_catalog.json`과 그 해시에 연결된 `routine_display_product_types.json`을 읽는다. 연결 실패나 제품 미선택 시 예시 제품으로 대체하지 않는다. 목적을 선택하고 제품 검색·사용 시간·순서를 확인한 뒤 시작한다.
+
+팀의 기존 합성 루틴은 자동 회귀 테스트 또는 별도 CLI `python -m tools.afa_preview --interactive`에서 계속 사용할 수 있다.
 
 SLM 연결은 기존 서버의 `PPOPY_SLM_BASE_URL`, `PPOPY_SLM_MODEL`, `PPOPY_SLM_API_KEY` 설정을 그대로 따른다. 미설정이면 네트워크 모델 호출 없이 팀 fallback을 실행하며, 미리보기 결과 어댑터가 AFA에서 이미 확인한 행동과 미확인 범위를 표시한다. 비밀은 프론트에 전달하거나 저장하지 않는다. 이번 검증은 오프라인 결과 및 기존 팀의 mock SLM 테스트 범위다.
 
@@ -31,7 +29,7 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
                                                      → 미리보기 결과 표시(확인한 AFA 행동·미확인 범위)
 ```
 
-- `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 목적 시작용 `/preview/start`만 추가한다.
+- `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 목적·제품 시작용 `/preview/start`와 읽기 전용 `/preview/catalog`를 추가한다.
 - 첫 화면의 4개 목적(review/comfort/combination/detail)은 `/preview/start`로 받아 첫 AFA 실행 전에 `context.goal`에 반영한다. 목적별 어댑터가 점검 대상·후속 질문·결과 범위를 선택하며 v5의 순위·중단 알고리즘은 재사용한다. 목적을 고르지 않으면 시작하지 않는다. 기존 세션 ID로 목적을 덮어쓰는 요청은 409로 거절한다. 목적 변경은 새 점검을 시작하며 이전 답을 무작정 재사용하지 않는다.
 - 후속 요청은 `RuntimeTurnRequestV3`, 응답은 `RuntimeTurnResponseV3`다. `request_id`는 팀 구현상 세션 키이며 매 버튼 응답마다 새로 만들지 않는다.
 - 질문은 서버의 scoped `question_id`, `choice_id`, `turn_index`로 응답한다. 현재 답으로 마치기는 팀 CLI와 동일하게 `afa.stop/stop`을 보낸다.
@@ -45,7 +43,7 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
 
 현재 팀 구현은 `development_preview`, `production_enabled=false`, `saved=false`, `requires_approval=true`, 메모리 세션이다. 별도 웹 화면이 운영 앱과 같은 데이터·기능을 갖는 것은 아니다.
 
-운영 로그인/동의/카탈로그 조회/DB 저장/이전 점검 재조회는 이 버전에 연결하지 않았다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 목적은 무시되는 message/profile 필드에 넣지 않고 별도 시작 어댑터에서 기존 AFA 문맥으로 연결한다. 자유서술·제품 변경을 처리된 것으로 표시하지 않는다. 질문은 팀 정책에 아래의 명시적 미리보기 제외 정책을 적용하며 운영 auth43 전체를 이식하지 않았다.
+운영 로그인/동의/DB 저장/이전 점검 재조회는 이 버전에 연결하지 않았다. 실제 카탈로그는 아래의 읽기 전용 로컬 어댑터로 연결했다. 요청 스키마의 `message`, `profile`, `products`가 존재해도 현재 hub에서는 목적·자유서술·제품 변경을 실제 처리하지 않는다. 목적은 무시되는 message/profile 필드에 넣지 않고 별도 시작 어댑터에서 기존 AFA 문맥으로 연결한다. 자유서술은 처리된 것으로 표시하지 않는다. 제품 선택은 별도 시작 어댑터가 ID·버전을 검증한 뒤 AFA의 실제 catalog와 rows를 구성한다. 질문은 팀 정책에 아래의 명시적 미리보기 제외 정책을 적용하며 운영 auth43 전체를 이식하지 않았다.
 
 팀 hub는 `turn_index`를 받지만 현재 서버에서 오래된 턴을 거절하는 검사는 없다. 이 클라이언트는 동시 전송/실패 재전송을 막지만 서버 멱등성·영속 복구를 구현한 것은 아니다. 앱 새로고침은 새 점검이며 이전 답이 복구된다고 안내하지 않는다. 운영 연결은 이 계약들을 팀과 추가하는 별도 작업이다.
 
@@ -106,3 +104,22 @@ Chrome에서 목적 선택부터 가상 루틴을 끝까지 진행해 표시 사
 HTTP·목적·결과 **30 passed**, 기존 v5 정책/제거 규칙/CLI 세션 **59 passed**(합계 89), 기존 팀 API/SLM 계약 **17 passed**, 클라이언트 **9 passed**. 같은 합성 루틴의 목적별 질문 집합이 모두 다름, 관련 없는 제품 질문 제외, 미선택/모름 시 전체 점검으로 되돌리지 않음, 혼합/개별 도포 답변에 따른 결과 차이, 알려진 지시 보존, 모든 목적에서 악화 중단 우선을 검증했다. 문항 수를 다르게 보이게 하기 위한 고정 개수 제한은 없다.
 
 Chrome에서 제품 선택→해당 제품 질문→결과와 조합 선택→실제 도포 방식→혼합 안내를 확인했다. 최종 서버를 다시 시작한 뒤 상세 점검을 끝까지 진행해 물 온도에 ‘뜨겁게 느껴져요’라고 답하면 미온수 변경 안내가 나오고, 부드러운 세안과 편안한 보습은 유지할 점으로 구분됨을 확인했다. 목적별 설명과 조합 질문·결과는 360/390/430px에서 가로 넘침이 없다. 합성 입력·오프라인 모델 대체 경로 검증이며 실회원/아이폰 검증은 아니다. 재현 궤적은 `outputs/control-plane-compatible/purpose-*.json`, 로그·해시는 검증 기록의 `purpose_scope_followup`을 따른다.
+
+## 2026-11-30 후속: 실제 카탈로그와 조건부 사용 조정
+
+현재 미리보기는 원본의 활성 sheet 카탈로그 **2,929건**을 읽는다. 이것은 원본 전체 3,093건 중 해당 projection의 개수이며, 기존 수작업 164건이나 과거 버전을 합쳐 부풀리지 않는다. 원본 XLSX/JSON·운영 DB는 변경하지 않고 카탈로그 파일도 공개 저장소에 복사하지 않는다. 카테고리는 토너·세럼·크림·로션·썬케어·클렌저의 실제 등록값을 사용한다. 제품별 `usable/shared_label/unconfirmed/conflict/missing`과 버전을 보존하며 제품명을 보고 기능성이나 무향료 여부를 추정하지 않는다.
+
+`/preview/start`는 제품 ID·버전·사용 회차·목록 순서를 검증한다. 선택한 항목만 세션 catalog와 AFA 입력에 들어가며 등록되지 않은 ID, 바뀐 버전, 중복 제품, 카탈로그 모드의 제품 없는 시작은 거절한다. 일반적인 첫 상태는 미상이며 목적에서 트러블/불편 없음으로 추정하지 않는다. 테스트 상태 질문과 답변은 AFA 이력으로 전달하고 사용 지시 질문은 다시 추가하지 않았다.
+
+| 안내 | 구현 조건 및 경계 |
+| --- | --- |
+| 잠시 사용 쉬기 | 선택한 화장품 사용 시 따가움·통증을 직접 답한 경우 해당 제품에 한정. 미백/주름 개선 분류 또는 트러블만으로 전체 중단하지 않음. 선크림은 모자·그늘 등 보호 연속성 안내 |
+| 향료 | 사용 가능한 버전의 검증된 `product.fragrance=declared_present`일 때 표시 사실과 다음 선택의 무향료 우선 기준 안내. 원인/알레르기 판정, 표시 부재→무향료 추정 금지 |
+| 보습 단계 줄이기 | 현재/상세 목적, 같은 회차의 토너·세럼과 정확히 하나의 크림/로션, 관련 제품의 불편 없음, 알려진 개별 지시/충돌 없음. 줄여 써도 건조·불편하지 않았던 보습제 단독 또는 세럼＋보습제 조합을 명시적으로 선택했을 때만 제안 |
+| 모름·미경험·악화 | 보습 충분성을 만들지 않음. 악화/심한 통증은 제품 조정보다 먼저 중단. 세안·보습·자외선 보호를 전체 제거하지 않음 |
+
+연결한 catalog projection에는 검증된 미백/주름 개선 기능성 분류가 없다. 관련 성분의 존재를 제품의 기능성 인증으로 승격하지 않는다. `team_preview_catalog_care.json`과 `control_plane_care.py`의 문구·조건은 이번 로컬 개발 설계이며 임상 검증이나 전문가 승인 기록이 아니다. Recommendation Plan/자동 루틴 변경은 추가하지 않았다.
+
+근거(2026-11-30 확인): 미국피부과학회 [제품 반응과 향료](https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products), [단순한 세안·보습·자외선 보호](https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-budget). 공개 열람 자료의 링크와 독립적인 요약만 사용하며 본문/이미지를 재배포하지 않는다. 보습제 단독/세럼＋보습제에 대한 정확한 분기 조건은 위 일반 지침과 사용자의 확인된 경험을 조합한 개발 설계다. 해당 조합의 임상 효과가 입증됐다는 뜻이 아니다.
+
+검증: 관련 Python 105건(미리보기46＋기존 정책/CLI59), 팀 계약17건, 클라이언트10건 통과. 실제 카탈로그의 독도 토너·웰라쥬 앰플·독도 로션·센카 페이셜 워시로 보습제 단독/앰플＋보습제/모름/불편 제품만 중단/악화 중단의 5가지 HTTP 시나리오를 별도 검증했다. 피부 상태·경험 답변은 테스트 입력이며 실제 사용자 이력·효과 검증이 아니다. Chrome에서 실제 제품 검색·추가·카테고리·상태 표시→질문→단순화 결과와 근거 링크를 확인했고 360/390/430px 제품 목록의 가로 넘침이 없다. 공개 배포/아이폰 설치는 하지 않았다.
