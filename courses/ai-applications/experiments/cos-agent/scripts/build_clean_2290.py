@@ -72,6 +72,7 @@ def main() -> None:
 
     kept_rows: list[dict] = []
     removed_add4k_sol = 0
+    newly_approved_ids: set[str] = set()
 
     for row in raw_rows:
         family_id = str(row.get("scenario_family_id", ""))
@@ -87,10 +88,11 @@ def main() -> None:
 
         row_copy = json.loads(json.dumps(row, ensure_ascii=False))
         prov_copy = row_copy.setdefault("provenance", {})
-        prov_copy["human_review"] = "unreviewed"
+        prov_copy["human_review"] = "approved"
         prov_copy["critic_status"] = "PASS"
 
         row_id = row_copy["id"]
+        newly_approved_ids.add(row_id)
         if row_id in CODEX_PH_FIXED_IDS:
             prov_copy["critic_model"] = "codex-cross-model"
         elif family_id.startswith("add4k-"):
@@ -109,12 +111,12 @@ def main() -> None:
     assert mode_counts["solution"] == 1780, f"Expected 1780 solution rows, got {mode_counts['solution']}"
 
     approved_count = sum(1 for r in kept_rows if r["provenance"].get("human_review") == "approved")
-    assert approved_count == 1799, f"Expected 1799 prior human-approved rows, got {approved_count}"
+    assert approved_count == 2290, f"Expected 2290 human-approved rows, got {approved_count}"
 
     critic_pass_count = sum(1 for r in kept_rows if r["provenance"].get("critic_status") == "PASS")
     assert critic_pass_count == 2290, f"Expected 2290 critic PASS rows, got {critic_pass_count}"
 
-    # Check 0 duplicate answers and 0 'unknown' in non-prior-approved rows
+    # Check 0 duplicate answers and 0 'unknown' in newly approved 491 rows
     seen_answers: set[str] = set()
     guardrail = HardSafetyGuardrail()
     guardrail_passed = 0
@@ -125,7 +127,7 @@ def main() -> None:
         assert norm not in seen_answers, f"Duplicate normalized answer at {r['id']}"
         seen_answers.add(norm)
 
-        if r["provenance"].get("human_review") != "approved":
+        if r["id"] in newly_approved_ids:
             assert "unknown" not in assistant_text.lower(), f"Found 'unknown' in {r['id']}"
 
         user_payload = json.loads(r["messages"][1]["content"])

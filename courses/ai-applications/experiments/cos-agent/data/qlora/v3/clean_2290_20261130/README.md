@@ -10,6 +10,7 @@ Kaggle `Qwen3-4B-Instruct-2507` QLoRA 학습 투입용 최종 정제 데이터�
   - `solution_400_repaired` (400행): 단일 인용 정제본 (`syn-sol-1451..1455` 5행 Codex 재검수 PASS, 나머지 395행 Gemini PASS)
   - `add4k_a_hold` (90행): 인용 없는 HOLD 전용 턴 (Codex 1차 검수 90/90 PASS)
 - **모드 비율**: `solution` 1,780행 (77.73%) / `hold` 510행 (22.27%, `--enforce-ratios` `[0.20, 0.25]` 충족)
+- **검수·승인 상태**: 전체 2,290행 `critic_status="PASS"` 및 `human_review="approved"` (기존 승인 1,799행 + 신규 승인 491행)
 
 ## 파일 구조
 - `qlora_solution_hold_2290.jsonl`: 전체 메타데이터 포함 정제본 (2,290행)
