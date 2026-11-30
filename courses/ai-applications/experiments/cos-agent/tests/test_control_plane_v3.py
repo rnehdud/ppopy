@@ -221,3 +221,31 @@ def test_invalid_choice_selection_raises_without_corrupting_session():
     assert snapshot is not None
     assert snapshot["turn_index"] == 1
     assert snapshot["last_question_id"] == q.id
+
+
+@pytest.mark.parametrize(
+    "fixture_name",
+    [
+        "virtual_user_01_cleansing_sun.json",
+        "virtual_user_02_moisturizing_dry.json",
+        "virtual_user_03_recent_breakout_hold.json",
+    ],
+)
+def test_virtual_user_fixtures_run_end_to_end(fixture_name: str):
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "data"
+        / "fixtures"
+        / "virtual_users"
+        / fixture_name
+    )
+    hub = ControlPlaneV3(fixture_path=fixture_path)
+    turns, final = _drive_demo_to_stop(hub, f"req-{fixture_name}")
+    assert turns >= 1
+    assert final.status in ("completed", "held")
+    assert final.requires_approval is True
+    assert final.saved is False
+    assert final.trace is not None
+    assert final.trace.guardrail_flags == []
