@@ -10,7 +10,7 @@ import pytest
 
 from beauty_agent.control_plane import ControlPlaneV3
 from beauty_agent.slm.openai_compat_client import OpenAICompatSLMClient
-from beauty_agent.v3_contracts import ChoiceSelectionV3, RuntimeTurnRequestV3
+from beauty_agent.v3_contracts import ChoiceSelectionV3, Layer2Selection, RuntimeTurnRequestV3
 
 DEMO_ANSWERS = {
     "method.friction": "strong",
@@ -249,3 +249,133 @@ def test_virtual_user_fixtures_run_end_to_end(fixture_name: str):
     assert final.saved is False
     assert final.trace is not None
     assert final.trace.guardrail_flags == []
+
+
+def test_default_retriever_loads_tier1_and_tier2_without_leaking_tier2():
+    hub = ControlPlaneV3()
+    assert hub.retriever is not None
+    entries = hub.retriever.entries
+    assert len(entries) == 243
+    tier1 = [e for e in entries if e.chunk.layer2 is None]
+    tier2 = [e for e in entries if e.chunk.layer2 is not None]
+    assert len(tier1) == 151
+    assert len(tier2) == 92
+
+    _, final = _drive_demo_to_stop(hub, "req-tier1-isolation")
+    assert final.status == "completed"
+    assert final.trace is not None
+    assert all(
+        not ref.startswith(("ref:regulatory-", "ref:safety_method-"))
+        for ref in final.trace.rag_chunk_refs
+    )
+
+
+def test_tier2_source_scoped_solution_and_source_miss():
+    captured_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        user_payload = json.loads(body["messages"][1]["content"])
+        captured_payloads.append(user_payload)
+        allowed = user_payload.get("allowed_evidence_refs") or []
+        cite = f" [{allowed[0]}]" if allowed else ""
+        content = (
+            "### 핵심 안내\n선택된 문헌 범위를 기준으로 설명을 정리해요.\n\n"
+            f"### 근거 및 이유\n문헌에 기재된 범위와 조건을 그대로 전달해요{cite}.\n\n"
+            "### 확인이 필요한 한계\n현재 제품이나 법적 적합성은 이 자료만으로 확정할 수 없어요."
+        )
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    slm_client = OpenAICompatSLMClient(
+        base_url="http://mock-slm.local/v1",
+        model="qwen3-4b-instruct",
+        transport=httpx.MockTransport(handler),
+    )
+    hub = ControlPlaneV3(slm_client=slm_client)
+    assert hub.retriever is not None
+    sample_meta = next(
+        e.chunk.layer2
+        for e in hub.retriever.entries
+        if e.chunk.layer2 is not None and e.chunk.layer2.unit_id == "L2U-0001"
+    )
+    scope = [
+        Layer2Selection(
+            source_id=sample_meta.source_id,
+            jurisdiction=sample_meta.jurisdiction,
+            document_version=sample_meta.document_version,
+            as_of=sample_meta.as_of,
+            purpose="source_explanation_only",
+        )
+    ]
+
+    # Complete AFA turns first, then submit Tier 2 source_question + source_scope
+    _, _ = _drive_demo_to_stop(hub, "req-tier2-ok")
+    captured_payloads.clear()
+    tier2_resp = hub.handle_turn_sync(
+        RuntimeTurnRequestV3(
+            request_id="req-tier2-ok",
+            source_question="systemic exposure dose SCCS",
+            source_scope=scope,
+        )
+    )
+    assert tier2_resp.status == "completed"
+    assert tier2_resp.trace is not None
+    assert tier2_resp.trace.slm_mode == "solution"
+    assert any(
+        ref.startswith(("ref:regulatory-", "ref:safety_method-"))
+        for ref in tier2_resp.trace.rag_chunk_refs
+    )
+    assert len(captured_payloads) == 1
+    assert captured_payloads[0]["reference_question"] == "systemic exposure dose SCCS"
+    assert all("layer2" in chunk for chunk in captured_payloads[0]["rag_chunks"])
+
+    # Source miss: mismatched version must skip SLM and return held
+    miss_scope = [
+        Layer2Selection(
+            source_id=sample_meta.source_id,
+            jurisdiction=sample_meta.jurisdiction,
+            document_version="nonexistent-version-999",
+            as_of=sample_meta.as_of,
+            purpose="source_explanation_only",
+        )
+    ]
+    _, _ = _drive_demo_to_stop(hub, "req-tier2-miss")
+    captured_payloads.clear()
+    miss_resp = hub.handle_turn_sync(
+        RuntimeTurnRequestV3(
+            request_id="req-tier2-miss",
+            source_question="systemic exposure dose SCCS",
+            source_scope=miss_scope,
+        )
+    )
+    assert miss_resp.status == "held"
+    assert miss_resp.evidence_refs == []
+    assert miss_resp.requires_approval is True
+    assert miss_resp.saved is False
+    assert miss_resp.trace is not None
+    assert miss_resp.trace.slm_mode is None
+    assert "tier2_source_miss" in miss_resp.trace.guardrail_flags
+    assert captured_payloads == []
+
+
+def test_runtime_turn_request_rejects_incomplete_tier2_scope():
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        RuntimeTurnRequestV3(
+            request_id="req-invalid-tier2",
+            source_question="SCCS question without scope",
+        )
+    with pytest.raises(ValidationError):
+        RuntimeTurnRequestV3(
+            request_id="req-invalid-tier2-2",
+            source_scope=[
+                Layer2Selection(
+                    source_id="src",
+                    jurisdiction="EU",
+                    document_version="v1",
+                    as_of="2026-01-01",
+                    purpose="source_explanation_only",
+                )
+            ],
+        )
