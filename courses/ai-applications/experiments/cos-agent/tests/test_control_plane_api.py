@@ -46,6 +46,7 @@ def test_health_endpoint_enforces_preview_invariants():
     assert body["persistence"] == "none"
     assert body["slm_configured"] is True
     assert body["rag_configured"] is True
+    assert body["rag_tier2_configured"] is True
 
 
 def test_demo_solution_turn_single_http_call_returns_cited_solution():

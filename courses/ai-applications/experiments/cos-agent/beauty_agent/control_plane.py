@@ -17,6 +17,7 @@ Strictly preserves:
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -36,6 +37,7 @@ from .slm.openai_compat_client import OpenAICompatSLMClient
 from .slm.rule_fallback import RuleBaselineFallback
 from .v3_contracts import (
     AFAStepDecision,
+    Layer2Selection,
     QuestionChoiceV3,
     RuntimeQuestionV3,
     RuntimeTurnRequestV3,
@@ -50,6 +52,7 @@ from .v3_contracts import (
 COS_AGENT_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[5]
 DEFAULT_CORPUS_DIR = COS_AGENT_ROOT / "data" / "rag" / "corpus"
+DEFAULT_LAYER2_CORPUS_DIR = COS_AGENT_ROOT / "data" / "rag" / "layer2" / "corpus"
 
 
 def _ensure_repo_root_on_path() -> None:
@@ -78,11 +81,19 @@ class _FallbackOnlyGenerator:
 def build_default_offline_retriever(
     corpus_dir: Path | None = None,
     *,
+    additional_corpus_dirs: Sequence[Path] | None = None,
+    include_layer2: bool = True,
     threshold: float = 0.0,
 ) -> TwoStageReferenceRetriever:
-    """Build a deterministic CPU-only ReferenceRetriever over the committed Tier 1 corpus."""
+    """Build a deterministic CPU-only ReferenceRetriever over Tier 1 (+ Tier 2) corpora."""
     target = corpus_dir if corpus_dir is not None else DEFAULT_CORPUS_DIR
-    entries = load_corpus_entries(target)
+    if additional_corpus_dirs is not None:
+        extra = tuple(additional_corpus_dirs)
+    elif include_layer2 and corpus_dir is None and DEFAULT_LAYER2_CORPUS_DIR.is_dir():
+        extra = (DEFAULT_LAYER2_CORPUS_DIR,)
+    else:
+        extra = ()
+    entries = load_corpus_entries(target, additional_corpus_dirs=extra)
     return TwoStageReferenceRetriever(
         entries,
         HashFallback(),
@@ -102,6 +113,8 @@ class _ControlPlaneSession:
     last_choices: dict[str, str] = field(default_factory=dict)
     last_controls: list[dict[str, Any]] = field(default_factory=list)
     last_afa_result: dict[str, Any] | None = None
+    source_question: str | None = None
+    source_scope: list[Layer2Selection] = field(default_factory=list)
 
 
 class ControlPlaneV3:
@@ -376,6 +389,10 @@ class ControlPlaneV3:
         elif request.observations:
             self._apply_structured_observations(session, request.observations)
 
+        if request.source_question is not None:
+            session.source_question = request.source_question
+            session.source_scope = list(request.source_scope)
+
         # Stage 1: Whole-Routine AFA v5 Assessment
         afa_start = perf_counter()
         afa_result, controls = self._afa_assess(session.bridge, session.doc)
@@ -451,7 +468,7 @@ class ControlPlaneV3:
             distractor_refs=[],
         )
 
-        # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY)
+        # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY; Tier 1 + Tier 2)
         rag_chunk_refs: list[str] = []
         rag_failure: str | None = None
         if slm_mode == "solution" and self.remote_rag is not None:
@@ -468,11 +485,51 @@ class ControlPlaneV3:
             latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
         elif slm_mode == "solution" and self.retriever is not None:
             rag_start = perf_counter()
-            prepared = prepare_rag_input(slm_request, self.retriever, top_k=self.top_k)
+            prepared = prepare_rag_input(
+                slm_request,
+                self.retriever,
+                source_question=session.source_question,
+                source_scope=session.source_scope,
+                top_k=self.top_k,
+            )
             latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
-            if prepared.request is not None:
-                slm_request = prepared.request
             rag_chunk_refs = [chunk.evidence_ref for chunk in prepared.retrieval.chunks]
+            if prepared.source_miss:
+                # Selected Tier 2 source supplied no usable evidence: skip the SLM call.
+                latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
+                miss_reason = "선택한 Tier 2 문헌 범위에서 질문에 해당하는 확인 가능한 근거를 찾지 못했습니다."
+                trace = TurnTrace(
+                    request_id=request.request_id,
+                    turn_index=session.turn_index,
+                    nlu_skipped_fast_path=nlu_skipped,
+                    afa_decision=AFAStepDecision(
+                        action="stop",
+                        stop_reason="insufficient",
+                        policy_source="myopic_voi",
+                    ),
+                    rag_chunk_refs=[],
+                    slm_mode=None,
+                    slm_fallback_used=False,
+                    guardrail_flags=["tier2_source_miss"],
+                    latency_ms=latency_ms,
+                )
+                return RuntimeTurnResponseV3(
+                    request_id=request.request_id,
+                    status="held",
+                    message=(
+                        "### 개별 권고 보류 안내\n"
+                        "요청하신 문헌·판본 범위에서 질문에 직접 답할 수 있는 근거를 찾지 못해 안내를 보류해요.\n\n"
+                        "### 필요한 다음 단계\n"
+                        "문헌 출처·관할·판본·기준일 정보를 확인한 뒤 다시 요청해 주세요."
+                    ),
+                    questions=[],
+                    hold_reason=miss_reason,
+                    evidence_refs=[],
+                    requires_approval=True,
+                    saved=False,
+                    trace=trace,
+                )
+            slm_request = prepared.request  # type: ignore[assignment]
 
         # Stage 3: OpenAI-Compat SLM Generation (with 15s Timeout Fallback)
         slm_start = perf_counter()

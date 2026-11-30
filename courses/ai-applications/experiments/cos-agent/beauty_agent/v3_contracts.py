@@ -14,7 +14,7 @@ from hashlib import sha256
 from typing import Annotated, Literal, Protocol
 from urllib.parse import urlparse
 
-from pydantic import Field, JsonValue, model_serializer, model_validator
+from pydantic import ConfigDict, Field, JsonValue, model_serializer, model_validator
 
 from .contracts import Contract, ObservationSlot, OwnedProduct, Profile, Question
 
@@ -264,6 +264,42 @@ class ReferenceChunk(Contract):
         return self
 
 
+class Layer2Selection(Contract):
+    """Caller-selected source explanation; never inferred from query keywords.
+
+    Exact fields intentionally distinguish a scientific opinion from legislation
+    in the same region. No wildcards, date inference, or product-safety mode.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    source_id: NonemptyReferenceValue
+    jurisdiction: NonemptyReferenceValue
+    document_version: NonemptyReferenceValue
+    as_of: NonemptyReferenceValue
+    purpose: Literal["source_explanation_only"]
+
+    @model_validator(mode="after")
+    def nonblank(self) -> Layer2Selection:
+        if any(
+            not v.strip() or v.strip().lower() in {"*", "unknown", "not_stated"}
+            for v in self.model_dump().values()
+        ):
+            raise ValueError("explicit known source selection required")
+        return self
+
+    def matches(self, chunk: ReferenceChunk) -> bool:
+        meta = chunk.layer2
+        return (
+            meta is not None
+            and meta.verification_status == "ready"
+            and all(
+                getattr(meta, field) == getattr(self, field)
+                for field in ("source_id", "jurisdiction", "document_version", "as_of")
+            )
+            and meta.permitted_use == self.purpose
+        )
+
+
 class RetrievalResult(Contract):
     """Output of the Local Reference Literature Vector RAG Retriever."""
 
@@ -360,13 +396,24 @@ class RuntimeTurnRequestV3(Contract):
     products: list[OwnedProduct] | None = None
     observations: dict[str, ObservationSlot] = Field(default_factory=dict)
     choice_selection: ChoiceSelectionV3 | None = None
+    source_question: str | None = Field(default=None, min_length=1, max_length=4000)
+    source_scope: list[Layer2Selection] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_fast_path_exclusivity(self) -> RuntimeTurnRequestV3:
         if self.choice_selection is not None and (
-            self.message.strip() or self.observations or self.profile is not None or self.products is not None
+            self.message.strip()
+            or self.observations
+            or self.profile is not None
+            or self.products is not None
+            or self.source_question is not None
+            or self.source_scope
         ):
             raise ValueError("choice_selection fast-path must be submitted without free-text or raw mutations")
+        if self.source_question is not None and not self.source_question.strip():
+            raise ValueError("source_question must not be blank")
+        if bool(self.source_question) != bool(self.source_scope):
+            raise ValueError("document questions require both source_question and an explicit source_scope")
         return self
 
 
