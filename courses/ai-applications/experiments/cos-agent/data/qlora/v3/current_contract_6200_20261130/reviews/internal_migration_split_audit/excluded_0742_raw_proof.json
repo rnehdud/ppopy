@@ -1,0 +1,146 @@
+{
+  "old_row": {
+    "id": "syn-sol-0742",
+    "scenario_id": "add900-cleansing-syn-sol-0742",
+    "group_id": "add900-c-ph_label_uncertainty",
+    "scenario_family_id": "add900-c-ph_label_uncertainty",
+    "split": "train",
+    "mode": "solution",
+    "domains": [
+      "cleansing"
+    ],
+    "card_ids": [],
+    "is_hard_negative": true,
+    "hard_negative_type": "version_mismatch_or_unknown",
+    "chunk_origins": {
+      "ref:cleansing-018": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"method.user_statement\":{\"variable_id\":\"method.user_statement\",\"state\":\"known\",\"value\":\"중성이라는 말만 보고 pH가 반드시 7.00이라고 생각해요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.statement_kind\":{\"variable_id\":\"method.statement_kind\",\"state\":\"known\",\"value\":\"reported_belief\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.question_topic\":{\"variable_id\":\"method.question_topic\",\"state\":\"known\",\"value\":\"ph_label_uncertainty\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"constraints.decision_context\":{\"variable_id\":\"constraints.decision_context\",\"state\":\"known\",\"value\":\"ph_label_uncertainty\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.current_discomfort\":{\"variable_id\":\"skin.current_discomfort\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"method.unverified_detail\":{\"variable_id\":\"method.unverified_detail\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:cleansing-018\",\"text\":\"Among all the products evaluated, 31 (32.3%) had information about pH on the label. Among the liquid soaps, 18 (42.8%) contained information such as “balanced pH,” “neutral pH,” “physiological pH,” “skin pH,” “balanced pH,” and “ideal pH.” One of them specifically exhibited “pH 7,” with a pH measurement result of 7.39. Among the syndets, 8 (40.0%) mentioned information about pH. Among the bar soaps, three soaps from the same brand had the information “pH neutral” on the package, and two others had “maintains the skin’s natural pH,” totaling 14.7% of the sample.\",\"scope\":\"non_clinical_only\",\"source_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC12704940/\",\"locator\":\"RESULTS, paragraph 4\",\"checked_on\":\"2026-11-24\",\"limitations\":\"어린이용으로 판매된 표본의 제품 표시와 실험실 측정을 비교했다. 개별 어린이의 자극이나 장기 사용 결과는 측정하지 않았다.\"}],\"allowed_evidence_refs\":[\"ref:cleansing-018\"],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n중성이라는 표시 표현과 직접 측정된 정확한 값은 구분해요.\n\n### 근거 및 이유\n연구에서는 pH 관련 다양한 표시와 측정 결과를 따로 확인했어요. [ref:cleansing-018].\n\n### 확인이 필요한 한계\n현재 세정제의 정확한 pH는 unknown이에요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:cleansing-018"
+    ],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "critic_model": "gemini-cross-critic",
+      "critic_status": "PASS",
+      "human_review": "approved"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    }
+  },
+  "new_row": {
+    "id": "syn-sol-0742",
+    "scenario_id": "add900-cleansing-syn-sol-0742",
+    "group_id": "add900-c-ph_label_uncertainty",
+    "scenario_family_id": "add900-c-ph_label_uncertainty",
+    "split": "train",
+    "mode": "solution",
+    "domains": [
+      "cleansing"
+    ],
+    "card_ids": [],
+    "is_hard_negative": true,
+    "hard_negative_type": "version_mismatch_or_unknown",
+    "chunk_origins": {
+      "ref:cleansing-018": "reference_excerpt"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. 입력 JSON의 confirmed_observations에 담긴 사용자 맥락, product_evidence에 담긴 확인된 제품 정보, rag_chunks에 담긴 참고 문헌을 종합해 자연스럽고 친절한 한국어 안내를 작성하세요. allowed_evidence_refs에 포함된 근거만 [ID] 형식으로 인용하고, 허용 목록에 없는 근거, distractor_refs 및 합성 방해 청크는 사용하지 마세요. 문헌의 적용 조건과 한계를 지키고, 피부 질환 진단, 치료·임상 개선 수치 단정, 미공개 성분 농도·pH 추측은 금지합니다. 확인되지 않은 정보나 버전 불일치는 미상(unknown) 또는 보류로 명시하세요. mode가 \"hold\"이면 루틴·제품·세안 또는 도포 지시·대체 후보 추천 없이 보류 사유와 필요한 전문가 확인만 안내하세요. 어조는 차분한 '~해요' 존댓말을 사용하세요."
+      },
+      {
+        "role": "user",
+        "content": "{\"mode\":\"solution\",\"confirmed_observations\":{\"method.user_statement\":{\"variable_id\":\"method.user_statement\",\"state\":\"known\",\"value\":\"중성이라는 말만 보고 pH가 반드시 7.00이라고 생각해요.\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.statement_kind\":{\"variable_id\":\"method.statement_kind\",\"state\":\"known\",\"value\":\"reported_belief\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"method.question_topic\":{\"variable_id\":\"method.question_topic\",\"state\":\"known\",\"value\":\"ph_label_uncertainty\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"constraints.decision_context\":{\"variable_id\":\"constraints.decision_context\",\"state\":\"known\",\"value\":\"ph_label_uncertainty\",\"source\":\"synthetic_fixture\",\"confirmed_by_user\":true},\"skin.current_discomfort\":{\"variable_id\":\"skin.current_discomfort\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false},\"method.unverified_detail\":{\"variable_id\":\"method.unverified_detail\",\"state\":\"unknown\",\"value\":null,\"source\":\"synthetic_fixture\",\"confirmed_by_user\":false}},\"product_evidence\":[],\"rag_chunks\":[{\"evidence_ref\":\"ref:cleansing-018\",\"text\":\"Among all the products evaluated, 31 (32.3%) had information about pH on the label. Among the liquid soaps, 18 (42.8%) contained information such as “balanced pH,” “neutral pH,” “physiological pH,” “skin pH,” “balanced pH,” and “ideal pH.” One of them specifically exhibited “pH 7,” with a pH measurement result of 7.39. Among the syndets, 8 (40.0%) mentioned information about pH. Among the bar soaps, three soaps from the same brand had the information “pH neutral” on the package, and two others had “maintains the skin’s natural pH,” totaling 14.7% of the sample.\",\"scope\":\"non_clinical_only\",\"source_url\":\"https://pmc.ncbi.nlm.nih.gov/articles/PMC12704940/\",\"locator\":\"RESULTS, paragraph 4\",\"checked_on\":\"2026-11-24\",\"limitations\":\"어린이용으로 판매된 표본의 제품 표시와 실험실 측정을 비교했다. 개별 어린이의 자극이나 장기 사용 결과는 측정하지 않았다.\"}],\"allowed_evidence_refs\":[\"ref:cleansing-018\"],\"distractor_refs\":[]}"
+      },
+      {
+        "role": "assistant",
+        "content": "### 핵심 안내\n중성이라는 표시 표현과 직접 측정된 정확한 값은 구분해요.\n\n### 근거 및 이유\n연구 표본에는 pH 표시 문구와 실험실 측정값이 서로 다른 사례가 있어요. [ref:cleansing-018]\n\n### 확인이 필요한 한계\n이 문헌만으로 개별 제품의 pH를 확정할 수 없어 unknown으로 남겨요."
+      }
+    ],
+    "allowed_evidence_refs": [
+      "ref:cleansing-018"
+    ],
+    "distractor_refs": [],
+    "provenance": {
+      "source_origin": "new_synthetic",
+      "source_scenario_id": null,
+      "source_turn_id": null,
+      "generator_model": "gpt-6",
+      "critic_model": null,
+      "critic_status": "unreviewed",
+      "human_review": "unreviewed"
+    },
+    "runtime_invariants": {
+      "mode": "development_preview",
+      "production_enabled": false,
+      "requires_approval": true,
+      "saved": false
+    }
+  },
+  "old_review": {
+    "row_id": "syn-sol-0742",
+    "content_sha256": "f4c22a79d3b50a0e5007642178b522b21340f051385057c5876373e6fee250d7",
+    "critic_model": "gemini-cross-critic",
+    "decision": "PASS",
+    "violated_rule": null,
+    "offending_span": null,
+    "evidence_ref": null
+  },
+  "pending_index": {
+    "row_id": "syn-sol-0742",
+    "content_sha256": "64a35426d35d587b40fa02000f3bd53ecd2bb1182b135aac5890a95ed957b59f",
+    "source": "additional900",
+    "split": "train",
+    "reason": "changed_after_prior_approval",
+    "human_review": "unreviewed"
+  },
+  "migration_present": false,
+  "proof": {
+    "row_id": "syn-sol-0742",
+    "source": "additional900",
+    "old_full_row_sha256": "0793cf8a7a1854190c4df477eb7e97a1680317b950385e2f7f6d31c52694494d",
+    "new_full_row_sha256": "f173bcbb2c640954f7e87289bb4a698baed5328411bc15176e4dec3ab3442a74",
+    "old_official_content_sha256": "02ce0dd97194bc847eb44eb4c6418857f8c6ecb2c95cfce6b7ac83f73db932ac",
+    "new_official_content_sha256": "64a35426d35d587b40fa02000f3bd53ecd2bb1182b135aac5890a95ed957b59f",
+    "old_legacy_sha256": "f4c22a79d3b50a0e5007642178b522b21340f051385057c5876373e6fee250d7",
+    "split_before": "train",
+    "split_after": "train",
+    "family_before": "add900-c-ph_label_uncertainty",
+    "family_after": "add900-c-ph_label_uncertainty",
+    "group_before": "add900-c-ph_label_uncertainty",
+    "group_after": "add900-c-ph_label_uncertainty",
+    "normalized_review_payload_equal": false,
+    "semantic_user_input_equal": true,
+    "wire_user_input_equal": true,
+    "assistant_equal": false,
+    "provenance_equal": false,
+    "historical_migration_present": false,
+    "pending_index_present": true,
+    "changed_top_level_fields": [
+      "messages",
+      "provenance"
+    ]
+  }
+}
