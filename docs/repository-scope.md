@@ -38,3 +38,7 @@ Existing team names, emails, roles, and proposal text in the root README were re
 ## Local catalog preview port (2026-11-30)
 
 The separate app preview can read two explicitly configured local SkinAnalysis catalog projections without copying them into this repository or modifying their source. This is an authorized local test integration, not an expansion of public dataset redistribution or production collection. Shared tests use fabricated catalog rows; actual product QA keeps traces in ignored `outputs/`. See [preview setup and conditions](../app-preview/README.md).
+
+## User-authorized catalog sharing (2026-11-30)
+
+The user subsequently requested sharing the local preview with its catalog on a new ppopy branch. This supersedes the local-only/no-copy scope above for the two selected factual catalog projections in `app-preview/catalog/` only. Their original hashes, public product source links and limits are documented there. Private spreadsheets, user records, credentials, raw page collections and operational histories remain excluded. The preview defaults to the bundled snapshot; generated routine inputs are explicitly synthetic and stay in ignored `outputs/`. No production gate, Recommendation Plan or team API contract is added.

@@ -1,6 +1,6 @@
 # Recommendation Plan 없는 팀 호환 미리보기
 
-`rnehdud/ppopy`의 `feat/v3-control-plane-afa-v5` **96eb610d9f0861602de02d4949025aeb52925771**에서 만든 별도 작업 버전이다. 로컬 브랜치는 `codex/afa-v5-no-recommendation-plan`이며 기존 SkinAnalysis 작업 디렉터리, 공개 서버, 아이폰 설치본과 분리되어 있다.
+`rnehdud/ppopy`의 `feat/v3-control-plane-afa-v5` **96eb610d9f0861602de02d4949025aeb52925771**에서 만든 별도 작업 버전이다. 공유 브랜치는 `codex/afa-v5-preview-with-catalog`이며 기존 SkinAnalysis 작업 디렉터리, 공개 서버, 아이폰 설치본과 분리되어 있다.
 
 ## 실행
 
@@ -9,12 +9,30 @@
 ```sh
 (cd courses/ai-applications/experiments/cos-agent && uv sync --locked)
 courses/ai-applications/experiments/cos-agent/.venv/bin/python -m tools.control_plane_preview \
-  --catalog-root /Users/mac/Desktop/SkinAnalysis
+  --port 4188
 ```
 
 브라우저에서 <http://127.0.0.1:4188>을 연다. 기본 바인딩은 로컬 Mac이며 인증 없는 이 테스트 서버를 공개 서버로 사용하지 않는다. Node 빌드나 별도 npm 의존성은 없다. V3 API와 UI가 같은 origin이므로 별도 CORS 설정도 없다.
 
-`--catalog-root`는 실제 카탈로그가 있는 SkinAnalysis 디렉터리다. 카탈로그를 이 저장소로 복사하지 않고 `member_sheet_catalog.json`과 그 해시에 연결된 `routine_display_product_types.json`을 읽는다. 연결 실패나 제품 미선택 시 예시 제품으로 대체하지 않는다. 목적을 선택하고 제품 검색·사용 시간·순서를 확인한 뒤 시작한다.
+기본값은 저장소에 함께 들어 있는 [2,929개 제품 카탈로그](catalog/README.md)입니다. SkinAnalysis 경로나 개인 파일 없이 실행됩니다. 다른 스냅샷을 쓰려면 `--catalog-root /path/to/catalog-root`로 두 JSON을 포함하는 루트를 지정합니다. 카탈로그와 카테고리 해시가 다르면 시작하지 않습니다. 첫 화면에서 제품·사용 시간·순서를 구성한 뒤 **다음 · 점검 목적 선택**으로 넘어갑니다. 목적을 선택하면 점검이 시작되며, 목적 화면의 **루틴 수정**으로 돌아와도 입력한 제품과 순서는 유지됩니다. 연결 실패나 제품 미선택을 예시 제품으로 대체하지 않습니다.
+
+### 제품을 하나씩 입력하지 않고 테스트 루틴 만들기
+
+```sh
+python3 -m tools.generate_preview_routines --count 100 --size 4 --seed 42 \
+  --output outputs/synthetic-routines.jsonl
+```
+
+실제 카탈로그에서 루틴마다 중복 없이 제품 4개를 뽑고, 목록 순서·아침/저녁·점검 목적을 임의로 지정한 100개 입력을 만듭니다. 같은 카탈로그·seed·size는 같은 입력을 만듭니다. 단순 무작위 샘플이므로 실제 사용자 분포나 적절한 사용 순서를 재현한 데이터가 아닙니다. 피부 상태·증상·사용 경험·정답 라벨은 만들지 않습니다. 확인 상태가 미흡한 제품도 원래 상태 그대로 포함될 수 있습니다.
+
+JSONL의 각 행은 `POST /preview/start` 요청 본문으로 바로 사용할 수 있습니다. 예를 들어 서버를 실행한 뒤 첫 행으로 시작하려면:
+
+```sh
+head -n 1 outputs/synthetic-routines.jsonl | curl --fail-with-body \
+  -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:4188/preview/start
+```
+
+응답 질문에는 `/v3/turns`로 `request_id`, `question_id`, `turn_index`, `choice_id`를 보내 이어갑니다. 동일 서버에서 같은 `request_id`를 다시 시작하면 409이며, 새 실험은 다른 seed 또는 새 세션 ID를 사용합니다. 생성 파일과 별도 manifest는 `outputs/`에 저장되어 Git에서 제외됩니다. 이 명령은 브라우저에 루틴을 가져오는 기능이나 점검 결과 일괄 생성 기능은 아닙니다.
 
 팀의 기존 합성 루틴은 자동 회귀 테스트 또는 별도 CLI `python -m tools.afa_preview --interactive`에서 계속 사용할 수 있다.
 
@@ -29,8 +47,8 @@ app-preview → POST /v3/turns → ControlPlaneV3 → AFA v5
                                                      → 미리보기 결과 표시(확인한 AFA 행동·미확인 범위)
 ```
 
-- `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 목적·제품 시작용 `/preview/start`와 읽기 전용 `/preview/catalog`를 추가한다.
-- 첫 화면의 4개 목적(review/comfort/combination/detail)은 `/preview/start`로 받아 첫 AFA 실행 전에 `context.goal`에 반영한다. 목적별 어댑터가 점검 대상·후속 질문·결과 범위를 선택하며 v5의 순위·중단 알고리즘은 재사용한다. 목적을 고르지 않으면 시작하지 않는다. 기존 세션 ID로 목적을 덮어쓰는 요청은 409로 거절한다. 목적 변경은 새 점검을 시작하며 이전 답을 무작정 재사용하지 않는다.
+- `create_control_plane_app()`의 기존 API를 그대로 제공한다. 기존 OpenAPI 경로·스키마는 팀 기준과 동일하며, 루틴·목적 시작용 `/preview/start`와 읽기 전용 `/preview/catalog`를 추가한다.
+- 루틴 구성 다음에 선택하는 4개 목적(review/comfort/combination/detail)은 `/preview/start`로 받아 첫 AFA 실행 전에 `context.goal`에 반영한다. 목적별 어댑터가 점검 대상·후속 질문·결과 범위를 선택하며 v5의 순위·중단 알고리즘은 재사용한다. 목적을 고르지 않으면 시작하지 않는다. 기존 세션 ID로 목적을 덮어쓰는 요청은 409로 거절한다. 목적 변경은 새 점검을 시작하며 이전 답을 무작정 재사용하지 않는다.
 - 후속 요청은 `RuntimeTurnRequestV3`, 응답은 `RuntimeTurnResponseV3`다. `request_id`는 팀 구현상 세션 키이며 매 버튼 응답마다 새로 만들지 않는다.
 - 질문은 서버의 scoped `question_id`, `choice_id`, `turn_index`로 응답한다. 현재 답으로 마치기는 팀 CLI와 동일하게 `afa.stop/stop`을 보낸다.
 - 핵심 답변만 큰 버튼으로 표시한다. 모름·건너뛰기는 보조 동작, 거절·해당 없음·정보 충돌은 접힌 ‘다른 답변’, 점검 종료는 분리된 하단 동작이다. 선택지 ID를 삭제하거나 의미를 합치지 않는다.

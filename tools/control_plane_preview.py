@@ -76,16 +76,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=4188)
     parser.add_argument('--fixture', type=Path, help='Synthetic routine fixture (server-owned)')
-    parser.add_argument('--catalog-root', type=Path, help='Read-only SkinAnalysis catalog root; never copied')
+    parser.add_argument('--catalog-root', type=Path, help='Override the bundled read-only catalog root')
     args = parser.parse_args()
-    if not args.catalog_root and not args.fixture:
-        parser.error('Specify --catalog-root for actual products or --fixture for synthetic tests')
     import os
     if args.fixture:
         os.environ['PPOPY_AFA_FIXTURE'] = str(args.fixture.resolve(strict=True))
     import uvicorn
-    from tools.control_plane_catalog import Catalog
-    catalog = Catalog(args.catalog_root) if args.catalog_root else None
+    from tools.control_plane_catalog import Catalog, DEFAULT_CATALOG_ROOT
+    catalog_root = args.catalog_root or (None if args.fixture else DEFAULT_CATALOG_ROOT)
+    catalog = Catalog(catalog_root) if catalog_root else None
     uvicorn.run(create_app(catalog=catalog), host='127.0.0.1', port=args.port, access_log=False)
 
 

@@ -19,13 +19,18 @@ function button(text, action, primary = false) {
 function heading(text) { const h = node('h2', text); h.tabIndex = -1; content.append(h); h.focus(); }
 function showPurposes() {
   if (client.busy) return;
+  if (!selectedProducts.length) return showCatalog();
   content.replaceChildren(); status.textContent = ''; selectedGoal = null;
   heading('점검 목적을 선택해 주세요');
+  const routine = node('ol', '', 'routine-summary');
+  for (const p of selectedProducts) routine.append(node('li', p.name+' · '+({morning:'아침',evening:'저녁',both:'아침·저녁'}[p.schedule])));
+  content.append(routine, textButton('루틴 수정', showCatalog));
   const choices = node('div', '', 'choices');
   for (const purpose of PURPOSES) {
     const choice = button(purpose.label, () => {
       selectedGoal = purpose;
-      showCatalog();
+      run(() => client.start(purpose.id,
+        selectedProducts.map(p => ({product_id:p.product_id, version:p.version, schedule:p.schedule}))));
     });
     choice.append(node('span', purpose.description, 'purpose-description'));
     choices.append(choice);
@@ -36,11 +41,9 @@ function showCatalog() {
   content.replaceChildren(); status.textContent = '';
   heading('점검할 제품과 사용 순서를 정해 주세요');
   content.append(node('p', '얼굴에 매일 사용하는 테스트 루틴을 구성해 주세요. 제품 정보는 실제 카탈로그에서 불러옵니다.', 'muted'));
-  content.append(textButton('목적 바꾸기', showPurposes));
   const selected = node('div', '', 'selected-products');
   content.append(selected);
-  const start = button('이 루틴으로 점검 시작', () => run(() => client.start(selectedGoal.id,
-    selectedProducts.map(p => ({product_id:p.product_id, version:p.version, schedule:p.schedule})))), true);
+  const start = button('다음 · 점검 목적 선택', showPurposes, true);
   content.append(start);
   function renderSelected() {
     selected.replaceChildren(); start.disabled = selectedProducts.length === 0;
@@ -171,7 +174,7 @@ function render(turn) {
       d.append(list); content.append(d);
     }
     if (turn.trace?.slm_fallback_used) content.append(node('p','확인한 답변과 점검 규칙으로 정리한 결과예요.', 'muted'));
-    content.append(button('새 점검 시작', showPurposes, true));
+    content.append(button('새 점검 시작', showCatalog, true));
   }
 }
 async function run(action) {
@@ -182,7 +185,7 @@ async function run(action) {
   catch {
     content.replaceChildren(); heading('점검을 이어가지 못했어요');
     content.append(node('p','응답을 확인할 수 없어 같은 답을 다시 보내지 않았어요. 서버 연결을 확인한 뒤 새 점검을 시작해 주세요.'));
-    content.append(button('새 점검 시작', showPurposes, true));
+    content.append(button('새 점검 시작', showCatalog, true));
     status.textContent = '연결 또는 응답을 확인해 주세요.';
   } finally { content.removeAttribute('aria-busy'); }
 }
@@ -194,7 +197,7 @@ async function connect() {
     if (!response.ok || health.mode !== 'development_preview' || health.production_enabled !== false || health.persistence !== 'none') throw Error('incompatible_server');
     status.textContent = '';
     document.querySelector('#provider').textContent = health.slm_configured ? '모델 연결이 설정된 서버입니다. 실제 생성·대체 안내 여부는 결과에서 확인할 수 있어요.' : '현재는 모델 호출 없이 확인한 답변과 점검 규칙으로 결과를 정리합니다.';
-    showPurposes();
+    showCatalog();
   } catch {
     status.textContent = '미리보기 서버에 연결하지 못했어요.';
     content.append(button('연결 다시 확인', connect));

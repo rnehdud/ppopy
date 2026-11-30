@@ -54,7 +54,7 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
-**Team-compatible app preview (2026-11-30).** [Run the separate v3/AFA v5 UI without Recommendation Plan](app-preview/README.md). It preserves the team API and can read the actual local catalog to build test routines in memory; it does not replace the operational app or collect production records.
+**Team-compatible app preview (2026-11-30).** [Run the separate v3/AFA v5 UI without Recommendation Plan](app-preview/README.md). It includes a 2,929-product factual catalog, opens with routine input before purpose selection, and provides a seeded synthetic-routine generator. It preserves the team API; it does not replace the operational app or collect production records.
 
 **Try the app’s AFA v5 locally.** From the repository root, run `python3 -m tools.afa_preview --interactive` to answer a synthetic routine check. [Setup, replay, and Python integration (한국어)](examples/afa/README.md)
 

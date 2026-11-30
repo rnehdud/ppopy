@@ -1,4 +1,4 @@
-"""Read-only local catalog port. Catalog files and user sessions are never exported."""
+"""Read-only local catalog port. Bundled factual products or an explicit external root; no user records."""
 from copy import deepcopy
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -10,6 +10,8 @@ import unicodedata
 
 from skin_engine.kb_preview.app_bridge import AppBridge
 from skin_engine.kb_preview.routine import RoutineEngine
+
+DEFAULT_CATALOG_ROOT = Path(__file__).resolve().parents[1] / 'app-preview/catalog'
 
 LABELS = {'toner':'스킨/토너', 'serum':'에센스/세럼/앰플', 'cream':'크림',
           'lotion':'로션', 'sunscreen':'썬케어', 'cleanser':'클렌저', 'moisturizer':'보습제', '':'카테고리 미확인'}
