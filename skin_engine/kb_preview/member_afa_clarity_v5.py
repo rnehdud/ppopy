@@ -11,18 +11,23 @@ class UnavailablePinnedContract(ValueError):
     """Valid stored policy whose execution contract is no longer installed."""
 
 
-def walk(env, review, *, doc=None, prune=False):
+def walk(env, review, *, doc=None, prune=False, adapter=None):
     from .member_afa import _control
     from . import member_context
+    if adapter is not None:
+        env = adapter.prepare(env, doc)
+    snapshot_fn = adapter.snapshot if adapter else snapshot
+    select_fn = adapter.select if adapter else select
+    contract_fn = adapter.contract if adapter else contract
     env = {**env, "review_day": review["day"], "memory_risk_keys": risk_keys(doc)}
     policy = review.get("policy_snapshot")
     if policy is None:
         policy = deepcopy(policy_config())
         review["policy_snapshot"] = policy
         review["policy_hash"] = fingerprint(policy)
-        review["contract"] = current_contract = contract(env, policy)
+        review["contract"] = current_contract = contract_fn(env, policy)
     else:
-        current_contract = contract(env, policy)
+        current_contract = contract_fn(env, policy)
     if review.get("policy_hash") != fingerprint(policy):
         raise ValueError("Pinned AFA policy hash mismatch")
     if review.get("contract") != current_contract:
@@ -45,7 +50,7 @@ def walk(env, review, *, doc=None, prune=False):
         control["text"] = "이전 확인 (" + item["confirmed_at"] + ") · " + control["text"]
         controls.append({**control, "current": value})
     for key, value in review["history"]:
-        view = snapshot(env, answers, policy=policy, versions=current_contract, include_plan=False)
+        view = snapshot_fn(env, answers, policy=policy, versions=current_contract, include_plan=False)
         q = view.questions.get(key)
         habit = ("|" in key or key.startswith("plan_single:")) and key in view.questions
         if not q or (not habit and not q.eligible) or value not in q.choices or key in answers:
@@ -63,7 +68,7 @@ def walk(env, review, *, doc=None, prune=False):
         burden = sum(x["cost"] for x in issued) - (credit["cost"] if credit else 0)
         budget = Budget(None if limits["questions"] is None else max(0, limits["questions"] - count),
                         None if limits["burden"] is None else max(0, limits["burden"] - burden))
-        return select({**env, "plan_constraints": review.get("plan_constraints", {})}, answers,
+        return select_fn({**env, "plan_constraints": review.get("plan_constraints", {})}, answers,
                       policy=policy, budget=budget, stopped=review.get("user_stopped", False),
                       prior_omissions=review.get("omitted_targets", ()), versions=current_contract)
     result = step(pending)
@@ -104,18 +109,20 @@ def walk(env, review, *, doc=None, prune=False):
     return result, controls, accepted
 
 
-def edit(bridge, original, key, value):
+def edit(bridge, original, key, value, *, adapter=None):
     from .member_afa import _environment
+    from functools import partial
+    walk_adapted = partial(walk, adapter=adapter)
     doc = deepcopy(original)
     review = doc["afa_review"]
-    current, controls, _ = walk(_environment(bridge, doc), review, doc=doc)
+    current, controls, _ = walk_adapted(_environment(bridge, doc), review, doc=doc)
     if key.startswith("plan.constraint:"):
         control = next((c for c in controls if c["path"] == key), None)
         if not control or value not in control["options"]:
             raise ValueError("Execution constraint was not offered")
         action = key.removeprefix("plan.constraint:")
         review.setdefault("plan_constraints", {})[action] = {"placement": value, "reason_ref": "user_report"}
-        _, _, review["history"] = walk(_environment(bridge, doc), review, doc=doc, prune=True)
+        _, _, review["history"] = walk_adapted(_environment(bridge, doc), review, doc=doc, prune=True)
         return doc
     if key == "afa.resume":
         if value != "resume" or not review.get("user_stopped"):
@@ -143,12 +150,12 @@ def edit(bridge, original, key, value):
             if value not in remembered["choices"]:
                 raise ValueError("Invalid remembered answer")
             review.setdefault("corrections", {})[key] = value
-            _, _, accepted = walk(_environment(bridge, doc), review, doc=doc, prune=True)
+            _, _, accepted = walk_adapted(_environment(bridge, doc), review, doc=doc, prune=True)
             review["history"] = accepted
             return doc
         prior = next((item for item in review["history"] if item[0] == key), None)
         if prior is not None:
-            controls = walk(_environment(bridge, doc), review, doc=doc)[1]
+            controls = walk_adapted(_environment(bridge, doc), review, doc=doc)[1]
             control = next((c for c in controls if c["path"] == key), None)
             if not control or value not in control["options"]:
                 raise ValueError("Invalid v5 correction")
@@ -167,7 +174,7 @@ def edit(bridge, original, key, value):
             review.pop("pending_question", None)
             if key == "memory_safety":
                 review["memory_safety"] = value
-    _, _, accepted = walk(_environment(bridge, doc), review, doc=doc, prune=True)
+    _, _, accepted = walk_adapted(_environment(bridge, doc), review, doc=doc, prune=True)
     review["history"] = accepted
     vals = dict(accepted)
     review["memory_safety"] = "ordinary" if all(vals.get(k) == "ordinary" for k in pair("memory_safety")) else None
