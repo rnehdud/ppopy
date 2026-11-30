@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 _VERIFIED_VALUES = frozenset({"verified", "approved", "true", "1", "yes"})
+_UNVERIFIED_MARKERS = ("충돌", "미확인", "확인필요", "확인 필요")
 
 
 def _first_nonempty(row: dict[str, Any], keys: tuple[str, ...]) -> str | None:
@@ -32,7 +33,7 @@ def _first_nonempty(row: dict[str, Any], keys: tuple[str, ...]) -> str | None:
 
 
 def _is_explicitly_verified(row: dict[str, Any]) -> bool:
-    for key in ("verification_status", "review_status", "status", "verified", "is_verified"):
+    for key in ("verification_status", "review_status", "status", "verified", "is_verified", "전성분 상태"):
         raw = row.get(key)
         if raw is None:
             continue
@@ -43,18 +44,34 @@ def _is_explicitly_verified(row: dict[str, Any]) -> bool:
     return False
 
 
+def _has_unverified_marker(row: dict[str, Any]) -> bool:
+    for key in ("버전확인상태", "전성분 상태", "단품 식별 상태"):
+        raw = row.get(key)
+        if raw is None:
+            continue
+        text = str(raw).strip()
+        if any(marker in text for marker in _UNVERIFIED_MARKERS):
+            return True
+    return False
+
+
 def _normalize_row(raw_row: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     row = {str(k).lstrip("\ufeff").strip().lower(): v for k, v in raw_row.items() if k is not None}
-    product_id = _first_nonempty(row, ("product_id", "id", "catalog_id"))
+    product_id = _first_nonempty(row, ("product_id", "id", "catalog_id", "제품 id"))
     if not product_id:
         return None
 
-    version = _first_nonempty(row, ("version", "catalog_version", "record_version")) or "unknown"
-    name = _first_nonempty(row, ("name", "product_name"))
-    role = _first_nonempty(row, ("role", "category", "roles"))
+    version = _first_nonempty(row, ("version", "catalog_version", "record_version", "제품버전표기")) or "unknown"
+    name = _first_nonempty(row, ("name", "product_name", "단품명", "원본 상품명"))
+    brand = _first_nonempty(row, ("brand", "브랜드"))
+    role = _first_nonempty(row, ("role", "category", "roles", "분류"))
     label_guidance = _first_nonempty(row, ("label_guidance", "usage_directions", "directions"))
 
-    verified = _is_explicitly_verified(row) and version.lower() != "unknown"
+    verified = (
+        _is_explicitly_verified(row)
+        and version.lower() != "unknown"
+        and not _has_unverified_marker(row)
+    )
     status = "verified" if verified else "unverified"
     evidence_ref = f"catalog:{product_id}@{version}"
 
@@ -66,6 +83,8 @@ def _normalize_row(raw_row: dict[str, Any]) -> tuple[str, dict[str, Any]] | None
     }
     if name is not None:
         record["name"] = name
+    if brand is not None:
+        record["brand"] = brand
     if role is not None:
         record["role"] = role
     if label_guidance is not None:
@@ -156,6 +175,8 @@ class LocalCatalogOverlay:
         merged["evidence_ref"] = overlay["evidence_ref"]
         if "name" in overlay:
             merged["name"] = overlay["name"]
+        if "brand" in overlay:
+            merged["brand"] = overlay["brand"]
         if "role" in overlay:
             merged["role"] = overlay["role"]
         if "label_guidance" in overlay:

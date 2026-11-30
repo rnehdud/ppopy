@@ -154,3 +154,36 @@ def test_env_var_wires_local_catalog_into_api_health_without_leaking_path(tmp_pa
     body = res.json()
     assert body["local_catalog_loaded"] is True
     assert "secret_local_path" not in res.text
+
+
+def test_korean_spreadsheet_headers_and_conflict_markers(tmp_path: Path):
+    csv_path = tmp_path / "korean_catalog.csv"
+    csv_path.write_text(
+        "\ufeff제품 ID,브랜드,단품명,원본 상품명,분류,전성분 상태,제품버전표기,버전확인상태\n"
+        "SYN-K1,합성브랜드,합성 순한 클렌저,합성 순한 클렌저 기획,cleanser,verified,2026.11,\n"
+        "SYN-K2,합성브랜드,,합성 충돌 보습제,moisturizer,verified,2026.11,출처충돌\n"
+        "SYN-K3,합성브랜드,합성 선크림,합성 선크림,sunscreen,verified,,\n",
+        encoding="utf-8",
+    )
+
+    overlay = LocalCatalogOverlay.from_file(csv_path)
+    assert len(overlay) == 3
+
+    k1 = overlay.get("SYN-K1")
+    assert k1 is not None
+    assert k1["status"] == "verified"
+    assert k1["brand"] == "합성브랜드"
+    assert k1["role"] == "cleanser"
+    assert k1["evidence_ref"] == "catalog:SYN-K1@2026.11"
+
+    # Conflict marker in 버전확인상태 forces unverified
+    k2 = overlay.get("SYN-K2")
+    assert k2 is not None
+    assert k2["status"] == "unverified"
+    assert k2["name"] == "합성 충돌 보습제"
+
+    # Empty 제품버전표기 -> version="unknown" -> unverified
+    k3 = overlay.get("SYN-K3")
+    assert k3 is not None
+    assert k3["version"] == "unknown"
+    assert k3["status"] == "unverified"
