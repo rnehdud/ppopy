@@ -106,7 +106,7 @@ add('버전 변경 뒤 이전 헹굼 지시를 재사용하지 않기','unknown_
     {'method.current_product_version':'2.0','method.current_label_instruction':('unknown',None)},
     [history('method.label_instruction','사용 뒤 물로 헹굼','이전 버전 1.0에는 사용 뒤 물로 헹구라고 쓰여 있었어요.',product_ref='catalog:syn-ctx-remover@1.0')],
     ['ref:cleansing-001'],
-    ['이전 사용 지시는 버전 1.0에 관한 기록이고 현재 용기는 버전 2.0이에요. 현재 버전의 지시가 미상이므로 예전 헹굼 방법을 현재 용법으로 확정하지 않아요.',
+    ['이전 사용 지시는 버전 1.0에 관한 기록이고 현재 제품은 버전 2.0이에요. 현재 버전의 지시가 미상이므로 예전 헹굼 방법을 현재 용법으로 확정하지 않아요.',
      '리무버의 안내는 지울 제형과 제품의 닦아내기 또는 헹굼 지시를 함께 보도록 설명해요 [ref:cleansing-001].',
      '현재 버전의 표시가 없어 구체적인 제거 순서를 정하기 어려워요. 버전이 달라졌다는 사실만으로 성분이나 성능이 바뀌었다고 추정하지도 않아요.'],
     '확인된 버전 차이와 미상 사용 지시만 유지한다.',products=[product('syn-ctx-remover','2.0','현재 버전 표시 미제공','usage_held')])
