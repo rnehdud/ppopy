@@ -6,6 +6,8 @@ import asyncio
 import json
 import math
 import zlib
+from copy import copy
+from collections.abc import Callable
 
 import httpx
 from pydantic import ValidationError
@@ -96,9 +98,16 @@ class OpenAICompatSLMClient:
             self._headers["Authorization"] = f"Bearer {api_key}"
         self._transport = transport
         self._fallback = fallback if fallback is not None else RuleBaselineFallback()
+        self._message_builder = build_messages
+
+    def with_message_builder(self, builder: Callable) -> OpenAICompatSLMClient:
+        """Opt-in prompt projection; retain the original HTTP limits and fallback."""
+        client = copy(self)
+        client._message_builder = builder
+        return client
 
     async def generate(self, request: SLMRequest) -> SLMResponse:
-        messages = build_messages(request)
+        messages = self._message_builder(request)
         try:
             content = await asyncio.wait_for(self._read_completion(request, messages), request.timeout_seconds)
             return SLMResponse(

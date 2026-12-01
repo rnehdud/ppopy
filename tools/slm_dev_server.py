@@ -76,6 +76,9 @@ class CaptureGenerator:
         self.calls.append(entry)
         result = await self.delegate.generate(request)
         entry['response_before_guardrail'] = result.model_dump(mode='json')
+        trace = getattr(self.delegate, 'last_user_context_trace', None)
+        if trace is not None:
+            entry['user_context_projection'] = deepcopy(trace)
         return result
 
 
@@ -108,7 +111,8 @@ def envelope(record):
             'production_enabled': False, 'persisted_in': 'local_synthetic_database', **summary(record)}
 
 
-def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_hub_from_env):
+def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_hub_from_env,
+               generation_context_factory=None):
     store = Store(directory)
     app = FastAPI(title='Ppopy synthetic developer access', version=POLICY['schema_version'])
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost', '[::1]'])
@@ -153,6 +157,11 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
         return ReviewHub(core), capture
 
     async def execute(hub, capture, record, request, username, token, key, payload, expected):
+        if generation_context_factory is not None:
+            capture.delegate = generation_context_factory(
+                capture.delegate, store, username, record, request,
+                lambda: checkpoint(hub._sessions[record['id']]),
+            )
         try:
             response = await hub.handle_turn(request)
         except ValueError:
@@ -251,7 +260,9 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
                 'routine_input': state['doc'], 'product_catalog': state['catalog'],
                 'questionnaire_history': state['doc']['afa_review']['history'],
                 'controls': state['last_controls'], 'turns': record['turns'],
-                'history_injected_into_slm': False,
+                'history_injected_into_slm': any(
+                    call.get('user_context_projection', {}).get('injected', False)
+                    for turn in record['turns'] for call in turn['slm_calls']),
                 'training_label_status': 'unreviewed_synthetic_not_ground_truth'}
 
     @app.post('/dev/v1/reviews/{review_id}/turns')
