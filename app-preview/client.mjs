@@ -34,7 +34,8 @@ export function choiceRequest(turn, choiceId) {
 }
 
 export class PreviewClient {
-  constructor(fetcher = globalThis.fetch.bind(globalThis), newId = () => crypto.randomUUID()) {
+  constructor(fetcher = globalThis.fetch.bind(globalThis), newId = () => crypto.randomUUID(), locationProvider = null) {
+    this.locationProvider = locationProvider;
     this.fetcher = fetcher; this.newId = newId; this.turn = null; this.busy = false;
   }
   async send(payload, path = '/v3/turns') {
@@ -51,9 +52,17 @@ export class PreviewClient {
       return this.turn;
     } finally { this.busy = false; }
   }
-  start(goal, products) {
+  async start(goal, products) {
     if (!PURPOSES.some(p => p.id === goal)) return Promise.reject(new Error('purpose_required'));
-    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal, ...(products ? {products} : {})}, '/preview/start');
+    if (this.busy) throw new Error('busy');
+    let region;
+    if (this.locationProvider) {
+      this.busy = true;
+      try {region = await this.locationProvider();} catch {region = undefined;}
+      finally {this.busy = false;}
+    }
+    return this.send({deployment_context:'synthetic_test', request_id:this.newId(), goal,
+      ...(products ? {products} : {}), ...(region ? {weather_region:region} : {})}, '/preview/start');
   }
   answer(id) {
     if (!this.turn) return Promise.reject(new Error('inactive_choice'));

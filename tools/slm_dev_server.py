@@ -20,6 +20,7 @@ from tools.slm_dev_store import DevError, POLICY, ROOT, Store
 from tools.control_plane_preview import AGENT_ROOT, CatalogSelection
 from tools.control_plane_catalog import Catalog, DEFAULT_CATALOG_ROOT
 from tools.control_plane_review import ReviewHub
+from beauty_agent.weather import WeatherRegion
 from beauty_agent.control_plane import _ControlPlaneSession
 from beauty_agent.control_plane_api import build_hub_from_env
 from beauty_agent.v3_contracts import ChoiceSelectionV3, Layer2Selection, RuntimeTurnRequestV3
@@ -43,6 +44,7 @@ class Start(Strict):
     request_key: str = Field(min_length=1, max_length=120)
     data_kind: Literal['synthetic_only']  # Explicit at the write boundary.
     fixture: str = 'default'
+    weather_region: WeatherRegion | None = None
     goal: Literal['review', 'comfort', 'combination', 'detail'] = 'review'
     products: list[CatalogSelection] | None = Field(default=None, min_length=1, max_length=12)
     source_question: str | None = None
@@ -81,6 +83,7 @@ class CaptureGenerator:
 
 def checkpoint(session):
     return {
+        'weather_region': session.weather_region,
         'catalog': deepcopy(session.bridge.engine.catalog), 'doc': deepcopy(session.doc),
         'turn_index': session.turn_index, 'last_question_id': session.last_question_id,
         'last_choices': session.last_choices, 'last_controls': session.last_controls,
@@ -216,7 +219,7 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
             rid = uuid.uuid4().hex
             # Validate source selection before creating or invoking a session.
             try:
-                request = RuntimeTurnRequestV3(request_id=rid, source_question=payload.source_question, source_scope=payload.source_scope)
+                request = RuntimeTurnRequestV3(request_id=rid, weather_region=payload.weather_region, source_question=payload.source_question, source_scope=payload.source_scope)
             except ValidationError:
                 raise DevError(422, 'invalid_source_selection') from None
             hub, capture = make_hub()

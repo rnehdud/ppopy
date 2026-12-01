@@ -109,3 +109,19 @@ def test_cli_workflow_with_restart_and_openai_http(tmp_path):
         model.shutdown()
         model.server_close()
         thread.join(timeout=5)
+
+
+def test_cli_forwards_only_app_weather_context(tmp_path, monkeypatch):
+    from tools.slm_dev import Client, main
+    context=tmp_path/'app-context.json'
+    context.write_text(json.dumps({'weather_region':'busan'}))
+    calls=[]
+    def call(self,method,route,body=None,**kwargs):
+        calls.append((route,body))
+        return {'id':'synthetic-weather-review'}
+    monkeypatch.setattr(Client,'call',call)
+    assert main(['--session-file',str(tmp_path/'session.json'),'start','--app-context',str(context)])==0
+    assert calls[0][1]['weather_region']=='busan'
+    context.write_text(json.dumps({'weather_region':'busan','latitude':35.18}))
+    assert main(['--session-file',str(tmp_path/'session.json'),'start','--app-context',str(context)])==1
+    assert len(calls)==1
