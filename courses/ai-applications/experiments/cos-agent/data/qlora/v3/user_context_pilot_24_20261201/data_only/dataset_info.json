@@ -1,0 +1,55 @@
+{
+  "name": "사용자 문맥 전용 무날씨 파일럿 24턴",
+  "rows": 24,
+  "modes": {
+    "solution": 18,
+    "hold": 6
+  },
+  "buckets": {
+    "normal_guidance": 6,
+    "unknown_or_version": 6,
+    "distractor_or_defense": 6,
+    "hold": 6
+  },
+  "splits": {
+    "train": 20,
+    "val_internal": 4
+  },
+  "split_note": "소규모 파일럿에서 각 버킷을 검증에 1건씩 포함하기 위한 20/4 분할. 본 데이터의 90/10 비율을 주장하지 않음.",
+  "model_user_fields": [
+    "mode",
+    "confirmed_observations",
+    "product_evidence",
+    "rag_chunks",
+    "allowed_evidence_refs",
+    "distractor_refs",
+    "user_context"
+  ],
+  "source_origin": "new_synthetic",
+  "human_review": "unreviewed",
+  "critic_status": "unreviewed",
+  "previous_unreviewed_draft_sha256": "243e32f2107715f8196c297d3b9139cf21ab8a7da600c82c11844ec4f7b93688",
+  "training_ready": false,
+  "code_in_data_only": false,
+  "production_enabled": false,
+  "corpus_sha256": "29147e4560ca31d532edfdb795773b461043d2c9d60184c78f69cd9d05266001",
+  "files": {
+    "train.jsonl": "68b31592e3fa990d31709478f23e03fface9cd6f49a63f48afd096793ff92025",
+    "val.jsonl": "2f81922533417b2e8fadcbb202d6df63cc94fe41efc3b229487ed425b39c4a10"
+  },
+  "notes": [
+    "입력과 교사 정답은 새 합성 자료이며 실제 사용자·AFA 실행·검색 결과·9B 생성 결과가 아님.",
+    "원본 2,200/2,290턴과 기존 파일럿은 수정하지 않음. 학습·호스팅·외부 검수 미실행.",
+    "source_registry 및 재사용 조건은 저장소 data/rag/SOURCES.md를 따름."
+  ],
+  "token_measurement": {
+    "tokenizer": "Qwen/Qwen3.5-9B",
+    "max_total_tokens": 2365,
+    "median_total_tokens": 1916.0,
+    "over_2048": 6,
+    "over_2560": 0,
+    "over_4096": 0,
+    "assistant_only_mask_rows": 24,
+    "training_not_tested": true
+  }
+}
