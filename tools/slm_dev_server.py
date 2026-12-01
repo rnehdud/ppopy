@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from copy import deepcopy
+from copy import copy, deepcopy
 import hashlib
+import os
 from pathlib import Path
 import time
 from typing import Literal
@@ -61,9 +62,16 @@ def runtime_fingerprint():
     paths = []
     for folder in (ROOT / 'skin_engine', ROOT / 'tools', AGENT_ROOT / 'beauty_agent'):
         paths.extend(p for p in folder.rglob('*') if p.suffix in ('.py', '.json'))
+    paths.extend((AGENT_ROOT / 'data/prompts').glob('*.txt'))
     for path in sorted(paths):
         checksum.update(str(path.relative_to(ROOT)).encode())
         checksum.update(path.read_bytes())
+    # Resume under the same generation contract; API-key rotation is not a
+    # model change. Saved completed results remain readable under any version.
+    for key in ('PPOPY_SLM_BASE_URL', 'PPOPY_SLM_MODEL', 'PPOPY_SLM_PROMPT_PROFILE',
+                'PPOPY_SLM_ADAPTER_REVISION'):
+        checksum.update(key.encode())
+        checksum.update(os.environ.get(key, '').encode())
     return checksum.hexdigest()
 
 
@@ -115,6 +123,9 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
     lock = asyncio.Lock()  # One local worker; no inference while a SQLite transaction is open.
     fingerprint = runtime_fingerprint()
     catalog = Catalog(DEFAULT_CATALOG_ROOT)
+    # Build the immutable RAG index and client once. Each turn still gets an
+    # isolated session map/capture and current authorization before persistence.
+    template_hub = hub_factory()
     app.state.store = store
 
     @app.middleware('http')
@@ -147,7 +158,8 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
         return store.owner(token), token
 
     def make_hub():
-        core = hub_factory()
+        core = copy(template_hub)
+        core._sessions = {}
         capture = CaptureGenerator(core.slm_client)
         core.slm_client = capture
         return ReviewHub(core), capture

@@ -17,7 +17,7 @@ from beauty_agent.v3_contracts import RetrievalResult, SLMRequest
 from .backends import Embedder, Reranker
 from .corpus import CorpusEntry
 from .index import FaissCosineIndex, PythonCosineIndex
-from .query_builder import build_query
+from .query_builder import build_query, build_context_query
 from .selection import Layer2Selection
 
 
@@ -237,10 +237,8 @@ class TwoStageReferenceRetriever:
                 index_version=self.index_version,
                 retriever_backend="faiss" if self.use_faiss else "stub",
             )
-        return self.retrieve(
-            build_query(request.confirmed_observations, request.product_evidence),
-            top_k=top_k,
-        )
+        query = build_context_query(request.context) if request.context is not None else ''
+        return self.retrieve(query or build_query(request.confirmed_observations, request.product_evidence), top_k=top_k)
 
     def _manifest(self):
         return {

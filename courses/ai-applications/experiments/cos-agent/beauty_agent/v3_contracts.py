@@ -317,6 +317,16 @@ class ReferenceRetriever(Protocol):
 # ---------------------------------------------------------------------------
 # 4. OpenAI-Compatible QLoRA SLM Contracts (NO QUESTION_MODE)
 # ---------------------------------------------------------------------------
+class ConfirmedContext(Contract):
+    """Additive facts-only context; no judgments, plans or generated actions."""
+    contract: Literal['confirmed-context-v1'] = 'confirmed-context-v1'
+    routine_configuration: list[dict[str, JsonValue]] = Field(default_factory=list, max_length=24)
+    scoped_answers: dict[str, dict[str, JsonValue]] = Field(default_factory=dict)
+    confirmed_profile: dict[str, JsonValue] = Field(default_factory=dict)
+    stop_reason: str | None = None
+    configuration_is_actual_execution: Literal[False] = False
+
+
 class SLMRequest(Contract):
     """Structured request sent from Control Plane to the OpenAI-Compatible SLM server.
 
@@ -329,9 +339,17 @@ class SLMRequest(Contract):
     rag_chunks: list[ReferenceChunk] = Field(default_factory=list)
     allowed_evidence_refs: list[str] = Field(default_factory=list)
     distractor_refs: list[str] = Field(default_factory=list)
+    context: ConfirmedContext | None = None
     reference_question: str | None = Field(default=None, min_length=1, max_length=4000)
     timeout_seconds: float = Field(default=DEFAULT_SLM_TIMEOUT_SECONDS, gt=0.0, le=60.0)
     max_response_bytes: int = Field(default=MAX_SLM_RESPONSE_BYTES, gt=0, le=MAX_SLM_RESPONSE_BYTES)
+
+    @model_serializer(mode='wrap')
+    def preserve_legacy_wire(self, handler):
+        data = handler(self)
+        if self.context is None:
+            data.pop('context', None)
+        return data
 
     @model_validator(mode="after")
     def validate_mode_and_refs(self) -> SLMRequest:

@@ -79,6 +79,7 @@ class OpenAICompatSLMClient:
         adapter_revision: str | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         fallback: RuleBaselineFallback | None = None,
+        prompt_profile: str = 'baseline',
     ) -> None:
         if not math.isfinite(temperature) or not 0.0 <= temperature <= 2.0:
             raise ValueError("temperature must be between 0 and 2")
@@ -96,9 +97,10 @@ class OpenAICompatSLMClient:
             self._headers["Authorization"] = f"Bearer {api_key}"
         self._transport = transport
         self._fallback = fallback if fallback is not None else RuleBaselineFallback()
+        self._prompt_profile = prompt_profile
 
     async def generate(self, request: SLMRequest) -> SLMResponse:
-        messages = build_messages(request)
+        messages = build_messages(request, profile=self._prompt_profile)
         try:
             content = await asyncio.wait_for(self._read_completion(request, messages), request.timeout_seconds)
             return SLMResponse(
@@ -129,16 +131,22 @@ class OpenAICompatSLMClient:
         if self._max_tokens is not None:
             payload["max_tokens"] = self._max_tokens
         async with httpx.AsyncClient(transport=self._transport, timeout=request.timeout_seconds) as client:
-            async with client.stream("POST", self._endpoint, headers=self._headers, json=payload) as response:
+            headers = {**self._headers, 'X-Ppopy-Timeout-Ms': str(int(request.timeout_seconds * 1000))}
+            async with client.stream("POST", self._endpoint, headers=headers, json=payload) as response:
                 response.raise_for_status()
                 body = await _read_body(response, request.max_response_bytes)
 
         try:
-            content = json.loads(body)["choices"][0]["message"]["content"]
+            choice = json.loads(body)["choices"][0]
+            content = choice["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError, RecursionError):
             raise _ResponseFailure("invalid_response") from None
         if not isinstance(content, str):
             raise _ResponseFailure("invalid_response")
+        # Never display a truncated generation as a completed recommendation.
+        # Older compatible endpoints omit this field; Qwen's explicit profile requires it.
+        if choice.get('finish_reason', None if self._prompt_profile != 'baseline' else 'stop') != 'stop':
+            raise _ResponseFailure('invalid_response')
         if not content.strip():
             raise _ResponseFailure("empty_content")
         return content

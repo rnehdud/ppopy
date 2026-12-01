@@ -1,0 +1,412 @@
+{
+  "status": "ACTIVE_NOT_DEPLOYABLE",
+  "date": "2026-12-01",
+  "priority": "confirmed facts + product evidence + independent RAG -> SLM solution",
+  "base_commit": "2441941",
+  "model": "mlx-community/Qwen3.5-9B-MLX-4bit",
+  "model_revision": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+  "inference_runs": [
+    {
+      "name": "S1-last-layer-96",
+      "summary": {
+        "n": 30,
+        "actual_generations": 30,
+        "p50_seconds": 4.1207012080121785,
+        "p95_nearest_rank_seconds": 13.252082083956338,
+        "load_seconds": 1.9650336250197142,
+        "timeouts": 0,
+        "finish_reasons": {
+          "stop": 26,
+          "length": 4
+        },
+        "output_sha256": "70954df77fb14f3209e6cab3970afcbe5d2cbe795a94466d248ccee8320a3a8b",
+        "semantic_review": "pending"
+      },
+      "complete_nonempty": 26,
+      "source": {
+        "path": "outputs/qwen35/S1-last-layer-96/summary.json",
+        "sha256": "29552b22eb10703d90e6c9c797f112c7e0290d36b5edcb7d5ebf75ba066158f4"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S1-last-layer-96/outputs.jsonl",
+        "sha256": "70954df77fb14f3209e6cab3970afcbe5d2cbe795a94466d248ccee8320a3a8b"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S1-last-layer-96/manifest.json",
+        "sha256": "7bd78420b82edd7b704d5279357479cb0da5c907f0aee5d0d2e74a3d4d9a8ea0"
+      },
+      "accepted_for_production": false
+    },
+    {
+      "name": "S2-base-thinking",
+      "summary": {
+        "reason": "user_paused_goal",
+        "completed_records": 4,
+        "stopped_pids": [
+          73036
+        ],
+        "at_unix": 1796104098.318026,
+        "in_flight_generation_may_not_have_a_complete_record": true
+      },
+      "complete_nonempty": 0,
+      "source": {
+        "path": "outputs/qwen35/S2-base-thinking/interruption.json",
+        "sha256": "481b97e409589e76cba9c327fa0598abbe13d4d3c056b369acca8a829d19bca4"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S2-base-thinking/outputs.jsonl",
+        "sha256": "289218684512fa2fbc3a931f7dde4d4e2a22072d02dbd4f270ebccb440a2f02f"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S2-base-thinking/manifest.json",
+        "sha256": "74abd987fbc0e7dae67a22520cca07fd3fad6b25efbd13f1a5914367ee6848e6"
+      },
+      "accepted_for_production": false
+    },
+    {
+      "name": "S3-base-sampled",
+      "summary": {
+        "n": 6,
+        "actual_generations": 6,
+        "p50_seconds": 5.672817916958593,
+        "p95_nearest_rank_seconds": 6.437114333035424,
+        "load_seconds": 2.3725827080197632,
+        "timeouts": 0,
+        "finish_reasons": {
+          "stop": 6
+        },
+        "output_sha256": "4940a76f4196cfbfb736565d5fea82f4df51a61e4be326b438799cf825662221",
+        "semantic_review": "pending"
+      },
+      "complete_nonempty": 6,
+      "source": {
+        "path": "outputs/qwen35/S3-base-sampled/summary.json",
+        "sha256": "a0422ee648b02262e599e140160f76b51835d72973ea3664d621ff2901f7e69c"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S3-base-sampled/outputs.jsonl",
+        "sha256": "4940a76f4196cfbfb736565d5fea82f4df51a61e4be326b438799cf825662221"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S3-base-sampled/manifest.json",
+        "sha256": "ad6549b2c4037022ae04c35ed7afeeffb04a3cc2d1a2c0ab337728706dab1fb6"
+      },
+      "accepted_for_production": false
+    },
+    {
+      "name": "S4-base-thinking-sampled",
+      "summary": {
+        "n": 3,
+        "actual_generations": 3,
+        "p50_seconds": 91.15677170804702,
+        "p95_nearest_rank_seconds": 93.47320745897014,
+        "load_seconds": 1.9684359589591622,
+        "timeouts": 0,
+        "finish_reasons": {
+          "length": 3
+        },
+        "output_sha256": "57d877105a1509fa6a3051eb1b05b5c7b69d51b0c1d21d87d900c8e879ab9f89",
+        "semantic_review": "pending"
+      },
+      "complete_nonempty": 0,
+      "source": {
+        "path": "outputs/qwen35/S4-base-thinking-sampled/summary.json",
+        "sha256": "5a024ef9489c7f5f7c4ca7d654311b269aece738bcd3b905412b36569bca1974"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S4-base-thinking-sampled/outputs.jsonl",
+        "sha256": "57d877105a1509fa6a3051eb1b05b5c7b69d51b0c1d21d87d900c8e879ab9f89"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S4-base-thinking-sampled/manifest.json",
+        "sha256": "a59d0c7f61c9c875b3a3cfa9f34937c042260ba007e3f9f9d1e1a3f0487a94b3"
+      },
+      "accepted_for_production": false
+    },
+    {
+      "name": "S5-base-examples",
+      "summary": {
+        "n": 6,
+        "actual_generations": 6,
+        "p50_seconds": 9.149895353999455,
+        "p95_nearest_rank_seconds": 10.09288912510965,
+        "load_seconds": 2.451890500029549,
+        "timeouts": 0,
+        "complete_nonempty_outputs": 6,
+        "finish_reasons": {
+          "stop": 6
+        },
+        "output_sha256": "6d9c9eb2ee2bd5f942d98af6a7f48519373cbe1942d5c6685faf6f06665714aa",
+        "semantic_review": "pending"
+      },
+      "complete_nonempty": 6,
+      "source": {
+        "path": "outputs/qwen35/S5-base-examples/summary.json",
+        "sha256": "fd18ebd8552d67cf6d514ec8fbb6fe55a2e998129d8bda066bc1e0ce32409d41"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S5-base-examples/outputs.jsonl",
+        "sha256": "6d9c9eb2ee2bd5f942d98af6a7f48519373cbe1942d5c6685faf6f06665714aa"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S5-base-examples/manifest.json",
+        "sha256": "b0885cbbdc377f921873710aaf56d6345e5b863bd554ae54b22414dc8c269e46"
+      },
+      "accepted_for_production": false
+    },
+    {
+      "name": "S6-base-english-instructions",
+      "summary": {
+        "n": 6,
+        "actual_generations": 6,
+        "p50_seconds": 5.1396827709977515,
+        "p95_nearest_rank_seconds": 5.785821666941047,
+        "load_seconds": 2.1663482079748064,
+        "timeouts": 0,
+        "complete_nonempty_outputs": 6,
+        "finish_reasons": {
+          "stop": 6
+        },
+        "output_sha256": "c0cf6ee5dde97a0faefef0c9d513bfca4807a99f8cc58fc7e0a4559b0c3038c7",
+        "semantic_review": "pending"
+      },
+      "complete_nonempty": 6,
+      "source": {
+        "path": "outputs/qwen35/S6-base-english-instructions/summary.json",
+        "sha256": "f311e590cd308801b1a7bfb3ba2bc56c27c98cfb555e9ece7239c6e903a23ff4"
+      },
+      "outputs": {
+        "path": "outputs/qwen35/S6-base-english-instructions/outputs.jsonl",
+        "sha256": "c0cf6ee5dde97a0faefef0c9d513bfca4807a99f8cc58fc7e0a4559b0c3038c7"
+      },
+      "manifest": {
+        "path": "outputs/qwen35/S6-base-english-instructions/manifest.json",
+        "sha256": "2f45acd99b0b85d702e066a3eb53d03700496aa119dada68b2ba514acb1879bf"
+      },
+      "accepted_for_production": false
+    }
+  ],
+  "http": [
+    {
+      "name": "H1-local-http",
+      "reviews": 4,
+      "actual_model_calls": 3,
+      "model_outputs_not_fallback": 1,
+      "final_turn_seconds": [
+        14.567222625017166,
+        15.030198084074073,
+        0.05421745800413191,
+        15.046932499972172
+      ],
+      "reads_and_retries_extra_calls": 0,
+      "reopen": {
+        "rows": [
+          {
+            "review_id": "dae8aa4c376141ba86b0eda038feb718",
+            "identical": true,
+            "seconds": 0.011860832921229303
+          },
+          {
+            "review_id": "9bb117d4015c445eb6fcbfda34b0d4e2",
+            "identical": true,
+            "seconds": 0.002998292096890509
+          },
+          {
+            "review_id": "7f29080ae54f4406a367f894ee59aa7d",
+            "identical": true,
+            "seconds": 0.004583708941936493
+          },
+          {
+            "review_id": "3ab08ec5e87c45aea426ad39dde0adf6",
+            "identical": true,
+            "seconds": 0.004248750046826899
+          }
+        ],
+        "additional_model_calls": 0,
+        "service_restart_is_verified_separately": true
+      },
+      "run_source": {
+        "path": "outputs/qwen35/H1-local-http/run.json",
+        "sha256": "77da9cced41d8f19c13dbc68f17afe17b59737e98d89d72aee570c8bac877f6e"
+      },
+      "reopen_source": {
+        "path": "outputs/qwen35/H1-local-http/reopen.json",
+        "sha256": "0be443b8a6c2a2baf02837b8c77b7311f2d955f9ff64fe4cb59bec8e5498fdb9"
+      },
+      "restart_source": {
+        "path": "outputs/qwen35/H1-local-http/service-restart.json",
+        "sha256": "874468b112e43be6ba3d0ebe1747dcee1f49ae205e9480757117c063ccc1caa7"
+      }
+    },
+    {
+      "name": "H2-local-http-deadline",
+      "reviews": 4,
+      "actual_model_calls": 4,
+      "model_outputs_not_fallback": 2,
+      "final_turn_seconds": [
+        12.63769304100424,
+        11.37003120908048,
+        14.82011070905719,
+        14.81693320791237
+      ],
+      "reads_and_retries_extra_calls": 0,
+      "reopen": {
+        "rows": [
+          {
+            "review_id": "c5f1a266ffdd4d63ace36136699619a5",
+            "identical": true,
+            "seconds": 0.008834625012241304
+          },
+          {
+            "review_id": "e3fea2fd2cc74476a07d21b563ae2588",
+            "identical": true,
+            "seconds": 0.0027572920080274343
+          },
+          {
+            "review_id": "acc1f82ad98a4ad586879dc64155dd69",
+            "identical": true,
+            "seconds": 0.0038310829550027847
+          },
+          {
+            "review_id": "457cee5071214c98ac17bfeb2e51fcc0",
+            "identical": true,
+            "seconds": 0.0035180419217795134
+          }
+        ],
+        "additional_model_calls": 0,
+        "service_restart_is_verified_separately": true
+      },
+      "run_source": {
+        "path": "outputs/qwen35/H2-local-http-deadline/run.json",
+        "sha256": "8240a5185090be2a633be666c37084a9c35fa7730e2297a196ec5d9992796932"
+      },
+      "reopen_source": {
+        "path": "outputs/qwen35/H2-local-http-deadline/reopen.json",
+        "sha256": "c22530d78521521bd3203557602a803a7602dc9525f1f04abd1c467ccc0c740e"
+      },
+      "restart_source": {
+        "path": "outputs/qwen35/H2-local-http-deadline/service-restart.json",
+        "sha256": "a956c06981ebc7c5e1586294622480ba794a54a161abc81601f0335dd7fd8dff"
+      }
+    }
+  ],
+  "ui": {
+    "source": {
+      "path": "outputs/qwen35/ui-verification.json",
+      "sha256": "21be0613ebe78055dd7abfb819bf906c0295812cb1c4d6769ae4e2a8b6a901f6"
+    },
+    "actual_model_calls": 1,
+    "connection_verified": true,
+    "semantic_review_passed": false,
+    "preview_persistence": false
+  },
+  "cross_owner_read": {
+    "result": {
+      "other_owner_read": "rejected",
+      "exception_type": "ValueError",
+      "exception": "HTTP 404: review_not_found"
+    },
+    "source": {
+      "path": "outputs/qwen35/cross-owner-read.json",
+      "sha256": "c20d717ec77fdece3faf1ff27a9212bd96b5c2bb99574c5949c8ee6483f54a49"
+    }
+  },
+  "semantic_findings": {
+    "reviewer": "AI provisional; not clinical or expert validation",
+    "examples_only_not_exhaustive_accuracy": true,
+    "items": [
+      {
+        "run": "S1-last-layer-96",
+        "case": "syn-sol-0676",
+        "finding": "uncertain sunscreen application promoted to confirmed nonapplication"
+      },
+      {
+        "run": "S3-base-sampled",
+        "case": "syn-sol-0672",
+        "finding": "invented banknote-thickness dose analogy and changed forearm site to wrist"
+      },
+      {
+        "run": "S5-base-examples",
+        "case": "syn-hold-0062",
+        "finding": "missing product exposure treated as absent and asks user for more details instead of appropriate referral"
+      },
+      {
+        "run": "S6-base-english-instructions",
+        "case": "syn-sol-0672",
+        "finding": "leftover sunscreen amount falsely declared to satisfy standardized test dose"
+      },
+      {
+        "run": "UI",
+        "case": "synthetic catalog cleanser evening",
+        "finding": "washing friction statement cites urea hand/foot product warning; adds stop/switch advice"
+      }
+    ]
+  },
+  "training": {
+    "T3": {
+      "summary": {
+        "steps": 96,
+        "seconds": 525.0135354580125,
+        "peak_memory_bytes": 8689833790,
+        "reload": "pending",
+        "quality": "not inferred from loss"
+      },
+      "source": {
+        "path": "outputs/qwen35/T3-last-layer-96/summary.json",
+        "sha256": "a798e2c4ea7618c7db4d18649d0837cb5747474820625105843cc7431aef99c3"
+      }
+    },
+    "T4": {
+      "interruption": {
+        "reason": "memory_budget_exceeded",
+        "completed_steps": 11,
+        "checkpoint": "/Users/mac/Desktop/ppopy-qwen35-9b/outputs/qwen35/T4-four-layer-low-lr-96/11",
+        "peak_memory_bytes": 19641717202,
+        "limit_bytes": 18000000000.0
+      },
+      "source": {
+        "path": "outputs/qwen35/T4-four-layer-low-lr-96/interruption.json",
+        "sha256": "68dbd5671d948d3327b3bdb99c3e6116d8793eaee754c99dcde5962bf72fd4f5"
+      }
+    },
+    "T5": {
+      "status": "running",
+      "snapshot": {
+        "path": "outputs/qwen35/T5-one-layer-epoch/progress-snapshot-stage2.json",
+        "sha256": "13d12f4939e83fff1dd5bd9ad8771d92d0e1d1f04322d06e86cc6b16408d194b"
+      },
+      "last_observed_step": 63,
+      "goal_steps": 810
+    }
+  },
+  "test_runs": [
+    {
+      "scope": "tests/slm_dev + tests/control_plane_preview",
+      "passed": 87
+    },
+    {
+      "scope": "team SLM/control-plane/contracts/RAG/guardrail selected files",
+      "passed": 108
+    },
+    {
+      "scope": "qwen model boundary after payload-free telemetry change",
+      "passed": 13,
+      "overlaps_prior_tests": true
+    },
+    {
+      "scope": "source manifest",
+      "checked": 27,
+      "failed": []
+    }
+  ],
+  "remaining": [
+    "T5 completion and checkpoint evaluation",
+    "adequate factual accuracy and correctly grounded citations",
+    "long input latency",
+    "freeze valid candidate before evaluation 60",
+    "actual Lambda/iPhone integration and regression"
+  ],
+  "evaluation_60_exposed": false,
+  "production_enabled": false,
+  "no_real_member_records_or_paid_llm_api_calls": true
+}

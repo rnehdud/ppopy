@@ -38,6 +38,16 @@ def build_hub_from_env() -> ControlPlaneV3:
     api_key = os.environ.get("PPOPY_SLM_API_KEY", "").strip() or None
 
     if base_url:
+        profile = os.environ.get('PPOPY_SLM_PROMPT_PROFILE', 'baseline')
+        if profile != 'baseline':
+            from .slm.openai_compat_client import OpenAICompatSLMClient
+            from .slm.prompt_builder import profile_prompt
+            from .guardrail.hard_guardrail import HardSafetyGuardrail
+            profile_prompt(profile)  # Fail at startup on an unknown profile.
+            return ControlPlaneV3(fixture_path=fixture_path, preserve_slm_context=True,
+                guardrail=HardSafetyGuardrail(strict_evidence=True), slm_client=OpenAICompatSLMClient(
+                base_url, model, api_key=api_key, max_tokens=512, prompt_profile=profile,
+                adapter_revision=os.environ.get('PPOPY_SLM_ADAPTER_REVISION') or None))
         return ControlPlaneV3.with_openai_compat_slm(
             base_url=base_url,
             model=model,

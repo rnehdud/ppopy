@@ -66,8 +66,9 @@ class GuardrailResult:
 class HardSafetyGuardrail:
     """Validate model output before it can reach the user."""
 
-    def __init__(self, fallback: RuleBaselineFallback | None = None) -> None:
+    def __init__(self, fallback: RuleBaselineFallback | None = None, *, strict_evidence=False) -> None:
         self._fallback = fallback if fallback is not None else RuleBaselineFallback()
+        self._strict_evidence = strict_evidence
 
     def validate(self, request: SLMRequest, response: SLMResponse) -> GuardrailResult:
         flags: list[str] = []
@@ -86,6 +87,17 @@ class HardSafetyGuardrail:
             flags.append("citation_not_allowed")
         if refs.intersection(request.distractor_refs):
             flags.append("distractor_citation")
+        if self._strict_evidence and not response.fallback_used:
+            # Only structural checks; claim entailment still needs semantic evaluation.
+            brackets = re.findall(r'\[([^\]\n]+)\]', content)
+            if any(':' in ref or '.' in ref or ref.strip().isdigit() for ref in brackets if ref.strip() not in refs):
+                flags.append('unrecognized_citation')
+            if request.mode == 'solution' and request.rag_chunks and not refs:
+                flags.append('missing_evidence_citation')
+            if request.mode == 'hold' and re.search(
+                    r'중단하|중단하고|폐기|관망|추가적인 조치 없이|'
+                    r'(?:사용하|도포하|세안하|바르|씻|닦)지\s*마', content):
+                flags.append('hold_action_added')
         if request.mode == "hold":
             if refs:
                 flags.append("hold_citation")

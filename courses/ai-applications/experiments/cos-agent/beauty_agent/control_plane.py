@@ -127,6 +127,7 @@ class ControlPlaneV3:
         guardrail: HardSafetyGuardrail | None = None,
         top_k: int = 5,
         enable_default_offline_rag: bool = True,
+        preserve_slm_context: bool = False,
     ) -> None:
         default_fixture, self._afa_start, self._afa_assess, self._afa_edit = _import_afa_v5()
         self.fixture_path = Path(fixture_path) if fixture_path is not None else Path(default_fixture)
@@ -141,6 +142,7 @@ class ControlPlaneV3:
         )
         self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
         self.top_k = top_k
+        self.preserve_slm_context = preserve_slm_context
         self._sessions: dict[str, _ControlPlaneSession] = {}
 
     @classmethod
@@ -407,10 +409,15 @@ class ControlPlaneV3:
         session.last_choices = {}
         slm_mode, hold_reason = self._determine_stop_mode(afa_result)
         confirmed_observations = self._extract_confirmed_observations(session)
+        context = None
+        if self.preserve_slm_context:
+            from .slm.context import project
+            confirmed_observations, context = project(session)
         product_evidence, allowed_refs = self._extract_product_evidence(session)
 
         slm_request = SLMRequest(
             mode=slm_mode,
+            context=context,
             confirmed_observations=confirmed_observations,
             product_evidence=product_evidence,
             rag_chunks=[],

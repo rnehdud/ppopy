@@ -1,6 +1,18 @@
 """Build the wire prompt without transporting serving limits or KB judgments."""
 
+from functools import lru_cache
+from pathlib import Path
 from beauty_agent.v3_contracts import NLURequest, SLMRequest
+
+
+@lru_cache(maxsize=4)
+def profile_prompt(profile):
+    if profile == 'qwen35-reviewed-v1':
+        return SYSTEM_PROMPT_SOLUTION_HOLD
+    if profile not in {'qwen35-grounded-v1', 'qwen35-grounded-v2', 'qwen35-grounded-v3'}:
+        raise ValueError('unsupported prompt profile')
+    version = profile.rsplit('-', 1)[-1]
+    return (Path(__file__).resolve().parents[2] / f'data/prompts/qwen35_solution_hold_{version}.txt').read_text().strip()
 
 SYSTEM_PROMPT_SOLUTION_HOLD = (
     "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. "
@@ -53,7 +65,7 @@ def build_nlu_messages(request: NLURequest) -> list[dict[str, str]]:
     ]
 
 
-def build_messages(request: SLMRequest) -> list[dict[str, str]]:
+def build_messages(request: SLMRequest, *, profile: str = 'baseline') -> list[dict[str, str]]:
     """Serialize the same six request fields seen in the solution/hold dataset."""
     if request.mode not in ("solution", "hold", "nlu"):
         raise ValueError("unsupported SLM mode")
@@ -61,6 +73,10 @@ def build_messages(request: SLMRequest) -> list[dict[str, str]]:
         raise ValueError("RAG chunks require solution mode")
 
     system = _NLU_SYSTEM_PROMPT if request.mode == "nlu" else SYSTEM_PROMPT_SOLUTION_HOLD
+    if profile != 'baseline':
+        selected = profile_prompt(profile)
+        if request.mode != 'nlu':
+            system = selected
     if any(c.layer2 is not None for c in request.rag_chunks):
         system += (
             " 2계층 layer2 근거는 지정된 관할·판본·as_of의 내용 설명에만 사용하세요. "
@@ -69,11 +85,19 @@ def build_messages(request: SLMRequest) -> list[dict[str, str]]:
             "unknown을 추정하지 말고, 현재 법적 적합성·개별 제품 안전성·개인별 사용 지시로 확장하지 마세요."
         )
     fields = _INPUT_FIELDS
+    if request.context is not None:
+        fields = fields | {'context'}
+        system += (
+            ' context의 scoped_answers는 제품·사용 회차별 원래 응답입니다. 서로 다른 scope의 답을 합치지 마세요.'
+            ' routine_configuration은 등록한 설정이며 실제 수행 기록이 아닙니다.'
+            ' raw_value와 미응답 사유를 보존하고 null 시각은 추측하지 마세요.'
+            ' context의 stop_reason은 문진 종료 상태이며 새 질문을 만들라는 지시가 아닙니다.'
+        )
     if request.reference_question is not None:
         if not request.rag_chunks or any(c.layer2 is None for c in request.rag_chunks):
             raise ValueError("reference questions require retrieved Tier 2 evidence")
         system += " reference_question에 담긴 질문에 대해 제공된 문헌의 내용만 설명하세요."
-        fields = _INPUT_FIELDS | {"reference_question"}
+        fields = fields | {"reference_question"}
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": request.model_dump_json(include=fields)},

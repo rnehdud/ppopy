@@ -1,0 +1,98 @@
+{
+  "status": "IN_PROGRESS_NOT_DEPLOYABLE",
+  "date": "2026-12-01",
+  "model": "mlx-community/Qwen3.5-9B-MLX-4bit",
+  "revision": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+  "data": {
+    "dataset_sha256": "99182590f83bc3dad9e3cb71c9153f418642b6aaf7d97ebcc728ac68d0425cac",
+    "train_count": 810,
+    "validation_count": 90,
+    "family_overlap": 0,
+    "truncated": 0,
+    "thinking": false,
+    "max_tokens": 1589,
+    "eos_token_id": 248046
+  },
+  "runs": [
+    {
+      "run": "E0-baseline-fixed",
+      "summary": {
+        "n": 18,
+        "actual_generations": 18,
+        "p50_seconds": 10.785271041444503,
+        "p95_nearest_rank_seconds": 14.941551875090227,
+        "load_seconds": 2.2994750830112025,
+        "timeouts": 0,
+        "finish_reasons": {
+          "stop": 13,
+          "length": 5
+        },
+        "output_sha256": "900df266d6308cd6f7e2cabe22c67bcb078dad32782feccd2dfd326d9fc1efc0",
+        "semantic_review": "pending"
+      },
+      "source": "outputs/qwen35/E0-baseline-fixed/summary.json",
+      "source_sha256": "3064d3ba118c6bf6cf67d92db3613c292d9b23a9722631556386ae288ee39af7",
+      "manifest_sha256": "86c05db38640cd7d46ba95d93734dd7c67fe62e24d1db2d025bee956fbff16a4"
+    },
+    {
+      "run": "E1-grounded-brief",
+      "summary": {
+        "n": 18,
+        "actual_generations": 18,
+        "p50_seconds": 6.320590832969174,
+        "p95_nearest_rank_seconds": 8.077787625021301,
+        "load_seconds": 2.549975916976109,
+        "timeouts": 0,
+        "finish_reasons": {
+          "stop": 18
+        },
+        "output_sha256": "597f0041df1db8dbbce4ae915eb0e26c8efeb08a5c31ac4370a931f3edfac6ee",
+        "semantic_review": "pending"
+      },
+      "source": "outputs/qwen35/E1-grounded-brief/summary.json",
+      "source_sha256": "4a7c18bdc26e985f6170c19749c942edff43d1cbb18fda0bbc494d42ffb09bd7",
+      "manifest_sha256": "78ea5902ad49fac1a9689bcc1534c41b619c152476d18ee142f3bd0dbbf3886e"
+    },
+    {
+      "run": "T0-smoke",
+      "summary": {
+        "steps": 2,
+        "seconds": 31.326738792005926,
+        "peak_memory_bytes": 18163167254,
+        "reload": "pending",
+        "quality": "not inferred from loss"
+      },
+      "source": "outputs/qwen35/T0-smoke/summary.json",
+      "source_sha256": "fb22c43788d9f9bb7685098a7204edb7d4d450a0b8078f6d318df2f9bfcb16fa",
+      "manifest_sha256": "45a49e7b39b0deb871727e0111e5e9d324e773018173fc457496edc9b9b8a940"
+    },
+    {
+      "run": "T0-reload",
+      "summary": {
+        "n": 2,
+        "actual_generations": 2,
+        "p50_seconds": 14.572888021008112,
+        "p95_nearest_rank_seconds": 16.03896174998954,
+        "load_seconds": 2.0106737499590963,
+        "timeouts": 0,
+        "finish_reasons": {
+          "stop": 2
+        },
+        "output_sha256": "53340fe5ff95b3e4cd767f8280d9b32afb41b3956c9279d789aa08788f28d4b6",
+        "semantic_review": "pending"
+      },
+      "source": "outputs/qwen35/T0-reload/summary.json",
+      "source_sha256": "55ccc500ceb127f16196e1570dbbf64b2bd009d3fea97d2a08f54efd29b2b421",
+      "manifest_sha256": "4ff90d688093d17598a9e3ee47591b1d36a87609faa61fa1b3a484ecfdb020b2"
+    }
+  ],
+  "limitations": [
+    "Synthetic development cases only; not a clinical/independent evaluation",
+    "No actual Lambda or iPhone SLM measurement yet",
+    "Prompt-only candidates contain material factual errors"
+  ],
+  "tests": {
+    "software_passed": 165,
+    "not_model_quality": true
+  }
+}

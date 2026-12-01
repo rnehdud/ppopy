@@ -70,6 +70,33 @@ PRODUCT_FIELDS = (
 )
 
 
+def build_context_query(context, *, max_chars=2000):
+    """Search expressed facts, not repeated 'product version unknown' boilerplate.
+
+    This only changes the retrieval query. Unknowns and nonanswers remain in the
+    complete SLM input. Question/answer labels come from the exact server control.
+    """
+    parts = []
+    for row in context.scoped_answers.values():
+        if row.get('state') != 'known':
+            continue
+        if row.get('variable_id') == 'context.product_discomfort' and row.get('raw_value') == 'ordinary':
+            continue
+        question, answer = row.get('question'), row.get('answer_label')
+        if isinstance(question, str) and isinstance(answer, str):
+            # Product names/times are scope, not general literature keywords.
+            part = question.split(' · ')[-1] + ' ' + answer
+            if part not in parts:
+                parts.append(part)
+    chosen = []
+    size = 0
+    for part in parts:
+        if size + len(part) + 2 <= max_chars:
+            chosen.append(part)
+            size += len(part) + 2
+    return '; '.join(chosen)
+
+
 def build_query(
     confirmed_observations: Mapping[str, ObservationSlot],
     product_evidence: Sequence[Mapping[str, object]],
@@ -86,9 +113,10 @@ def build_query(
         raise ValueError("max_chars must be in [1, 8000]")
     parts = []
     for key, obs in sorted(confirmed_observations.items()):
-        if not key.startswith(ALLOWED_PREFIXES):
+        field = obs.variable_id
+        if not field.startswith(ALLOWED_PREFIXES):
             continue
-        label = LABELS.get(key, key)
+        label = LABELS.get(field, field)
         if obs.state in {"unknown", "not_asked", "declined", "conflicting"}:
             parts.append(f"{label}: 미확인 ({obs.state})")
         elif obs.state == "known" and obs.confirmed_by_user:
