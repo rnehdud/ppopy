@@ -1,4 +1,4 @@
-import {PreviewClient, choiceLabel, PURPOSES, groupChoices} from './client.mjs';
+import {PreviewClient, choiceLabel, PURPOSES, groupChoices, dailyJson, readDaily} from './client.mjs';
 const client = new PreviewClient();
 const content = document.querySelector('#content');
 const status = document.querySelector('#status');
@@ -37,8 +37,47 @@ function showPurposes() {
   }
   content.append(choices);
 }
+function renderPresetButtons(target, onEmpty) {
+  dailyJson('/preview/daily/presets').then(body => {
+    if (!content.contains(target)) return;
+    target.replaceChildren();
+    for (const preset of body.presets ?? []) {
+      const b = button(preset.label, async () => {
+        await dailyAction(async () => {
+          status.textContent = '프리셋으로 오늘의 추천을 만들고 있어요.';
+          const dailyBody = await dailyJson('/preview/daily/preset', {method:'POST', body:{preset_id:preset.id}});
+          await showDaily(null, false, dailyBody);
+        });
+      });
+      b.append(node('span', preset.description + (preset.handoff_summary ? ' · ' + preset.handoff_summary : ''), 'purpose-description'));
+      target.append(b);
+    }
+  }).catch(() => {
+    if (onEmpty) onEmpty();
+  });
+}
+function showDailyPresets() {
+  content.replaceChildren(); status.textContent = '';
+  heading('일일 추천 프리셋 테스트');
+  content.append(node('p', '앞단 루틴 점검이 끝난 상태를 가정한 합성 루틴으로 날씨·일정 기반 오늘의 추천을 바로 확인해요.', 'muted'));
+  const list = node('div', '', 'choices');
+  list.append(node('p', '프리셋을 불러오고 있어요.', 'muted'));
+  content.append(list, textButton('전체 루틴 점검으로 이동', showCatalog));
+  renderPresetButtons(list, () => {
+    if (content.contains(list)) list.replaceChildren(node('p', '프리셋을 불러오지 못했어요.', 'muted'));
+  });
+}
 function showCatalog() {
   content.replaceChildren(); status.textContent = '';
+  const presetBox = node('details', '', 'daily-card');
+  presetBox.open = true;
+  presetBox.append(node('summary', '일일 추천 빠른 테스트 (합성 프리셋)'));
+  const presetList = node('div', '', 'choices');
+  presetBox.append(presetList, textButton('일일 추천 프리셋 화면만 보기', showDailyPresets));
+  content.append(presetBox);
+  renderPresetButtons(presetList, () => {
+    if (content.contains(presetBox)) presetBox.remove();
+  });
   heading('점검할 제품과 사용 순서를 정해 주세요');
   content.append(node('p', '얼굴에 매일 사용하는 테스트 루틴을 구성해 주세요. 제품 정보는 실제 카탈로그에서 불러옵니다.', 'muted'));
   const selected = node('div', '', 'selected-products');
@@ -174,6 +213,7 @@ function render(turn) {
       d.append(list); content.append(d);
     }
     if (turn.trace?.slm_fallback_used) content.append(node('p','확인한 답변과 점검 규칙으로 정리한 결과예요.', 'muted'));
+    content.append(button('오늘의 아침 추천 미리보기', () => showDaily(turn.request_id)));
     content.append(button('새 점검 시작', showCatalog, true));
   }
 }
@@ -197,10 +237,107 @@ async function connect() {
     if (!response.ok || health.mode !== 'development_preview' || health.production_enabled !== false || health.persistence !== 'none') throw Error('incompatible_server');
     status.textContent = '';
     document.querySelector('#provider').textContent = health.slm_configured ? '모델 연결이 설정된 서버입니다. 실제 생성·대체 안내 여부는 결과에서 확인할 수 있어요.' : '현재는 모델 호출 없이 확인한 답변과 점검 규칙으로 결과를 정리합니다.';
-    showCatalog();
+    const params = new URLSearchParams(location.search);
+    if (params.get('daily') === 'connected') {
+      history.replaceState(null, '', '/');
+      await showDaily(null);
+    } else if (params.get('mode') === 'daily') {
+      await showDailyPresets();
+    } else showCatalog();
   } catch {
     status.textContent = '미리보기 서버에 연결하지 못했어요.';
     content.append(button('연결 다시 확인', connect));
   }
+}
+
+async function showDaily(requestId, forceRefresh = false, preloadedDaily = null) {
+  content.replaceChildren();
+  heading('오늘의 아침 추천 미리보기');
+  content.setAttribute('aria-busy', 'true');
+  status.textContent = '날씨와 일정을 확인하고 있어요.';
+  try {
+    const [dailyBody, auth] = await Promise.all([
+      preloadedDaily ? Promise.resolve(preloadedDaily) : dailyJson('/preview/daily/recommendation', {method:'POST', body:{
+        ...(requestId ? {request_id:requestId} : {}), force_refresh:forceRefresh,
+      }}),
+      dailyJson('/preview/auth/google/status'),
+    ]);
+    const daily = readDaily(dailyBody);
+    const id = daily.recommendation.request_id;
+    status.textContent = '';
+    const widgets = node('div', '', 'daily-widgets');
+    const weather = node('section', '', 'daily-card');
+    weather.append(node('h3', '오늘의 날씨'));
+    const w = daily.weather;
+    if (w.status === 'known') {
+      weather.append(node('p', `${w.temperature_c}°C · 습도 ${w.humidity_pct}%`),
+        node('p', `최고 UV ${w.uv_index_max} · 강수 확률 ${w.precipitation_probability}%`));
+    } else weather.append(node('p', '날씨를 가져오지 못했어요. 미확인 상태로 안내해요.'));
+    const source = node('a', 'Open-Meteo');
+    source.href = 'https://open-meteo.com/'; source.target = '_blank'; source.rel = 'noopener noreferrer';
+    weather.append(source);
+    const calendar = node('section', '', 'daily-card');
+    calendar.append(node('h3', '오늘의 일정'));
+    if (daily.calendar.source === 'synthetic_calendar')
+      calendar.append(node('p', '합성 예시 일정', 'muted'));
+    if (auth.connected) calendar.append(textButton('Google Calendar 연결 해제', () => dailyAction(async () => {
+      await dailyJson('/preview/auth/google/disconnect', {method:'POST'});
+      await showDaily(id, true);
+    })));
+    else if (auth.configured) calendar.append(textButton('Google Calendar 연결', () => {
+      location.assign('/preview/auth/google/login');
+    }));
+    else calendar.append(node('p', 'Google 연결 설정 후 실제 일정을 확인할 수 있어요.', 'muted'));
+    if (daily.calendar.status === 'unknown') calendar.append(node('p', '일정을 확인할 수 없어요.'));
+    else if (!daily.calendar.events.length) calendar.append(node('p', '표시할 일정이 없어요.'));
+    for (const event of daily.calendar.events) {
+      const start = new Date(event.start);
+      const end = new Date(event.end);
+      const format = {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'};
+      calendar.append(node('p', `${start.toLocaleTimeString('ko-KR',format)}–${end.toLocaleTimeString('ko-KR',format)} · ${event.title}`));
+    }
+    const hint = daily.calendar_hint;
+    const windowLabels = {morning:'오전',afternoon:'오후',evening:'저녁',multiple:'여러 시간대',unknown:'시간대 미확인'};
+    const activityLabels = {exercise:'운동',outdoor:'야외 활동',extended_outing:'장시간 외출',unknown:'미확인'};
+    calendar.append(node('p', `모델에 전달한 추정 신호 · ${windowLabels[hint.outdoor_window]} · ${activityLabels[hint.activity_hint]}`, 'hint'));
+    widgets.append(weather, calendar);
+    content.append(widgets, node('h3', '확인한 기존 루틴'));
+    const routine = node('ol', '', 'routine-summary');
+    for (const use of daily.routine) routine.append(node('li', use.name + ' · ' +
+      ({morning:'아침',evening:'저녁',both:'아침·저녁'}[use.schedule] ?? use.schedule)));
+    content.append(routine);
+    const result = daily.recommendation;
+    content.append(node('h3', result.status === 'held' ? '추천을 보류했어요' : '오늘의 참고 추천'));
+    if (result.status === 'held') content.append(node('p', result.hold_reason ?? '안전 확인이 필요해요.', 'hold'));
+    content.append(node('div', result.message, 'answer'));
+    content.append(node('p', daily.cache_hit ? '임시 보관한 오늘의 추천이에요.' :
+      '오늘의 맥락으로 새로 작성했어요.', 'muted'));
+    if (result.trace?.slm_fallback_used)
+      content.append(node('p', '규칙 기반 대체 안내로 표시했어요.', 'muted'));
+    const refs = node('details', '');
+    refs.append(node('summary', '근거 보기'));
+    for (const ref of result.evidence_refs) refs.append(node('p', ref));
+    content.append(refs, button('오늘의 추천 새로고침', () => showDaily(id, true)),
+      textButton('다른 프리셋 테스트', showDailyPresets),
+      textButton('임시 추천 삭제', () => dailyAction(async () => {
+        await dailyJson('/preview/daily/cache', {method:'DELETE'});
+        content.replaceChildren();
+        heading('임시 추천을 삭제했어요');
+        content.append(button('오늘의 추천 다시 보기', () => showDaily(id)),
+                       textButton('다른 프리셋 테스트', showDailyPresets),
+                       textButton('새 점검 시작', showCatalog));
+      })), textButton('새 점검 시작', showCatalog));
+  } catch {
+    status.textContent = '일일 추천을 불러오지 못했어요.';
+    content.append(node('p', '루틴 점검을 마친 뒤 다시 시도해 주세요.'),
+                   textButton('새 점검 시작', showCatalog));
+  } finally { content.removeAttribute('aria-busy'); }
+}
+async function dailyAction(action) {
+  const buttons = [...content.querySelectorAll('button')];
+  buttons.forEach(b => {b.disabled = true;});
+  try { await action(); }
+  catch { status.textContent = '요청을 완료하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.'; }
+  finally { buttons.forEach(b => {b.disabled = false;}); }
 }
 connect();

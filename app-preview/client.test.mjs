@@ -91,3 +91,21 @@ test('selected catalog identity, version, schedule and order reach the start ada
   await client.answer('unknown');
   assert.ok(!('products' in sent.body));
 });
+
+test('daily preview rejects persistence and cached safety holds', async () => {
+  const {readDaily} = await import('./client.mjs');
+  const daily = {
+    mode:'development_preview', production_enabled:false, requires_approval:true, saved:false,
+    ephemeral_cache:true, persisted_to_routine:false, cache_hit:false, routine_hash:'synthetic',
+    routine:[{name:'합성 크림',schedule:'evening'}], weather:{status:'unknown'},
+    calendar:{source:'synthetic_calendar',status:'known',events:[]},
+    calendar_hint:{source:'calendar_hint',outdoor_window:'unknown',activity_hint:'unknown'},
+    recommendation:{...turn,status:'completed',questions:[]},
+  };
+  assert.equal(readDaily(daily),daily);
+  assert.throws(() => readDaily({...daily,persisted_to_routine:true}), /incompatible_daily/);
+  assert.throws(() => readDaily({...daily,recommendation:{...daily.recommendation,status:'held'},cache_hit:true}),
+    /incompatible_daily/);
+  assert.throws(() => readDaily({...daily,calendar_hint:{...daily.calendar_hint,activity_hint:'피부과 방문'}}),
+    /incompatible_daily/);
+});

@@ -1,0 +1,171 @@
+"""Daily routes are additive and never expose Google credentials or mutate routine checks."""
+
+from copy import deepcopy
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from urllib.parse import parse_qs, urlsplit
+
+import httpx
+from fastapi.testclient import TestClient
+
+from test_preview import create_app, ControlPlaneV3
+from test_catalog import catalog, selections
+from beauty_agent.proactive.cache import SQLiteDailyCache
+from beauty_agent.proactive.calendar import GoogleCalendarOAuthProvider, StaticCalendarProvider, SCOPE
+from beauty_agent.proactive.contracts import WeatherSnapshot
+from beauty_agent.proactive.service import ProactiveDailyService
+from beauty_agent.proactive.weather import StaticWeatherProvider
+from beauty_agent.v3_contracts import SLMResponse
+from tools.control_plane_review import ReviewHub
+
+
+class DailyGenerator:
+    def __init__(self):
+        self.requests = []
+
+    async def generate(self, request):
+        self.requests.append(request.model_dump(mode="json"))
+        return SLMResponse(mode=request.mode, content="확인한 정보의 범위에서 안내해요.")
+
+
+def make_service(hub, calendar, tmp_path):
+    return ProactiveDailyService(ReviewHub(hub), StaticWeatherProvider(WeatherSnapshot(
+        observed_at=datetime.now(timezone.utc), status="known", temperature_c=20,
+        humidity_pct=30, uv_index_max=8, precipitation_probability=10, source="synthetic_weather",
+    )), calendar, SQLiteDailyCache(tmp_path / "daily.sqlite3"))
+
+
+def test_google_routes_bind_state_to_browser_and_disconnect_clears_token(tmp_path):
+    calls = []
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={"access_token": "SYNTHETIC_ACCESS", "expires_in": 3600, "scope": SCOPE})
+    calendar = GoogleCalendarOAuthProvider(
+        client_id="SYNTHETIC_ID", client_secret="SYNTHETIC_SECRET",
+        token_path=tmp_path / "outputs/token.json",
+        redirect_uri="http://testserver/preview/auth/google/callback", transport=httpx.MockTransport(handler),
+    )
+    hub = ControlPlaneV3()
+    service = make_service(hub, calendar, tmp_path)
+    with TestClient(create_app(hub, daily_service=service)) as client:
+        assert client.get("/preview/auth/google/status").json() == {"connected": False, "configured": True}
+        login = client.get("/preview/auth/google/login", follow_redirects=False)
+        assert login.status_code == 302
+        state = parse_qs(urlsplit(login.headers["location"]).query)["state"][0]
+        assert "HttpOnly" in login.headers["set-cookie"] and "SameSite=lax" in login.headers["set-cookie"]
+        invalid = client.get("/preview/auth/google/callback", params={"state": "wrong", "code": "SYNTHETIC_CODE"})
+        assert invalid.status_code == 400 and not calls
+        valid = client.get("/preview/auth/google/callback", params={"state": state, "code": "SYNTHETIC_CODE"},
+                           follow_redirects=False)
+        assert valid.status_code == 303 and valid.headers["location"] == "/?daily=connected"
+        assert calendar.token_path.exists()
+        assert "SYNTHETIC_ACCESS" not in client.get("/preview/auth/google/status").text
+        assert "SYNTHETIC_SECRET" not in valid.text
+        assert client.post("/preview/auth/google/disconnect").json()["connected"] is False
+        assert not calendar.token_path.exists()
+        assert service.cache._connection.execute("SELECT COUNT(*) FROM daily_recommendation").fetchone()[0] == 0
+
+
+def test_catalog_evidence_and_daily_maintain_keep_original_routine(catalog, tmp_path):
+    generator = DailyGenerator()
+    hub = ControlPlaneV3(slm_client=generator)
+    # Choose a usable toner and cream. Neither needs a changed-routine judgment.
+    service = make_service(hub, StaticCalendarProvider(synthetic_demo=True), tmp_path)
+    with TestClient(create_app(hub, catalog=catalog, daily_service=service)) as client:
+        reply = client.post("/preview/start", json={
+            "request_id": "maintain", "goal": "review",
+            "products": selections(catalog, ["toner", "cream"]),
+        })
+        assert reply.status_code == 200
+        while reply.json()["status"] == "awaiting_user":
+            q = reply.json()["questions"][0]
+            choice_ids = {c["id"] for c in q["choices"]}
+            slot = q["id"].split("|")[-1]
+            if slot == "context.product_discomfort" or q["id"] == "safety":
+                value = "ordinary"
+            elif q["id"] == "preview.skin_state":
+                value = "none"
+            else:
+                value = "unknown" if "unknown" in choice_ids else q["choices"][0]["id"]
+            reply = client.post("/v3/turns", json={
+                "request_id": "maintain",
+                "choice_selection": {"question_id": q["id"], "choice_id": value, "turn_index": q["turn_index"]},
+            })
+        assert reply.json()["status"] == "held"  # No unsafe fact, but no change decision.
+        original = deepcopy(hub._sessions["maintain"].doc)
+        daily = client.post("/preview/daily/recommendation", json={"request_id":"maintain"})
+        assert daily.status_code == 200, daily.text
+        assert daily.json()["recommendation"]["status"] == "completed"
+        assert daily.json()["recommendation"]["trace"]["slm_mode"] == "solution"
+        assert daily.json()["recommendation"]["trace"]["rag_chunk_refs"]
+        assert hub._sessions["maintain"].doc == original
+        products = generator.requests[-1]["product_evidence"]
+        assert all(p["status"] == "verified" and p["formula_status"] == "usable" for p in products)
+        assert all("brand" in p and "display_category" in p for p in products)
+        assert all("concentration" not in p and "ph" not in p for p in products)
+
+
+def test_unusable_catalog_record_stays_unverified(catalog):
+    hub = ControlPlaneV3()
+    with TestClient(create_app(hub, catalog=catalog)) as client:
+        response = client.post("/preview/start", json={
+            "request_id": "conflict", "goal": "review",
+            "products": selections(catalog, ["conflict"]),
+        })
+        assert response.status_code == 200
+        products, refs = hub._extract_product_evidence(hub._sessions["conflict"])
+        assert products[0]["status"] == "unverified" and not refs
+        assert "confirmed_facts" not in products[0]
+
+
+def test_load_local_env_populates_unset_variables(tmp_path, monkeypatch):
+    import os
+    from tools.control_plane_preview import load_local_env
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "# comment\n"
+        "PPOPY_GOOGLE_CLIENT_ID='synthetic-id'\n"
+        'PPOPY_GOOGLE_CLIENT_SECRET="synthetic-secret"\n'
+        "PPOPY_EMPTY_KEY=\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("PPOPY_GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.setenv("PPOPY_GOOGLE_CLIENT_SECRET", "already-set")
+    monkeypatch.delenv("PPOPY_EMPTY_KEY", raising=False)
+
+    load_local_env(env_file)
+    assert os.environ["PPOPY_GOOGLE_CLIENT_ID"] == "synthetic-id"
+    assert os.environ["PPOPY_GOOGLE_CLIENT_SECRET"] == "already-set"
+    assert "PPOPY_EMPTY_KEY" not in os.environ
+
+
+def test_daily_presets_seed_and_recommend_solution_and_hold(catalog, tmp_path):
+    generator = DailyGenerator()
+    hub = ControlPlaneV3(slm_client=generator)
+    service = make_service(hub, StaticCalendarProvider(synthetic_demo=True), tmp_path)
+    with TestClient(create_app(hub, catalog=catalog, daily_service=service)) as client:
+        presets = client.get("/preview/daily/presets").json()["presets"]
+        preset_ids = {item["id"] for item in presets}
+        assert "dry_layering_routine" in preset_ids
+        assert "discomfort_safety_hold" in preset_ids
+
+        sol = client.post("/preview/daily/preset", json={"preset_id": "dry_layering_routine"})
+        assert sol.status_code == 200, sol.text
+        sol_body = sol.json()
+        assert sol_body["recommendation"]["status"] == "completed"
+        assert sol_body["recommendation"]["trace"]["slm_mode"] == "solution"
+        assert len(sol_body["routine"]) == 3
+        obs = generator.requests[-1]["confirmed_observations"]
+        assert obs["context.concern"]["value"] == "dryness"
+        assert obs["preview.skin_state"]["state"] == "known"
+
+        hold = client.post("/preview/daily/preset", json={"preset_id": "discomfort_safety_hold"})
+        assert hold.status_code == 200, hold.text
+        hold_body = hold.json()
+        assert hold_body["recommendation"]["status"] == "held"
+        assert hold_body["expires_at"] is None
+
+        missing = client.post("/preview/daily/preset", json={"preset_id": "unknown_preset"})
+        assert missing.status_code == 422

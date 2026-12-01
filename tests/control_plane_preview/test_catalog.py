@@ -88,7 +88,8 @@ def test_care_uses_selected_ids_and_versions_and_no_recommendation_plan(catalog)
     assert not any('instructions' in key for key,_ in session.doc['afa_review']['history'])
     assert not any('plan' in key for key in generator.requests[0])
     assert {p['name'] for p in generator.requests[0]['product_evidence']}=={'테스트 toner','테스트 serum','테스트 cream'}
-    assert all(p['status']=='unverified' for p in generator.requests[0]['product_evidence'])
+    assert all(p['status']=='verified' and p['verification_scope']=='nonclinical_catalog_fields'
+               for p in generator.requests[0]['product_evidence'])
     assert 'recommendation_plan' not in json.dumps(body)
 
 
