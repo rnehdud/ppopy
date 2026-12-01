@@ -1,0 +1,581 @@
+{
+  "mode": "solution",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "none",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "method.drying": {
+      "variable_id": "method.drying",
+      "state": "known",
+      "value": "rubbing_strongly",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "method.friction": {
+      "variable_id": "method.friction",
+      "state": "known",
+      "value": "strong",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b",
+      "version": "061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+      "name": "그린라이트 클렌징 오일 400ml",
+      "role": "cleanser",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe"
+    }
+  ],
+  "rag_chunks": [],
+  "allowed_evidence_refs": [],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-09-15T20:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-08-31T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-04-answer-05",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-08-30T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-04-answer-04",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/method.drying",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-08-31T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-04-answer-06",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/method.friction",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-15T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-04-answer-09",
+        "reported_response_status": "provided"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-04-answer-01",
+        "current_event_id": "synthetic-context-04-answer-05",
+        "previous_state": "known",
+        "previous_value": "none",
+        "current_state": "known",
+        "current_value": "none",
+        "recorded_at": "2026-08-31T08:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "context.product_discomfort",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-04-answer-02",
+        "current_event_id": "synthetic-context-04-answer-04",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "ordinary",
+        "recorded_at": "2026-08-30T08:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "method.drying",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-04-answer-03",
+        "current_event_id": "synthetic-context-04-answer-06",
+        "previous_state": "conflicting",
+        "previous_value": null,
+        "current_state": "known",
+        "current_value": "rubbing_strongly",
+        "recorded_at": "2026-08-31T12:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "method.friction",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-04-answer-08",
+        "current_event_id": "synthetic-context-04-answer-09",
+        "previous_state": "known",
+        "previous_value": "gentle",
+        "current_state": "known",
+        "current_value": "strong",
+        "recorded_at": "2026-09-15T20:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-04-answer-01",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-09T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.026970+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-04-answer-02",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-12T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.050735+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-04-answer-03",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-21T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.075187+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.drying",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 세안 후 물기는 어떻게 닦나요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "method.drying",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-04-actual-recommendation-seed",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-21T12:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:45.049915+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 개별 권고 보류 안내\n현재 확인된 정보 범위에서는 개별 권고를 보류해요.\n\n### 필요한 다음 단계\n불편이 계속되면 전문가에게 경과를 확인받아 주세요.",
+          "raw_output_file": "seed_outputs\\synthetic-context-04.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "hold"
+        }
+      },
+      {
+        "event_id": "synthetic-context-04-answer-04",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-30T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.102123+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-04-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-04-answer-05",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-31T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.132267+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-04-answer-01"
+      },
+      {
+        "event_id": "synthetic-context-04-answer-06",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-08-31T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.164074+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.drying",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 세안 후 물기는 어떻게 닦나요? → 강하게 비벼 닦아요",
+        "payload": {
+          "variable_id": "method.drying",
+          "state": "known",
+          "value": "rubbing_strongly",
+          "choice_id": "rubbing_strongly",
+          "choice_label": "강하게 비벼 닦아요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-04-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-04-answer-07",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-09-04T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.195193+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.friction",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 이 세안에서 문지르는 정도는 어떤가요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "method.friction",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-04-answer-08",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-09-07T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.222260+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.friction",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 이 세안에서 문지르는 정도는 어떤가요? → 부드럽게",
+        "payload": {
+          "variable_id": "method.friction",
+          "state": "known",
+          "value": "gentle",
+          "choice_id": "gentle",
+          "choice_label": "부드럽게",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-04-answer-07"
+      },
+      {
+        "event_id": "synthetic-context-04-answer-09",
+        "review_id": "synthetic-context-04",
+        "recorded_at": "2026-09-15T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.255719+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.friction",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "그린라이트 클렌징 오일 400ml · 저녁 · 이 세안에서 문지르는 정도는 어떤가요? → 강하게",
+        "payload": {
+          "variable_id": "method.friction",
+          "state": "known",
+          "value": "strong",
+          "choice_id": "strong",
+          "choice_label": "강하게",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-04-answer-08"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-04:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-04-answer-01",
+        "synthetic-context-04-answer-02",
+        "synthetic-context-04-answer-03",
+        "synthetic-context-04-actual-recommendation-seed",
+        "synthetic-context-04-answer-04",
+        "synthetic-context-04-answer-05",
+        "synthetic-context-04-answer-06",
+        "synthetic-context-04-answer-07",
+        "synthetic-context-04-answer-08",
+        "synthetic-context-04-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "completed"
+  },
+  "kb_card_context": [
+    {
+      "card_id": "B-C02",
+      "card_version": "kb-source-sha256:10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+      "target_use_id": "r1~evening",
+      "card_content": {
+        "id": "B-C02",
+        "title": "손으로 부드럽게, 강한 마찰 피하기",
+        "scope": {
+          "applies_when": "일상적인 얼굴 세안.",
+          "population": "일반 성인",
+          "body_site": "일상 얼굴 관리 및 관련 보유 제품",
+          "symptoms_required": false
+        },
+        "observable_inputs": [
+          "method.tools",
+          "method.friction",
+          "method.drying"
+        ],
+        "comparison_spec": {
+          "specification_language": "natural_language_reviewable_not_executable",
+          "aligned_when": "손가락으로 부드럽게 씻고 물기는 가볍게 닦음.",
+          "difference_when": "강한 문지름·수건 비빔 또는 손가락 이외 도구 사용이 확인됨. 도구 사용 차이와 강한 마찰 차이를 구분.",
+          "unknown_when": "해당 차이 판정에 필요한 관찰 가능한 정보가 없거나 상충할 때. 차이를 생성하지 않는다.",
+          "exception_when": [
+            "특정 제거 제품의 명시된 사용법이나 의료진 지시가 있으면 함께 검토."
+          ],
+          "difference_is_not": "위험·질환·원인·개선 필요성이 자동 확정된 것이 아님."
+        },
+        "evidence": {
+          "source_ids": [
+            "S03"
+          ],
+          "source_supported_content": "AAD는 손가락을 사용하고 스크럽·강한 마찰을 피하며 수건으로 가볍게 두드려 말리도록 안내한다.",
+          "service_interpretation": "도구 사용 자체의 위해를 동일하게 점수화하지 않고 기본 방법과의 차이만 기록한다.",
+          "basis_is_not_clinical_effect_probability": true
+        },
+        "prohibited_inferences": [
+          "모든 도구가 동일한 위해",
+          "도구 때문에 현재 불편감이 생겼다는 확정"
+        ],
+        "review": {
+          "status": "draft_pending_domain_review",
+          "approved_by": null,
+          "approved_on": null,
+          "preview_allowed": true,
+          "production_enabled": false
+        },
+        "active": false
+      },
+      "selection_trace": {
+        "trace_kind": "actual_CPU_card_inspection_not_full_candidate_ranking",
+        "product_binding": {
+          "observation_ref": "/confirmed_observations/context.product_discomfort",
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0273-061d6c5a4ab4d37b@061d6c5a4ab4d37b10b27c3fd86816e9deab67ec108b30ebe90a0b567a0f53fe",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self",
+          "recorded_at": "2026-08-30T08:00:00+09:00",
+          "occurred_at": null,
+          "source_event_id": "synthetic-context-04-answer-04",
+          "reported_response_status": "provided"
+        },
+        "observed_facts": {
+          "method.body_site": {
+            "value": "face",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~evening:visible_site"
+          },
+          "context.product_discomfort": {
+            "value": "ordinary",
+            "state": "known",
+            "source": "user_report",
+            "revision": 2,
+            "observed_at": "2026-09-15",
+            "reference": "routine@2"
+          },
+          "method.drying": {
+            "value": "rubbing_strongly",
+            "state": "known",
+            "source": "user_report",
+            "revision": 3,
+            "observed_at": "2026-09-15",
+            "reference": "routine@3"
+          },
+          "method.friction": {
+            "value": "strong",
+            "state": "known",
+            "source": "user_report",
+            "revision": 4,
+            "observed_at": "2026-09-15",
+            "reference": "routine@4"
+          }
+        }
+      }
+    }
+  ],
+  "weather_context": {
+    "source": "synthetic_fixture",
+    "region": "seoul",
+    "region_basis": "app_location_region_not_personal_exposure",
+    "fetched_at": "2026-09-15T20:00:00+09:00",
+    "evaluated_at": "2026-09-15T20:00:00+09:00",
+    "temperature_c": 11,
+    "observed_at": "2026-09-15T20:00:00+09:00",
+    "observation_status": "available",
+    "uv_forecast": [
+      {
+        "index": 5,
+        "valid_from": "2026-09-16T12:00:00+09:00",
+        "valid_until": "2026-09-16T15:00:00+09:00"
+      }
+    ],
+    "uv_status": "available"
+  }
+}

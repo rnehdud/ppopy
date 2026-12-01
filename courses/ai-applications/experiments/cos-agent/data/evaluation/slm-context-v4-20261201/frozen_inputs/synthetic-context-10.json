@@ -1,0 +1,565 @@
+{
+  "mode": "solution",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "none",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "exception",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "safety": {
+      "variable_id": "safety",
+      "state": "declined",
+      "value": null,
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "sun.coverage_gaps": {
+      "variable_id": "sun.coverage_gaps",
+      "state": "conflicting",
+      "value": null,
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37",
+      "version": "381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+      "name": "애즈이즈투비 퓨어 미네랄 선크림 50ml",
+      "role": "sunscreen",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed"
+    }
+  ],
+  "rag_chunks": [],
+  "allowed_evidence_refs": [],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-09-16T12:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-05T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-10-answer-06",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-16T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-10-answer-09",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-08-30T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-10-answer-05",
+        "reported_response_status": "skipped"
+      },
+      {
+        "observation_ref": "/confirmed_observations/sun.coverage_gaps",
+        "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-16T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-10-answer-08",
+        "reported_response_status": "conflicting"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-10-answer-03",
+        "current_event_id": "synthetic-context-10-answer-06",
+        "previous_state": "known",
+        "previous_value": "bumps",
+        "current_state": "known",
+        "current_value": "none",
+        "recorded_at": "2026-09-05T08:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "context.product_discomfort",
+        "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-10-answer-07",
+        "current_event_id": "synthetic-context-10-answer-09",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "exception",
+        "recorded_at": "2026-09-16T12:00:00+09:00",
+        "change_kind": "correction"
+      },
+      {
+        "variable_id": "safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-10-answer-04",
+        "current_event_id": "synthetic-context-10-answer-05",
+        "previous_state": "known",
+        "previous_value": "worsening",
+        "current_state": "declined",
+        "current_value": null,
+        "recorded_at": "2026-08-30T20:00:00+09:00",
+        "change_kind": "correction"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-10-answer-01",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-18T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.833364+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 건너뛰기",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "declined",
+          "value": null,
+          "choice_id": "skipped",
+          "choice_label": "건너뛰기",
+          "interaction_kind": "answer",
+          "response_status": "skipped"
+        }
+      },
+      {
+        "event_id": "synthetic-context-10-answer-02",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-19T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.861159+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "애즈이즈투비 퓨어 미네랄 선크림 50ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 건너뛰기",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "declined",
+          "value": null,
+          "choice_id": "skipped",
+          "choice_label": "건너뛰기",
+          "interaction_kind": "answer",
+          "response_status": "skipped"
+        }
+      },
+      {
+        "event_id": "synthetic-context-10-actual-recommendation-seed",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-19T08:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:29:14.830605+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 개별 권고 보류 안내\n현재 확인된 정보 범위에서는 개별 권고를 보류해요.\n\n### 필요한 다음 단계\n불편이 계속되면 전문가에게 경과를 확인받아 주세요.",
+          "raw_output_file": "seed_outputs\\synthetic-context-10.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "hold"
+        }
+      },
+      {
+        "event_id": "synthetic-context-10-answer-03",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-21T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.887626+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 최근 트러블이 생겼어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "bumps",
+          "choice_id": "bumps",
+          "choice_label": "최근 트러블이 생겼어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-10-answer-01"
+      },
+      {
+        "event_id": "synthetic-context-10-answer-04",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-26T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.914693+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 예",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "worsening",
+          "choice_id": "worsening",
+          "choice_label": "예",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-10-answer-05",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-08-30T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.937037+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 건너뛰기",
+        "payload": {
+          "variable_id": "safety",
+          "state": "declined",
+          "value": null,
+          "choice_id": "skipped",
+          "choice_label": "건너뛰기",
+          "interaction_kind": "correction",
+          "response_status": "skipped"
+        },
+        "supersedes_event_id": "synthetic-context-10-answer-04"
+      },
+      {
+        "event_id": "synthetic-context-10-answer-06",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-09-05T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.963579+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-10-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-10-answer-07",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-09-12T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.991984+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "애즈이즈투비 퓨어 미네랄 선크림 50ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-10-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-10-answer-08",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-09-16T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:34.016322+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|sun.coverage_gaps",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "애즈이즈투비 퓨어 미네랄 선크림 50ml · 아침 · 노출 부위를 일부러 빼고 바르는 곳이 있나요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "sun.coverage_gaps",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-10-answer-09",
+        "review_id": "synthetic-context-10",
+        "recorded_at": "2026-09-16T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:34.041734+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "애즈이즈투비 퓨어 미네랄 선크림 50ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 예",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "exception",
+          "choice_id": "exception",
+          "choice_label": "예",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-10-answer-07"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-10:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-10-answer-01",
+        "synthetic-context-10-answer-02",
+        "synthetic-context-10-actual-recommendation-seed",
+        "synthetic-context-10-answer-03",
+        "synthetic-context-10-answer-04",
+        "synthetic-context-10-answer-05",
+        "synthetic-context-10-answer-06",
+        "synthetic-context-10-answer-07",
+        "synthetic-context-10-answer-08",
+        "synthetic-context-10-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "completed"
+  },
+  "kb_card_context": [
+    {
+      "card_id": "B-P02",
+      "card_version": "kb-source-sha256:10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+      "target_use_id": "r1~morning",
+      "card_content": {
+        "id": "B-P02",
+        "title": "충분한 도포와 노출 부위 누락 방지",
+        "scope": {
+          "applies_when": "자외선차단제를 사용하여 야외 노출을 보호하는 경우.",
+          "population": "일반 성인",
+          "body_site": "일상 얼굴 관리 및 관련 보유 제품",
+          "symptoms_required": false
+        },
+        "observable_inputs": [
+          "product.instructions",
+          "dose.proxy_amount",
+          "sun.exposed_sites",
+          "sun.coverage_gaps",
+          "method.current_routine"
+        ],
+        "comparison_spec": {
+          "specification_language": "natural_language_reviewable_not_executable",
+          "aligned_when": "적용 부위 누락이 없고 지침과 맞는 충분한 도포를 수행한다고 보고함. 보호 수준은 미측정.",
+          "difference_when": "노출 부위를 의도적으로 빼거나 아주 적게 바른다고 확인됨.",
+          "unknown_when": "해당 차이 판정에 필요한 관찰 가능한 정보가 없거나 상충할 때. 차이를 생성하지 않는다.",
+          "exception_when": [
+            "용법과 충돌하는 부위",
+            "의료진 개별 지시",
+            "얼굴 크기·토출량 등 자료 부족으로 손가락 길이를 정확 g로 바꿀 수 없는 경우",
+            "해당 제품이 반복 눈시림을 유발하면 B-P06으로 눈가 사용을 조정하고 대체 광보호를 확보함."
+          ],
+          "difference_is_not": "위험·질환·원인·개선 필요성이 자동 확정된 것이 아님."
+        },
+        "evidence": {
+          "source_ids": [
+            "S05",
+            "S16"
+          ],
+          "source_supported_content": "기관 안내는 충분하고 균일한 도포와 노출 부위 누락 방지를 강조한다.",
+          "service_interpretation": "대략적 사용량은 행동 확인용이다. 제품별 환산 근거 없이 단위면적 도포량을 계산하지 않는다.",
+          "basis_is_not_clinical_effect_probability": true
+        },
+        "prohibited_inferences": [
+          "실제 SPF·보호율 계산",
+          "보습 충분하므로 선크림 감량",
+          "불편하니 선크림을 극소량으로 고정"
+        ],
+        "review": {
+          "status": "draft_pending_domain_review",
+          "approved_by": null,
+          "approved_on": null,
+          "preview_allowed": true,
+          "production_enabled": false
+        },
+        "active": false
+      },
+      "selection_trace": {
+        "trace_kind": "actual_CPU_card_inspection_not_full_candidate_ranking",
+        "product_binding": {
+          "observation_ref": "/confirmed_observations/context.product_discomfort",
+          "product_ref": "catalog:SHEET-SUNSCREEN-SUN-0334-381f72e694c7cc37@381f72e694c7cc3719ec90542293e336ebc2540ac4f21412fd80fd4ee86bf2ed",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self",
+          "recorded_at": "2026-09-16T12:00:00+09:00",
+          "occurred_at": null,
+          "source_event_id": "synthetic-context-10-answer-09",
+          "reported_response_status": "provided"
+        },
+        "observed_facts": {
+          "method.body_site": {
+            "value": "face",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~morning:visible_site"
+          },
+          "context.product_discomfort": {
+            "value": "exception",
+            "state": "known",
+            "source": "user_report",
+            "revision": 2,
+            "observed_at": "2026-09-16",
+            "reference": "routine@2"
+          },
+          "sun.coverage_gaps": {
+            "value": null,
+            "state": "conflicting",
+            "source": "user_report",
+            "revision": 3,
+            "observed_at": "2026-09-16",
+            "reference": "routine@3"
+          }
+        }
+      }
+    }
+  ],
+  "weather_context": {
+    "source": "synthetic_fixture",
+    "region": "seoul",
+    "region_basis": "app_location_region_not_personal_exposure",
+    "fetched_at": "2026-09-16T12:00:00+09:00",
+    "evaluated_at": "2026-09-16T12:00:00+09:00",
+    "temperature_c": 7,
+    "observed_at": "2026-09-16T12:00:00+09:00",
+    "observation_status": "available",
+    "uv_forecast": [
+      {
+        "index": 3,
+        "valid_from": "2026-09-16T12:00:00+09:00",
+        "valid_until": "2026-09-16T15:00:00+09:00"
+      }
+    ],
+    "uv_status": "available"
+  }
+}

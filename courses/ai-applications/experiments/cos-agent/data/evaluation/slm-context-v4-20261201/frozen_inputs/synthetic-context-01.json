@@ -1,0 +1,509 @@
+{
+  "mode": "hold",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "none",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "method.drying": {
+      "variable_id": "method.drying",
+      "state": "conflicting",
+      "value": null,
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1",
+      "version": "d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+      "name": "몰바니 저자극 LHA 율피 젤 클렌저",
+      "role": "cleanser",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27"
+    }
+  ],
+  "rag_chunks": [],
+  "allowed_evidence_refs": [],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-09-21T20:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-15T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-01-answer-08",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-21T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-01-answer-09",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/method.drying",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-08-25T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-01-answer-04",
+        "reported_response_status": "conflicting"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-01-answer-01",
+        "current_event_id": "synthetic-context-01-answer-08",
+        "previous_state": "known",
+        "previous_value": "none",
+        "current_state": "known",
+        "current_value": "none",
+        "recorded_at": "2026-09-15T08:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "context.product_discomfort",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-01-answer-07",
+        "current_event_id": "synthetic-context-01-answer-09",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "ordinary",
+        "recorded_at": "2026-09-21T20:00:00+09:00",
+        "change_kind": "correction"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-01-answer-01",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-04T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.113967+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-01-answer-02",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-14T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.137831+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 예",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "exception",
+          "choice_id": "exception",
+          "choice_label": "예",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-01-actual-recommendation-seed",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-14T12:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:35.839814+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 핵심 안내\n아침 세안 시 '몰바니 저자극 LHA 율피 젤 클렌저'를 사용하실 때 따갑거나 아픈 증상이 발생하고 계십니다. 현재 피부 상태는 특별한 트러블이 없는 것으로 확인되었으나, 제품 사용 시 불편감이 보고되었으므로 **이 제품의 구체적인 사용법, 세안 횟수, 도포 방법, 또는 대체 제품 추천은 유보**합니다. 불편감이 지속되거나 악화될 경우 사용을 중단하고 피부과 전문의와 상담하시는 것이 안전합니다.\n\n### 근거 및 이유\n사용자께서 보고하신 '아침 세안 시 따갑거나 아픈 증상'은 제품 사용 중 발생하는 예외 상황 (exception) 으로 확인되었습니다. 이는 피부 장벽의 일시적 민감도 변화나 제품 성분과의 반응일 수 있으나, 현재로서는 정확한 원인을 규명할 수 있는 임상적 근거가 부족합니다. 따라서 안전을 최우선으로 하여 구체적인 사용 권고나 제품 변경을 제시하지 않고, 불편감 자체를 관찰하고 관리하는 데 집중해야 합니다.\n\n### 확인이 필요한 한계\n현재 제공된 정보로는 제품 성분의 농도, pH, 제형 등 구체적인 물리화학적 데이터가 검증되지 않았으며, 문헌 검색 결과도 없습니다. 또한, 불편감이 특정 세안 단계 (예: 물기 닦는 과정, 제품 도포 과정) 에서만 발생하는지, 아니면 전체 세안 루틴과 관련이 있는지 명확히 구분할 수 없습니다. 이러한 한계로 인해 원인을 특정하거나 예방책을 제시하기 어렵습니다.",
+          "raw_output_file": "seed_outputs\\synthetic-context-01.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "solution"
+        }
+      },
+      {
+        "event_id": "synthetic-context-01-answer-03",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-16T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.163480+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-01-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-01-answer-04",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-25T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.193374+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|method.drying",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 세안 후 물기는 어떻게 닦나요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "method.drying",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-01-answer-05",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-26T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.218585+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-01-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-01-answer-06",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-08-30T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.250547+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-01-answer-05"
+      },
+      {
+        "event_id": "synthetic-context-01-answer-07",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-09-05T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.282273+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-01-answer-06"
+      },
+      {
+        "event_id": "synthetic-context-01-answer-08",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-09-15T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.313461+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-01-answer-01"
+      },
+      {
+        "event_id": "synthetic-context-01-answer-09",
+        "review_id": "synthetic-context-01",
+        "recorded_at": "2026-09-21T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.344882+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "몰바니 저자극 LHA 율피 젤 클렌저 · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-01-answer-07"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-01:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-01-answer-01",
+        "synthetic-context-01-answer-02",
+        "synthetic-context-01-actual-recommendation-seed",
+        "synthetic-context-01-answer-03",
+        "synthetic-context-01-answer-04",
+        "synthetic-context-01-answer-05",
+        "synthetic-context-01-answer-06",
+        "synthetic-context-01-answer-07",
+        "synthetic-context-01-answer-08",
+        "synthetic-context-01-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "held"
+  },
+  "kb_card_context": [
+    {
+      "card_id": "B-C02",
+      "card_version": "kb-source-sha256:10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+      "target_use_id": "r1~morning",
+      "card_content": {
+        "id": "B-C02",
+        "title": "손으로 부드럽게, 강한 마찰 피하기",
+        "scope": {
+          "applies_when": "일상적인 얼굴 세안.",
+          "population": "일반 성인",
+          "body_site": "일상 얼굴 관리 및 관련 보유 제품",
+          "symptoms_required": false
+        },
+        "observable_inputs": [
+          "method.tools",
+          "method.friction",
+          "method.drying"
+        ],
+        "comparison_spec": {
+          "specification_language": "natural_language_reviewable_not_executable",
+          "aligned_when": "손가락으로 부드럽게 씻고 물기는 가볍게 닦음.",
+          "difference_when": "강한 문지름·수건 비빔 또는 손가락 이외 도구 사용이 확인됨. 도구 사용 차이와 강한 마찰 차이를 구분.",
+          "unknown_when": "해당 차이 판정에 필요한 관찰 가능한 정보가 없거나 상충할 때. 차이를 생성하지 않는다.",
+          "exception_when": [
+            "특정 제거 제품의 명시된 사용법이나 의료진 지시가 있으면 함께 검토."
+          ],
+          "difference_is_not": "위험·질환·원인·개선 필요성이 자동 확정된 것이 아님."
+        },
+        "evidence": {
+          "source_ids": [
+            "S03"
+          ],
+          "source_supported_content": "AAD는 손가락을 사용하고 스크럽·강한 마찰을 피하며 수건으로 가볍게 두드려 말리도록 안내한다.",
+          "service_interpretation": "도구 사용 자체의 위해를 동일하게 점수화하지 않고 기본 방법과의 차이만 기록한다.",
+          "basis_is_not_clinical_effect_probability": true
+        },
+        "prohibited_inferences": [
+          "모든 도구가 동일한 위해",
+          "도구 때문에 현재 불편감이 생겼다는 확정"
+        ],
+        "review": {
+          "status": "draft_pending_domain_review",
+          "approved_by": null,
+          "approved_on": null,
+          "preview_allowed": true,
+          "production_enabled": false
+        },
+        "active": false
+      },
+      "selection_trace": {
+        "trace_kind": "actual_CPU_card_inspection_not_full_candidate_ranking",
+        "product_binding": {
+          "observation_ref": "/confirmed_observations/context.product_discomfort",
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0073-d5b9ce639150d1b1@d5b9ce639150d1b12ed3964130cb928dc2bb5fe05521d2f21c10899c51f36b27",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self",
+          "recorded_at": "2026-09-21T20:00:00+09:00",
+          "occurred_at": null,
+          "source_event_id": "synthetic-context-01-answer-09",
+          "reported_response_status": "provided"
+        },
+        "observed_facts": {
+          "method.body_site": {
+            "value": "face",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~morning:visible_site"
+          },
+          "context.product_discomfort": {
+            "value": "ordinary",
+            "state": "known",
+            "source": "user_report",
+            "revision": 2,
+            "observed_at": "2026-09-21",
+            "reference": "routine@2"
+          },
+          "method.drying": {
+            "value": null,
+            "state": "conflicting",
+            "source": "user_report",
+            "revision": 3,
+            "observed_at": "2026-09-21",
+            "reference": "routine@3"
+          }
+        }
+      }
+    }
+  ],
+  "weather_context": null
+}

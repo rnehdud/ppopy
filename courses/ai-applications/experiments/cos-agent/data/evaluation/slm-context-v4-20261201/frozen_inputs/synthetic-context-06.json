@@ -1,0 +1,595 @@
+{
+  "mode": "solution",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "irritated",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "moisturizing.after_wash_delay": {
+      "variable_id": "moisturizing.after_wash_delay",
+      "state": "known",
+      "value": "prompt_while_slightly_damp",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "skin.dryness": {
+      "variable_id": "skin.dryness",
+      "state": "known",
+      "value": "none",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "safety": {
+      "variable_id": "safety",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-SKINCARE-CRM-1611-a17ae93f24328357",
+      "version": "a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+      "name": "더페이스샵 더프레시 포맨 수분 플루이드 200ml",
+      "role": "moisturizer",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337"
+    }
+  ],
+  "rag_chunks": [
+    {
+      "evidence_ref": "ref:moisturizing-010",
+      "text": "얼굴이나 몸을 씻은 뒤에는 다음 단계로 피부에 맞는 보습제를 바르는 습관이 도움이 된다. 질병관리청은 보습제가 피부 표면을 덮어 수분이 유지되고 피부가 부드러운 상태로 느껴지는 데 기여한다고 설명한다. 일상적으로 쓸 제품을 고를 때에는 바른 뒤 자극이나 알레르기 반응이 없는지도 함께 살핀다. 이 안내의 중심은 씻은 뒤 무리 없이 반복할 수 있는 관리이며, 누구에게나 일정한 용량이나 특정 제형을 요구하는 것은 아니다.",
+      "scope": "general_skincare_practice",
+      "source_url": "https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=72",
+      "locator": "건강한 피부 관리 방법, 3) 보습제 사용",
+      "checked_on": "2026-11-25",
+      "limitations": "일상적인 피부관리 안내다. 특정 성분이나 질환에 대한 치료 효과를 비교한 자료는 아니다."
+    }
+  ],
+  "allowed_evidence_refs": [
+    "ref:moisturizing-010"
+  ],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-10-08T12:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-08T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-06-answer-05",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-10-08T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-06-answer-09",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/moisturizing.after_wash_delay",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-10-06T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-06-answer-08",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/skin.dryness",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-08-30T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-06-answer-04",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-17T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-06-answer-06",
+        "reported_response_status": "provided"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-06-answer-01",
+        "current_event_id": "synthetic-context-06-answer-05",
+        "previous_state": "known",
+        "previous_value": "none",
+        "current_state": "known",
+        "current_value": "irritated",
+        "recorded_at": "2026-09-08T08:00:00+09:00",
+        "change_kind": "correction"
+      },
+      {
+        "variable_id": "context.product_discomfort",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-06-answer-07",
+        "current_event_id": "synthetic-context-06-answer-09",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "ordinary",
+        "recorded_at": "2026-10-08T12:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "moisturizing.after_wash_delay",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-06-answer-03",
+        "current_event_id": "synthetic-context-06-answer-08",
+        "previous_state": "known",
+        "previous_value": "until_completely_dry",
+        "current_state": "known",
+        "current_value": "prompt_while_slightly_damp",
+        "recorded_at": "2026-10-06T08:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-06-answer-01",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-08-12T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.637499+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 특별한 불편이나 트러블이 없어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "특별한 불편이나 트러블이 없어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-answer-02",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-08-22T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.662583+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-answer-03",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-08-26T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.687186+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|moisturizing.after_wash_delay",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 회차에서 보습제를 언제 바르나요? → 완전히 마를 때까지 기다린 뒤",
+        "payload": {
+          "variable_id": "moisturizing.after_wash_delay",
+          "state": "known",
+          "value": "until_completely_dry",
+          "choice_id": "until_completely_dry",
+          "choice_label": "완전히 마를 때까지 기다린 뒤",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-answer-04",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-08-30T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.713065+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|skin.dryness",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 부위의 건조함은 어떤가요? → 건조 불편이 없어요",
+        "payload": {
+          "variable_id": "skin.dryness",
+          "state": "known",
+          "value": "none",
+          "choice_id": "none",
+          "choice_label": "건조 불편이 없어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-actual-recommendation-seed",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-08-30T12:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:55.680515+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 개별 권고 보류 안내\n현재 확인된 정보에 따라 구체적인 사용법이나 제품 변경 권고를 유보합니다.\n사용자가 보고한 '완전히 마를 때까지 기다린 뒤' 바르는 습관과 '건조 불편이 없음'이라는 관찰 결과, 그리고 제품 사용 시 '아픔이나 따가움 없음'이라는 불편감 부재가 확인되었기 때문입니다.\n특히, 건조 피부 관리 지침 (AAD 권고 등) 은 건조감이 있거나 보습이 필요한 맥락에서 세정 후 지체하지 않고 바르도록 안내하지만, 현재 사용자는 건조 증상이 없으며 제품 사용 시 불편감도 없습니다.\n따라서 '완전히 마를 때까지 기다리는' 현재의 습관이 사용자에게 문제가 되지 않는 것으로 판단되어, 이를 강제하거나 수정할 근거가 부족합니다.\n또한, 제품 상태가 'unverified'로 인증되지 않았으며, 문헌 기반의 구체적인 성분 농도나 pH 데이터가 없어 안전성이나 효능에 대한 추가적인 사용법 제안을 할 수 없습니다.\n\n### 필요한 다음 단계\n사용자께서 실제로 제품을 사용했을 때 피부에 어떤 변화가 있는지 관찰하고 보고해 주시면 더 정확한 안내가 가능합니다.\n다음과 같은 사항을 확인해 보시면 좋습니다.\n1. **사용 후 피부 느낌:** 제품을 바른 후 몇 시간 지나면 피부가 건조해지거나 당기는 느낌이 드는지, 혹은 촉촉함을 유지하는지 관찰해 보세요.\n2. **환경 변화:** 계절이나 기온 변화에 따라 피부 상태가 변하는지 확인해 보세요.\n3. **불편감 재확인:** 특정 시간대나 특정 부위에만 따갑거나 붉어지는 증상이 있는지 주의 깊게 살펴보세요.\n이러한 실제 사용 경험과 관찰 결과를 알려주시면, 필요에 따라 세안 후 도포 타이밍을 조정하거나 제품 사용을 재검토하는 등 구체적인 도움을 드릴 수 있습니다.",
+          "raw_output_file": "seed_outputs\\synthetic-context-06.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "hold"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-answer-05",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-09-08T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.740425+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-06-answer-01"
+      },
+      {
+        "event_id": "synthetic-context-06-answer-06",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-09-17T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.770908+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 아니오",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-06-answer-07",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-09-27T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.795705+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-06-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-06-answer-08",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-10-06T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.821378+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|moisturizing.after_wash_delay",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 회차에서 보습제를 언제 바르나요? → 세안 후 약간 촉촉할 때",
+        "payload": {
+          "variable_id": "moisturizing.after_wash_delay",
+          "state": "known",
+          "value": "prompt_while_slightly_damp",
+          "choice_id": "prompt_while_slightly_damp",
+          "choice_label": "세안 후 약간 촉촉할 때",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-06-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-06-answer-09",
+        "review_id": "synthetic-context-06",
+        "recorded_at": "2026-10-08T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.848052+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-06-answer-07"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-06:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-06-answer-01",
+        "synthetic-context-06-answer-02",
+        "synthetic-context-06-answer-03",
+        "synthetic-context-06-answer-04",
+        "synthetic-context-06-actual-recommendation-seed",
+        "synthetic-context-06-answer-05",
+        "synthetic-context-06-answer-06",
+        "synthetic-context-06-answer-07",
+        "synthetic-context-06-answer-08",
+        "synthetic-context-06-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "completed"
+  },
+  "kb_card_context": [
+    {
+      "card_id": "B-M01",
+      "card_version": "kb-source-sha256:10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+      "target_use_id": "r1~evening",
+      "card_content": {
+        "id": "B-M01",
+        "title": "보습이 필요한 경우 세정 후 지체하지 않기",
+        "scope": {
+          "applies_when": "건조감이 있거나 기존에 보습제를 사용하는 일상 관리.",
+          "population": "일반 성인",
+          "body_site": "일상 얼굴 관리 및 관련 보유 제품",
+          "symptoms_required": false
+        },
+        "observable_inputs": [
+          "method.current_routine",
+          "method.skin_wetness",
+          "moisturizing.after_wash_delay"
+        ],
+        "comparison_spec": {
+          "specification_language": "natural_language_reviewable_not_executable",
+          "aligned_when": "해당 맥락에서 세정 후 피부가 아직 약간 촉촉할 때 보습함.",
+          "difference_when": "보습이 필요한 맥락인데 세정 후 오래 방치하고 완전히 마른 뒤에만 도포함.",
+          "unknown_when": "해당 차이 판정에 필요한 관찰 가능한 정보가 없거나 상충할 때. 차이를 생성하지 않는다.",
+          "exception_when": [
+            "건조한 피부에 바르라는 특정 제품·의약품 지시",
+            "다른 의료진 관리 계획",
+            "별도 보습 제품이 불필요하고 불편감도 없는 경우"
+          ],
+          "difference_is_not": "위험·질환·원인·개선 필요성이 자동 확정된 것이 아님."
+        },
+        "evidence": {
+          "source_ids": [
+            "S04"
+          ],
+          "source_supported_content": "AAD 건조 피부 안내는 씻은 뒤 아직 촉촉할 때 보습하도록 권고한다.",
+          "service_interpretation": "건조 관리 지침을 바탕으로 사용 시점을 검토하며 모든 사람에게 추가 제품 구매를 강제하지 않는다.",
+          "basis_is_not_clinical_effect_probability": true
+        },
+        "prohibited_inferences": [
+          "도포가 늦으면 장벽 손상 확정",
+          "모든 성분은 젖은 피부에 도포"
+        ],
+        "review": {
+          "status": "draft_pending_domain_review",
+          "approved_by": null,
+          "approved_on": null,
+          "preview_allowed": true,
+          "production_enabled": false
+        },
+        "active": false
+      },
+      "selection_trace": {
+        "trace_kind": "actual_CPU_card_inspection_not_full_candidate_ranking",
+        "product_binding": {
+          "observation_ref": "/confirmed_observations/context.product_discomfort",
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1611-a17ae93f24328357@a17ae93f24328357f589f57d197cd16102023fc5f20bfe2db4a86d2b182b7337",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self",
+          "recorded_at": "2026-10-08T12:00:00+09:00",
+          "occurred_at": null,
+          "source_event_id": "synthetic-context-06-answer-09",
+          "reported_response_status": "provided"
+        },
+        "observed_facts": {
+          "method.body_site": {
+            "value": "face",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~evening:visible_site"
+          },
+          "method.current_routine": {
+            "value": "moisturizing_function_used",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~evening:confirmed_product_use"
+          },
+          "context.product_discomfort": {
+            "value": "ordinary",
+            "state": "known",
+            "source": "user_report",
+            "revision": 3,
+            "observed_at": "2026-10-08",
+            "reference": "routine@3"
+          },
+          "moisturizing.after_wash_delay": {
+            "value": "prompt_while_slightly_damp",
+            "state": "known",
+            "source": "user_report",
+            "revision": 4,
+            "observed_at": "2026-10-08",
+            "reference": "routine@4"
+          }
+        }
+      }
+    }
+  ],
+  "weather_context": {
+    "source": "synthetic_fixture",
+    "region": "seoul",
+    "region_basis": "app_location_region_not_personal_exposure",
+    "fetched_at": "2026-10-08T12:00:00+09:00",
+    "evaluated_at": "2026-10-08T12:00:00+09:00",
+    "temperature_c": 20,
+    "observed_at": "2026-10-08T12:00:00+09:00",
+    "observation_status": "available",
+    "uv_forecast": [
+      {
+        "index": 3,
+        "valid_from": "2026-10-08T12:00:00+09:00",
+        "valid_until": "2026-10-08T15:00:00+09:00"
+      }
+    ],
+    "uv_status": "available"
+  }
+}

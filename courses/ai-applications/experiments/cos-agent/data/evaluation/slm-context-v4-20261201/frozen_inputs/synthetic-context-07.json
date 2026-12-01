@@ -1,0 +1,566 @@
+{
+  "mode": "solution",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "irritated",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "safety": {
+      "variable_id": "safety",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "moisturizing.after_wash_delay": {
+      "variable_id": "moisturizing.after_wash_delay",
+      "state": "conflicting",
+      "value": null,
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-SKINCARE-CRM-1694-0e1656ba860c7593",
+      "version": "0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+      "name": "스케다 스킨 브라이트 올인원 135ml",
+      "role": "moisturizer",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9"
+    }
+  ],
+  "rag_chunks": [],
+  "allowed_evidence_refs": [],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-09-11T08:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-11T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-07-answer-09",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-09T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-07-answer-08",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-06T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-07-answer-07",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/moisturizing.after_wash_delay",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-08-31T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-07-answer-05",
+        "reported_response_status": "conflicting"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-07-answer-01",
+        "current_event_id": "synthetic-context-07-answer-09",
+        "previous_state": "known",
+        "previous_value": "irritated",
+        "current_state": "known",
+        "current_value": "irritated",
+        "recorded_at": "2026-09-11T08:00:00+09:00",
+        "change_kind": "correction"
+      },
+      {
+        "variable_id": "safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-07-answer-03",
+        "current_event_id": "synthetic-context-07-answer-08",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "ordinary",
+        "recorded_at": "2026-09-09T12:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "context.product_discomfort",
+        "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+        "routine_use_id": "r1~morning",
+        "body_site": "face",
+        "subject": "self",
+        "previous_event_id": "synthetic-context-07-answer-06",
+        "current_event_id": "synthetic-context-07-answer-07",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "ordinary",
+        "recorded_at": "2026-09-06T12:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-07-answer-01",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-14T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.921522+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-07-answer-02",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-23T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.944324+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 예",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "worsening",
+          "choice_id": "worsening",
+          "choice_label": "예",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-07-actual-recommendation-seed",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-23T08:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:29:03.318447+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "period": "morning",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 개별 권고 보류 안내\n현재 확인된 정보 범위에서는 개별 권고를 보류해요.\n\n### 필요한 다음 단계\n불편이 계속되면 전문가에게 경과를 확인받아 주세요.",
+          "raw_output_file": "seed_outputs\\synthetic-context-07.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "hold"
+        }
+      },
+      {
+        "event_id": "synthetic-context-07-answer-03",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-29T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.969392+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 아니오",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-07-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-07-answer-04",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-30T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:32.997405+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "스케다 스킨 브라이트 올인원 135ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-07-answer-05",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-08-31T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.021630+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|moisturizing.after_wash_delay",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "스케다 스킨 브라이트 올인원 135ml · 아침 · 이 회차에서 보습제를 언제 바르나요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "moisturizing.after_wash_delay",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-07-answer-06",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-09-03T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.047521+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "스케다 스킨 브라이트 올인원 135ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-07-answer-04"
+      },
+      {
+        "event_id": "synthetic-context-07-answer-07",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-09-06T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.081309+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~morning|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "스케다 스킨 브라이트 올인원 135ml · 아침 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-07-answer-06"
+      },
+      {
+        "event_id": "synthetic-context-07-answer-08",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-09-09T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.113111+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 아니오",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-07-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-07-answer-09",
+        "review_id": "synthetic-context-07",
+        "recorded_at": "2026-09-11T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:33.147690+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_corrected",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "correction",
+          "response_status": "provided"
+        },
+        "supersedes_event_id": "synthetic-context-07-answer-01"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-07:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-07-answer-01",
+        "synthetic-context-07-answer-02",
+        "synthetic-context-07-actual-recommendation-seed",
+        "synthetic-context-07-answer-03",
+        "synthetic-context-07-answer-04",
+        "synthetic-context-07-answer-05",
+        "synthetic-context-07-answer-06",
+        "synthetic-context-07-answer-07",
+        "synthetic-context-07-answer-08",
+        "synthetic-context-07-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "completed"
+  },
+  "kb_card_context": [
+    {
+      "card_id": "B-M01",
+      "card_version": "kb-source-sha256:10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+      "target_use_id": "r1~morning",
+      "card_content": {
+        "id": "B-M01",
+        "title": "보습이 필요한 경우 세정 후 지체하지 않기",
+        "scope": {
+          "applies_when": "건조감이 있거나 기존에 보습제를 사용하는 일상 관리.",
+          "population": "일반 성인",
+          "body_site": "일상 얼굴 관리 및 관련 보유 제품",
+          "symptoms_required": false
+        },
+        "observable_inputs": [
+          "method.current_routine",
+          "method.skin_wetness",
+          "moisturizing.after_wash_delay"
+        ],
+        "comparison_spec": {
+          "specification_language": "natural_language_reviewable_not_executable",
+          "aligned_when": "해당 맥락에서 세정 후 피부가 아직 약간 촉촉할 때 보습함.",
+          "difference_when": "보습이 필요한 맥락인데 세정 후 오래 방치하고 완전히 마른 뒤에만 도포함.",
+          "unknown_when": "해당 차이 판정에 필요한 관찰 가능한 정보가 없거나 상충할 때. 차이를 생성하지 않는다.",
+          "exception_when": [
+            "건조한 피부에 바르라는 특정 제품·의약품 지시",
+            "다른 의료진 관리 계획",
+            "별도 보습 제품이 불필요하고 불편감도 없는 경우"
+          ],
+          "difference_is_not": "위험·질환·원인·개선 필요성이 자동 확정된 것이 아님."
+        },
+        "evidence": {
+          "source_ids": [
+            "S04"
+          ],
+          "source_supported_content": "AAD 건조 피부 안내는 씻은 뒤 아직 촉촉할 때 보습하도록 권고한다.",
+          "service_interpretation": "건조 관리 지침을 바탕으로 사용 시점을 검토하며 모든 사람에게 추가 제품 구매를 강제하지 않는다.",
+          "basis_is_not_clinical_effect_probability": true
+        },
+        "prohibited_inferences": [
+          "도포가 늦으면 장벽 손상 확정",
+          "모든 성분은 젖은 피부에 도포"
+        ],
+        "review": {
+          "status": "draft_pending_domain_review",
+          "approved_by": null,
+          "approved_on": null,
+          "preview_allowed": true,
+          "production_enabled": false
+        },
+        "active": false
+      },
+      "selection_trace": {
+        "trace_kind": "actual_CPU_card_inspection_not_full_candidate_ranking",
+        "product_binding": {
+          "observation_ref": "/confirmed_observations/context.product_discomfort",
+          "product_ref": "catalog:SHEET-SKINCARE-CRM-1694-0e1656ba860c7593@0e1656ba860c7593a207675f5e75629f3d55b1a46b0740a5af9215b367844fb9",
+          "routine_use_id": "r1~morning",
+          "body_site": "face",
+          "subject": "self",
+          "recorded_at": "2026-09-06T12:00:00+09:00",
+          "occurred_at": null,
+          "source_event_id": "synthetic-context-07-answer-07",
+          "reported_response_status": "provided"
+        },
+        "observed_facts": {
+          "method.body_site": {
+            "value": "face",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~morning:visible_site"
+          },
+          "method.current_routine": {
+            "value": "moisturizing_function_used",
+            "state": "known",
+            "source": "user_report",
+            "reference": "r1~morning:confirmed_product_use"
+          },
+          "context.product_discomfort": {
+            "value": "ordinary",
+            "state": "known",
+            "source": "user_report",
+            "revision": 3,
+            "observed_at": "2026-09-11",
+            "reference": "routine@3"
+          },
+          "moisturizing.after_wash_delay": {
+            "value": null,
+            "state": "conflicting",
+            "source": "user_report",
+            "revision": 4,
+            "observed_at": "2026-09-11",
+            "reference": "routine@4"
+          }
+        }
+      }
+    }
+  ],
+  "weather_context": {
+    "source": "synthetic_fixture",
+    "region": "seoul",
+    "region_basis": "app_location_region_not_personal_exposure",
+    "fetched_at": "2026-09-11T08:00:00+09:00",
+    "evaluated_at": "2026-09-11T08:00:00+09:00",
+    "temperature_c": 24,
+    "observed_at": "2026-09-11T08:00:00+09:00",
+    "observation_status": "available",
+    "uv_forecast": [
+      {
+        "index": 5,
+        "valid_from": "2026-09-11T12:00:00+09:00",
+        "valid_until": "2026-09-11T15:00:00+09:00"
+      }
+    ],
+    "uv_status": "available"
+  }
+}

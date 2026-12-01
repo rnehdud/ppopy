@@ -1,0 +1,41 @@
+{
+  "actual_request": {
+    "mode": "solution",
+    "confirmed_observations": {
+      "context.reported_findings": {
+        "variable_id": "context.reported_findings",
+        "state": "known",
+        "value": "더페이스샵 더프레시 포맨 수분 플루이드 200ml · 저녁 · 이 회차에서 보습제를 언제 바르나요? → 세안 후 약간 촉촉할 때",
+        "source": "synthetic_fixture",
+        "confirmed_by_user": true
+      }
+    },
+    "product_evidence": [],
+    "rag_chunks": [],
+    "allowed_evidence_refs": [],
+    "distractor_refs": [],
+    "reference_question": null,
+    "timeout_seconds": 15.0,
+    "max_response_bytes": 65536
+  },
+  "actual_response": {
+    "chunks": [
+      {
+        "evidence_ref": "ref:moisturizing-010",
+        "text": "얼굴이나 몸을 씻은 뒤에는 다음 단계로 피부에 맞는 보습제를 바르는 습관이 도움이 된다. 질병관리청은 보습제가 피부 표면을 덮어 수분이 유지되고 피부가 부드러운 상태로 느껴지는 데 기여한다고 설명한다. 일상적으로 쓸 제품을 고를 때에는 바른 뒤 자극이나 알레르기 반응이 없는지도 함께 살핀다. 이 안내의 중심은 씻은 뒤 무리 없이 반복할 수 있는 관리이며, 누구에게나 일정한 용량이나 특정 제형을 요구하는 것은 아니다.",
+        "scope": "general_skincare_practice",
+        "source_url": "https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=72",
+        "locator": "건강한 피부 관리 방법, 3) 보습제 사용",
+        "checked_on": "2026-11-25",
+        "limitations": "일상적인 피부관리 안내다. 특정 성분이나 질환에 대한 치료 효과를 비교한 자료는 아니다."
+      }
+    ],
+    "index_version": "rag-93e6597ef9e2f988",
+    "retriever_backend": "faiss"
+  },
+  "elapsed_s": 5.405873200001224,
+  "expected_refs": [
+    "ref:moisturizing-010"
+  ],
+  "gpu": "A100-40GB"
+}

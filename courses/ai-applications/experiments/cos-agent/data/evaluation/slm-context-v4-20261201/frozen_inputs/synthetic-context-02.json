@@ -1,0 +1,437 @@
+{
+  "mode": "hold",
+  "confirmed_observations": {
+    "preview.skin_state": {
+      "variable_id": "preview.skin_state",
+      "state": "known",
+      "value": "bumps",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "safety": {
+      "variable_id": "safety",
+      "state": "known",
+      "value": "worsening",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "context.product_discomfort": {
+      "variable_id": "context.product_discomfort",
+      "state": "known",
+      "value": "ordinary",
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    },
+    "method.drying": {
+      "variable_id": "method.drying",
+      "state": "conflicting",
+      "value": null,
+      "source": "synthetic_fixture",
+      "confirmed_by_user": true
+    }
+  },
+  "product_evidence": [
+    {
+      "product_id": "SHEET-CLEANSER-CLN-0080-fe18545cd6514b48",
+      "version": "fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+      "name": "바이오힐보 판테셀 리페어시카 수딩 클렌저",
+      "role": "cleanser",
+      "status": "unverified",
+      "evidence_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16"
+    }
+  ],
+  "rag_chunks": [],
+  "allowed_evidence_refs": [],
+  "distractor_refs": [],
+  "reference_question": null,
+  "timeout_seconds": 15.0,
+  "max_response_bytes": 65536,
+  "context_contract_version": "slm-context-v4-preview",
+  "user_context": {
+    "schema_version": "user-context-proposal-v4",
+    "data_kind": "synthetic_test",
+    "context_as_of": "2026-10-05T20:00:00+09:00",
+    "current_routine": {
+      "selection_basis": "user_selected_not_actual_execution",
+      "entries": [
+        {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        }
+      ]
+    },
+    "observation_scopes": [
+      {
+        "observation_ref": "/confirmed_observations/preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-10-05T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-02-answer-09",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "recorded_at": "2026-09-29T12:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-02-answer-08",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/context.product_discomfort",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-12T08:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-02-answer-05",
+        "reported_response_status": "provided"
+      },
+      {
+        "observation_ref": "/confirmed_observations/method.drying",
+        "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+        "routine_use_id": "r1~evening",
+        "body_site": "face",
+        "subject": "self",
+        "recorded_at": "2026-09-14T20:00:00+09:00",
+        "occurred_at": null,
+        "source_event_id": "synthetic-context-02-answer-06",
+        "reported_response_status": "conflicting"
+      }
+    ],
+    "changes": [
+      {
+        "variable_id": "preview.skin_state",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-02-answer-07",
+        "current_event_id": "synthetic-context-02-answer-09",
+        "previous_state": "known",
+        "previous_value": "irritated",
+        "current_state": "known",
+        "current_value": "bumps",
+        "recorded_at": "2026-10-05T20:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      },
+      {
+        "variable_id": "safety",
+        "product_ref": null,
+        "routine_use_id": null,
+        "body_site": null,
+        "subject": "self",
+        "previous_event_id": "synthetic-context-02-answer-04",
+        "current_event_id": "synthetic-context-02-answer-08",
+        "previous_state": "known",
+        "previous_value": "ordinary",
+        "current_state": "known",
+        "current_value": "worsening",
+        "recorded_at": "2026-09-29T12:00:00+09:00",
+        "change_kind": "reported_behavior_change"
+      }
+    ],
+    "relevant_history": [
+      {
+        "event_id": "synthetic-context-02-answer-01",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-08-13T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.413985+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-02-answer-02",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-08-18T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.441280+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 예",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "worsening",
+          "choice_id": "worsening",
+          "choice_label": "예",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-02-actual-recommendation-seed",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-08-18T08:00:01+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:35.868193+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+          "routine_use_id": "r1~evening",
+          "period": "evening",
+          "position": 1,
+          "body_site": "face"
+        },
+        "event_type": "recommendation_presented",
+        "source": "actual_Qwen3.5-9B_inference_on_synthetic_clock",
+        "source_text": null,
+        "payload": {
+          "content": "### 개별 권고 보류 안내\n현재 확인된 정보 범위에서는 개별 권고를 보류해요.\n\n### 필요한 다음 단계\n불편이 계속되면 전문가에게 경과를 확인받아 주세요.",
+          "raw_output_file": "seed_outputs\\synthetic-context-02.json",
+          "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+          "execution_status": "unknown",
+          "content_review": "unreviewed",
+          "mode": "hold"
+        }
+      },
+      {
+        "event_id": "synthetic-context-02-answer-03",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-08-23T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.465043+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-02-answer-01"
+      },
+      {
+        "event_id": "synthetic-context-02-answer-04",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-09-02T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.492551+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 아니오",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-02-answer-02"
+      },
+      {
+        "event_id": "synthetic-context-02-answer-05",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-09-12T08:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.520429+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|context.product_discomfort",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "바이오힐보 판테셀 리페어시카 수딩 클렌저 · 저녁 · 이 제품을 쓸 때 따갑거나 아픈가요? → 아니오",
+        "payload": {
+          "variable_id": "context.product_discomfort",
+          "state": "known",
+          "value": "ordinary",
+          "choice_id": "ordinary",
+          "choice_label": "아니오",
+          "interaction_kind": "answer",
+          "response_status": "provided"
+        }
+      },
+      {
+        "event_id": "synthetic-context-02-answer-06",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-09-14T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.544173+00:00",
+        "scope": {
+          "product_ref": "catalog:SHEET-CLEANSER-CLN-0080-fe18545cd6514b48@fe18545cd6514b481fe7c54c0618487fc3224d46f3abc6b83cf66436d2b12d16",
+          "routine_use_id": "r1~evening",
+          "body_site": "face",
+          "subject": "self"
+        },
+        "question_id": "r1~evening|method.drying",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "바이오힐보 판테셀 리페어시카 수딩 클렌저 · 저녁 · 세안 후 물기는 어떻게 닦나요? → 정보가 서로 달라요",
+        "payload": {
+          "variable_id": "method.drying",
+          "state": "conflicting",
+          "value": null,
+          "choice_id": "conflicting",
+          "choice_label": "정보가 서로 달라요",
+          "interaction_kind": "answer",
+          "response_status": "conflicting"
+        }
+      },
+      {
+        "event_id": "synthetic-context-02-answer-07",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-09-23T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.570241+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 붉어짐·따가움·가려움이 있어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "irritated",
+          "choice_id": "irritated",
+          "choice_label": "붉어짐·따가움·가려움이 있어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-02-answer-03"
+      },
+      {
+        "event_id": "synthetic-context-02-answer-08",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-09-29T12:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.602700+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "safety",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "지금 통증이 심하거나 불편이 계속 심해지나요? → 예",
+        "payload": {
+          "variable_id": "safety",
+          "state": "known",
+          "value": "worsening",
+          "choice_id": "worsening",
+          "choice_label": "예",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-02-answer-04"
+      },
+      {
+        "event_id": "synthetic-context-02-answer-09",
+        "review_id": "synthetic-context-02",
+        "recorded_at": "2026-10-05T20:00:00+09:00",
+        "occurred_at": null,
+        "executed_at": "2026-12-01T07:28:31.635230+00:00",
+        "scope": {
+          "product_ref": null,
+          "routine_use_id": null,
+          "body_site": null,
+          "subject": "self"
+        },
+        "question_id": "preview.skin_state",
+        "event_type": "observation_reported",
+        "source": "synthetic_button_selection",
+        "source_text": "이번 테스트에서 살펴볼 피부 상태는 어떤가요? → 최근 트러블이 생겼어요",
+        "payload": {
+          "variable_id": "preview.skin_state",
+          "state": "known",
+          "value": "bumps",
+          "choice_id": "bumps",
+          "choice_label": "최근 트러블이 생겼어요",
+          "interaction_kind": "reported_behavior_change",
+          "response_status": "provided"
+        },
+        "previous_event_id": "synthetic-context-02-answer-07"
+      }
+    ],
+    "history_selection": {
+      "snapshot_ref": "synthetic-context-02:9",
+      "snapshot_revision": 10,
+      "coverage": "selected_not_full_history",
+      "is_complete": false,
+      "truncated": false,
+      "selected_event_ids": [
+        "synthetic-context-02-answer-01",
+        "synthetic-context-02-answer-02",
+        "synthetic-context-02-actual-recommendation-seed",
+        "synthetic-context-02-answer-03",
+        "synthetic-context-02-answer-04",
+        "synthetic-context-02-answer-05",
+        "synthetic-context-02-answer-06",
+        "synthetic-context-02-answer-07",
+        "synthetic-context-02-answer-08",
+        "synthetic-context-02-answer-09"
+      ],
+      "selection_policy_version": "same-account-product-v1",
+      "relation_closure_complete_in_example": true,
+      "omitted_history_does_not_mean_no_history": true
+    },
+    "selected_terminal_turn": 10,
+    "last_simulated_turn_status": "held"
+  },
+  "kb_card_context": [],
+  "weather_context": null
+}
