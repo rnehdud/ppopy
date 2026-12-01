@@ -1,0 +1,19 @@
+{
+  "version": "ppopy-cleansing-afa-1",
+  "production_enabled": false,
+  "goal": "one_face_cleansing_method",
+  "card": "B-C02",
+  "default_policy": "dependency",
+  "budget": 3,
+  "cost": 1,
+  "observation_validity": "same_local_day_and_confirmed_draft",
+  "fixed_order": ["drying", "friction", "context"],
+  "dependency_order": ["context", "friction", "drying"],
+  "questions": {
+    "friction": {"field": "method.friction", "reason": "세안할 때 힘을 줄이는 안내가 필요한지 확인해요."},
+    "drying": {"field": "method.drying", "reason": "물기를 닦는 방법에서 조정할 점이 있는지 확인해요."},
+    "context": {"field": "context.ordinary_cleansing", "text": "지금 불편감이 있거나 이번 세안에서 따로 따라야 할 지시·특수 처치가 있나요?", "choices": {"ordinary": "둘 다 없어요", "exception": "있어요"}, "reason": "평소 세안 방법을 그대로 안내해도 되는 상황인지 확인해요."}
+  },
+  "nonanswers": {"unknown": "잘 모르겠어요", "declined": "답하고 싶지 않아요", "skipped": "지금은 건너뛸게요", "not_applicable": "해당 없어요", "conflicting": "정보가 서로 달라요"},
+  "planning": {"candidates": 3, "responses_per_question": 7, "engine_calls": 400, "milliseconds": 400, "decision_weight": 8, "progress_weight": 1, "cost_weight": 0.1}
+}

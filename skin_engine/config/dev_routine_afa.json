@@ -1,0 +1,184 @@
+{
+  "version": "ppopy-routine-afa-1",
+  "topics": {
+    "moisture_timing": {
+      "role": "moisturizer",
+      "label": "세안 후 보습 시점",
+      "card": "B-M01",
+      "budget": 3,
+      "questions": {
+        "timing": {
+          "field": "moisturizing.after_wash_delay",
+          "reason": "세안 뒤 보습제를 바르는 시점을 확인해요."
+        },
+        "dryness": {
+          "field": "skin.dryness",
+          "reason": "현재 보습 방식에서 조정할 점이 있는지 확인해요."
+        },
+        "context": {
+          "field": "context.ordinary_moisturizer",
+          "text": "이 보습제를 바를 때 건조함 외에 따가움·통증 등 불편감이 있거나, 제품 표시 또는 개인 지시상 따로 따라야 할 방법이 있나요?",
+          "choices": {
+            "ordinary": "둘 다 없어요",
+            "exception": "있어요"
+          },
+          "reason": "이 회차에 일반적인 사용 방법을 안내해도 되는지 확인해요."
+        }
+      },
+      "dependency_order": [
+        "context",
+        "timing",
+        "dryness"
+      ],
+      "fixed_order": [
+        "dryness",
+        "timing",
+        "context"
+      ]
+    },
+    "moisture_comfort": {
+      "role": "moisturizer",
+      "label": "보습감과 사용량",
+      "card": "B-M02",
+      "budget": 4,
+      "questions": {
+        "dryness": {
+          "field": "skin.dryness",
+          "reason": "현재 보습 방식에서 조정할 점이 있는지 확인해요."
+        },
+        "comfort": {
+          "field": "moisturizing.comfort",
+          "reason": "이 보습제를 편안하게 사용할 수 있는지 확인해요."
+        },
+        "amount": {
+          "field": "dose.proxy_amount",
+          "reason": "제품 표시와 현재 사용량을 비교하는 데 필요해요."
+        },
+        "context": {
+          "field": "context.ordinary_moisturizer",
+          "text": "이 보습제를 바를 때 건조함 외에 따가움·통증 등 불편감이 있거나, 제품 표시 또는 개인 지시상 따로 따라야 할 방법이 있나요?",
+          "choices": {
+            "ordinary": "둘 다 없어요",
+            "exception": "있어요"
+          },
+          "reason": "이 회차에 일반적인 사용 방법을 안내해도 되는지 확인해요."
+        }
+      },
+      "dependency_order": [
+        "context",
+        "dryness",
+        "comfort",
+        "amount"
+      ],
+      "fixed_order": [
+        "amount",
+        "comfort",
+        "dryness",
+        "context"
+      ]
+    },
+    "sun_coverage": {
+      "role": "sunscreen",
+      "label": "선크림 도포 부위와 양",
+      "card": "B-P02",
+      "budget": 4,
+      "questions": {
+        "gaps": {
+          "field": "sun.coverage_gaps",
+          "reason": "햇빛에 노출되는 부위를 빠뜨리는지 확인해요."
+        },
+        "amount": {
+          "field": "dose.proxy_amount",
+          "reason": "제품 표시와 현재 사용량을 비교하는 데 필요해요.",
+          "values": [
+            "according_to_label",
+            "deliberately_minimal"
+          ]
+        },
+        "outdoor": {
+          "field": "sun.outdoor_time",
+          "reason": "햇빛에 노출되는 상황에 맞는 안내를 찾기 위해 확인해요."
+        },
+        "context": {
+          "field": "context.ordinary_sunscreen",
+          "text": "이 선크림을 바를 때 눈시림 등 현재 불편감이 있거나, 제품 표시 또는 개인 지시상 따로 따라야 할 방법이 있나요?",
+          "choices": {
+            "ordinary": "둘 다 없어요",
+            "exception": "있어요"
+          },
+          "reason": "이 회차에 일반적인 사용 방법을 안내해도 되는지 확인해요."
+        }
+      },
+      "dependency_order": [
+        "context",
+        "gaps",
+        "amount",
+        "outdoor"
+      ],
+      "fixed_order": [
+        "outdoor",
+        "amount",
+        "gaps",
+        "context"
+      ]
+    },
+    "sun_reapply": {
+      "role": "sunscreen",
+      "label": "선크림 덧바르기",
+      "card": "B-P03",
+      "budget": 6,
+      "questions": {
+        "reapply": {
+          "field": "sun.reapplication",
+          "reason": "현재 덧바르는 방식을 확인해요."
+        },
+        "outdoor": {
+          "field": "sun.outdoor_time",
+          "reason": "햇빛에 노출되는 상황에 맞는 안내를 찾기 위해 확인해요."
+        },
+        "water": {
+          "field": "sun.water_contact",
+          "reason": "물에 닿은 뒤의 덧바르기 안내에 필요해요."
+        },
+        "sweat": {
+          "field": "sun.sweat",
+          "reason": "땀을 흘린 뒤의 덧바르기 안내에 필요해요."
+        },
+        "towel": {
+          "field": "sun.towel_contact",
+          "reason": "선크림이 닦인 뒤의 사용 방법을 확인해요.",
+          "text": "이후 수건이나 옷으로 바른 부위를 닦나요?",
+          "choices": {
+            "yes": "닦아요",
+            "no": "닦지 않아요"
+          }
+        },
+        "context": {
+          "field": "context.ordinary_sunscreen",
+          "text": "이 선크림을 바를 때 눈시림 등 현재 불편감이 있거나, 제품 표시 또는 개인 지시상 따로 따라야 할 방법이 있나요?",
+          "choices": {
+            "ordinary": "둘 다 없어요",
+            "exception": "있어요"
+          },
+          "reason": "이 회차에 일반적인 사용 방법을 안내해도 되는지 확인해요."
+        }
+      },
+      "dependency_order": [
+        "context",
+        "reapply",
+        "outdoor",
+        "water",
+        "sweat",
+        "towel"
+      ],
+      "fixed_order": [
+        "towel",
+        "sweat",
+        "water",
+        "outdoor",
+        "reapply",
+        "context"
+      ]
+    }
+  }
+}

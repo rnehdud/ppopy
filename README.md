@@ -54,11 +54,21 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
-Project planning and evidence collection are in progress. Planned updates will document the KB structure and review process, datasets, methods, experiments, software specifications, results, and limitations. Plans and candidate evidence should not be interpreted as completed or validated functionality.
+**AFA → SLM field preservation (2026-11-30).** [Actual app integration source, v2 proposal and deployment checks](app-integration/README.md). The selected Lambda/iPhone changes are shared here in ppopy; the separate team preview keeps its Plan-free contract.
+
+**Team-compatible app preview (2026-11-30).** [Run the separate v3/AFA v5 UI without Recommendation Plan](app-preview/README.md). It includes a 2,929-product factual catalog, opens with routine input before purpose selection, and provides a seeded synthetic-routine generator. It preserves the team API; it does not replace the operational app or collect production records.
+
+**Try the app’s AFA v5 locally.** From the repository root, run `python3 -m tools.afa_preview --interactive` to answer a synthetic routine check. [Setup, replay, and Python integration (한국어)](examples/afa/README.md)
+
+**November 30, 2026.** Ppopy’s whole-routine adaptive review now supports follow-up questions, corrections, saving, and reopening on iPhone. The v5 planning features have reached limited owner QA. The searchable catalog has grown from 1,977 to 3,093 product records. Faster responses and independent evaluation remain open. [November project update and AFA results (한국어)](docs/project-progress-2026-11-30.md)
 
 ## Scope and Limitations
 
 Ppopy is intended to support informed routine decisions. It does not diagnose skin conditions, automatically judge skin improvement, or establish clinical effectiveness. Missing evidence and uncertainty should remain visible. Ingredient lists alone do not establish undisclosed concentrations or finished-product performance.
+
+## SLM developer access
+
+[가상 계정 가입·로그인·문진/추천 이력 CLI](docs/development/SLM_DEVELOPER_ACCESS.md): iOS 없이 기존 AFA → RAG → SLM 흐름을 실행하고, 계정별 이력과 실제 모델 입력을 저장·조회·내보냅니다. 개발용 가상 자료만 사용합니다.
 
 ## Course Materials and Runnable Snapshot
 

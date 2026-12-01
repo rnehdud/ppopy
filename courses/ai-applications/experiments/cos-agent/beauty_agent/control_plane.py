@@ -1,0 +1,514 @@
+"""Ppopy v3 Control Plane Hub integrating PR #42 AFA v5 + RAG + SLM + Hard Guardrail.
+
+Orchestrates a single-turn Pause/Resume state machine keyed by `request_id`:
+- Stage 0: Choice Fast Path (0ms, bypasses NLU/RAG/SLM)
+- Stage 1: Whole-routine AFA v5 (`tools.afa_preview` / `skin_engine.dev_afa`)
+- Stage 2 (Stop -> SOLUTION_MODE only): Local Reference Vector RAG (`beauty_agent.rag`)
+- Stage 3 (Stop): OpenAI-Compatible SLM (`beauty_agent.slm`) with 15s Timeout Fallback
+- Stage 4 (Stop): Deterministic Hard Safety Guardrail (`beauty_agent.guardrail`)
+
+Strictly preserves:
+- SLM-KB decoupling (`SLMRequest` carries only `confirmed_observations`,
+  `product_evidence`, and `rag_chunks`; never `kb_judgments`)
+- `mode="development_preview"`, `production_enabled=False`,
+  `requires_approval=True`, `saved=False`
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Sequence
+from copy import deepcopy
+from dataclasses import dataclass, field
+from pathlib import Path
+import sys
+from time import perf_counter
+from typing import Any, Protocol
+
+from .contracts import ObservationSlot
+from .guardrail.hard_guardrail import HardSafetyGuardrail
+from .rag.backends import HashFallback, NoOpReranker
+from .rag.corpus import load_corpus_entries
+from .rag.handoff import prepare_rag_input
+from .rag.retriever import TwoStageReferenceRetriever
+from .slm.openai_compat_client import OpenAICompatSLMClient
+from .slm.rule_fallback import RuleBaselineFallback
+from .v3_contracts import (
+    AFAStepDecision,
+    Layer2Selection,
+    QuestionChoiceV3,
+    RuntimeQuestionV3,
+    RuntimeTurnRequestV3,
+    RuntimeTurnResponseV3,
+    SLMMode,
+    SLMRequest,
+    SLMResponse,
+    SolutionGenerator,
+    TurnTrace,
+)
+
+COS_AGENT_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[5]
+DEFAULT_CORPUS_DIR = COS_AGENT_ROOT / "data" / "rag" / "corpus"
+DEFAULT_LAYER2_CORPUS_DIR = COS_AGENT_ROOT / "data" / "rag" / "layer2" / "corpus"
+
+
+def _ensure_repo_root_on_path() -> None:
+    root_str = str(REPO_ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+
+
+def _import_afa_v5():
+    _ensure_repo_root_on_path()
+    from tools.afa_preview import FIXTURE, assess, edit, start
+
+    return FIXTURE, start, assess, edit
+
+
+class _FallbackOnlyGenerator:
+    """Offline deterministic generator when no live SLM endpoint is configured."""
+
+    def __init__(self, fallback: RuleBaselineFallback | None = None) -> None:
+        self._fallback = fallback if fallback is not None else RuleBaselineFallback()
+
+    async def generate(self, request: SLMRequest) -> SLMResponse:
+        return self._fallback.build(request, reason="network_error")
+
+
+def build_default_offline_retriever(
+    corpus_dir: Path | None = None,
+    *,
+    additional_corpus_dirs: Sequence[Path] | None = None,
+    include_layer2: bool = True,
+    threshold: float = 0.0,
+) -> TwoStageReferenceRetriever:
+    """Build a deterministic CPU-only ReferenceRetriever over Tier 1 (+ Tier 2) corpora."""
+    target = corpus_dir if corpus_dir is not None else DEFAULT_CORPUS_DIR
+    if additional_corpus_dirs is not None:
+        extra = tuple(additional_corpus_dirs)
+    elif include_layer2 and corpus_dir is None and DEFAULT_LAYER2_CORPUS_DIR.is_dir():
+        extra = (DEFAULT_LAYER2_CORPUS_DIR,)
+    else:
+        extra = ()
+    entries = load_corpus_entries(target, additional_corpus_dirs=extra)
+    return TwoStageReferenceRetriever(
+        entries,
+        HashFallback(),
+        NoOpReranker(),
+        threshold=threshold,
+    )
+
+
+@dataclass
+class _ControlPlaneSession:
+    request_id: str
+    fixture_path: Path
+    bridge: Any
+    doc: dict[str, Any]
+    turn_index: int = 0
+    last_question_id: str | None = None
+    last_choices: dict[str, str] = field(default_factory=dict)
+    last_controls: list[dict[str, Any]] = field(default_factory=list)
+    last_afa_result: dict[str, Any] | None = None
+    source_question: str | None = None
+    source_scope: list[Layer2Selection] = field(default_factory=list)
+
+
+class ControlPlaneV3:
+    """Deterministic 1-turn Pause/Resume Control Plane Hub for Ppopy v3."""
+
+    def __init__(
+        self,
+        *,
+        fixture_path: Path | None = None,
+        retriever: TwoStageReferenceRetriever | None = None,
+        slm_client: SolutionGenerator | None = None,
+        guardrail: HardSafetyGuardrail | None = None,
+        top_k: int = 5,
+        enable_default_offline_rag: bool = True,
+    ) -> None:
+        default_fixture, self._afa_start, self._afa_assess, self._afa_edit = _import_afa_v5()
+        self.fixture_path = Path(fixture_path) if fixture_path is not None else Path(default_fixture)
+        if retriever is not None:
+            self.retriever: TwoStageReferenceRetriever | None = retriever
+        elif enable_default_offline_rag and DEFAULT_CORPUS_DIR.is_dir():
+            self.retriever = build_default_offline_retriever()
+        else:
+            self.retriever = None
+        self.slm_client: SolutionGenerator = (
+            slm_client if slm_client is not None else _FallbackOnlyGenerator()
+        )
+        self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
+        self.top_k = top_k
+        self._sessions: dict[str, _ControlPlaneSession] = {}
+
+    @classmethod
+    def with_openai_compat_slm(
+        cls,
+        *,
+        base_url: str,
+        model: str,
+        api_key: str | None = None,
+        fixture_path: Path | None = None,
+        retriever: TwoStageReferenceRetriever | None = None,
+        top_k: int = 5,
+    ) -> ControlPlaneV3:
+        """Convenience factory wired to an OpenAI-Compatible vLLM/Ollama/Modal SLM server."""
+        client = OpenAICompatSLMClient(base_url=base_url, model=model, api_key=api_key)
+        return cls(
+            fixture_path=fixture_path,
+            retriever=retriever,
+            slm_client=client,
+            top_k=top_k,
+        )
+
+    def get_session_snapshot(self, request_id: str) -> dict[str, Any] | None:
+        session = self._sessions.get(request_id)
+        if session is None:
+            return None
+        return {
+            "request_id": session.request_id,
+            "turn_index": session.turn_index,
+            "last_question_id": session.last_question_id,
+            "afa_review": deepcopy(session.doc.get("afa_review", {})),
+            "last_afa_result": deepcopy(session.last_afa_result),
+        }
+
+    def _get_or_create_session(self, request_id: str) -> _ControlPlaneSession:
+        existing = self._sessions.get(request_id)
+        if existing is not None:
+            return existing
+        bridge, doc = self._afa_start(self.fixture_path)
+        session = _ControlPlaneSession(
+            request_id=request_id,
+            fixture_path=self.fixture_path,
+            bridge=bridge,
+            doc=doc,
+        )
+        self._sessions[request_id] = session
+        return session
+
+    def _apply_choice_fast_path(
+        self,
+        session: _ControlPlaneSession,
+        question_id: str,
+        choice_id: str,
+    ) -> None:
+        if question_id == "afa.stop" and choice_id == "stop":
+            session.doc = self._afa_edit(session.bridge, session.doc, "afa.stop", "stop")
+            return
+        if question_id == "afa.resume" and choice_id == "resume":
+            session.doc = self._afa_edit(session.bridge, session.doc, "afa.resume", "resume")
+            return
+
+        allowed_choices: dict[str, str] | None = None
+        if session.last_question_id == question_id:
+            allowed_choices = session.last_choices
+        else:
+            for ctrl in session.last_controls:
+                if ctrl.get("path") == question_id:
+                    allowed_choices = ctrl.get("labels") or {}
+                    break
+
+        if allowed_choices is None:
+            raise ValueError(f"Unknown or inactive question_id for choice_selection: {question_id!r}")
+        if choice_id not in allowed_choices:
+            raise ValueError(
+                f"Invalid choice_id {choice_id!r} for question_id {question_id!r}; "
+                f"allowed={sorted(allowed_choices)}"
+            )
+
+        session.doc = self._afa_edit(session.bridge, session.doc, question_id, choice_id)
+
+    def _apply_structured_observations(
+        self,
+        session: _ControlPlaneSession,
+        observations: dict[str, ObservationSlot],
+    ) -> None:
+        app_obs = session.doc.setdefault("app_observations", {})
+        for key, slot in observations.items():
+            validated = ObservationSlot.model_validate(slot)
+            if key != validated.variable_id or not validated.confirmed_by_user or key.startswith("product."):
+                raise ValueError(f"Invalid confirmed user observation slot: {key!r}")
+            if validated.state == "known":
+                app_obs[key] = validated.value
+
+    @staticmethod
+    def _extract_confirmed_observations(session: _ControlPlaneSession) -> dict[str, ObservationSlot]:
+        confirmed: dict[str, ObservationSlot] = {}
+        history = session.doc.get("afa_review", {}).get("history", [])
+        for raw_key, raw_val in history:
+            if not isinstance(raw_key, str) or raw_key.startswith("afa."):
+                continue
+            field_id = raw_key.split("|")[-1]
+            if not field_id or field_id.startswith("product."):
+                continue
+            if raw_val == "unknown":
+                slot = ObservationSlot(
+                    variable_id=field_id,
+                    state="unknown",
+                    value=None,
+                    source="user_report",
+                    confirmed_by_user=True,
+                )
+            elif raw_val in ("skip", "declined"):
+                slot = ObservationSlot(
+                    variable_id=field_id,
+                    state="declined",
+                    value=None,
+                    source="user_report",
+                    confirmed_by_user=True,
+                )
+            else:
+                slot = ObservationSlot(
+                    variable_id=field_id,
+                    state="known",
+                    value=raw_val,
+                    source="user_report",
+                    confirmed_by_user=True,
+                )
+            confirmed[field_id] = slot
+
+        for key, val in session.doc.get("app_observations", {}).items():
+            if isinstance(key, str) and key and not key.startswith("product.") and key not in confirmed:
+                confirmed[key] = ObservationSlot(
+                    variable_id=key,
+                    state="known",
+                    value=val,
+                    source="user_report",
+                    confirmed_by_user=True,
+                )
+        return confirmed
+
+    @staticmethod
+    def _extract_product_evidence(session: _ControlPlaneSession) -> tuple[list[dict[str, Any]], list[str]]:
+        evidence: list[dict[str, Any]] = []
+        allowed_refs: list[str] = []
+        catalog = getattr(session.bridge.engine, "catalog", {})
+        versions = session.doc.get("product_versions", {})
+        for product_id, meta in catalog.items():
+            version = str(versions.get(product_id, meta.get("version", "unknown")))
+            ref = f"catalog:{product_id}@{version}"
+            status = "verified" if meta.get("verified") is True else "unverified"
+            evidence.append(
+                {
+                    "product_id": str(product_id),
+                    "version": version,
+                    "name": str(meta.get("name", product_id)),
+                    "role": str(meta.get("role", "unknown")),
+                    "status": status,
+                    "evidence_ref": ref,
+                }
+            )
+            if status == "verified":
+                allowed_refs.append(ref)
+        return evidence, allowed_refs
+
+    @staticmethod
+    def _determine_stop_mode(afa_result: dict[str, Any]) -> tuple[SLMMode, str | None]:
+        judgment_status = str(afa_result.get("judgment", {}).get("status", "")).upper()
+        decisions = afa_result.get("decisions") or []
+        withheld = afa_result.get("withheld") or []
+        stop_trigger = str(afa_result.get("stop_trigger") or "")
+
+        if not decisions or judgment_status in {"HOLD", "SAFETY_HOLD", "STOP_HOLD"}:
+            reason = (
+                " / ".join(str(item) for item in withheld)
+                if withheld
+                else f"확인된 근거가 충분하지 않아 개별 권고를 보류합니다 ({stop_trigger or judgment_status or 'HOLD'})."
+            )
+            return "hold", reason
+        return "solution", None
+
+    async def handle_turn(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
+        """Execute one non-blocking Control Plane turn and return a v3 response."""
+        turn_start = perf_counter()
+        latency_ms: dict[str, float] = {}
+        session = self._get_or_create_session(request.request_id)
+
+        # Stage 0: Input Routing (0ms Choice Fast Path vs structured observations)
+        nlu_skipped = False
+        if request.choice_selection is not None:
+            self._apply_choice_fast_path(
+                session,
+                request.choice_selection.question_id,
+                request.choice_selection.choice_id,
+            )
+            nlu_skipped = True
+        elif request.observations:
+            self._apply_structured_observations(session, request.observations)
+
+        if request.source_question is not None:
+            session.source_question = request.source_question
+            session.source_scope = list(request.source_scope)
+
+        # Stage 1: Whole-Routine AFA v5 Assessment
+        afa_start = perf_counter()
+        afa_result, controls = self._afa_assess(session.bridge, session.doc)
+        latency_ms["afa_ms"] = round((perf_counter() - afa_start) * 1000.0, 3)
+
+        session.turn_index += 1
+        session.last_controls = list(controls)
+        session.last_afa_result = deepcopy(afa_result)
+
+        question = afa_result.get("question")
+        if question is not None:
+            # Question turn: 0ms Quick Reply Fast Path (NO RAG, NO SLM)
+            q_id = str(question["id"])
+            scope_label = question.get("scope_label")
+            q_text = f"{scope_label} · {question['text']}" if scope_label else str(question["text"])
+            raw_choices = dict(question.get("choices") or {})
+            session.last_question_id = q_id
+            session.last_choices = raw_choices
+
+            choices = [
+                QuestionChoiceV3(id=str(cid), label=str(label))
+                for cid, label in raw_choices.items()
+            ]
+            # Expose non-blocking early-stop choice matching PR #42 controls
+            choices.append(QuestionChoiceV3(id="stop", label="현재 답으로 점검 마치기 (afa.stop)"))
+
+            latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
+            trace = TurnTrace(
+                request_id=request.request_id,
+                turn_index=session.turn_index,
+                nlu_skipped_fast_path=nlu_skipped,
+                afa_decision=AFAStepDecision(
+                    action="acquire",
+                    target_feature=q_id,
+                    policy_source="myopic_voi",
+                ),
+                rag_chunk_refs=[],
+                slm_mode=None,
+                slm_fallback_used=False,
+                guardrail_flags=[],
+                latency_ms=latency_ms,
+            )
+            return RuntimeTurnResponseV3(
+                request_id=request.request_id,
+                status="awaiting_user",
+                message="",
+                questions=[
+                    RuntimeQuestionV3(
+                        id=q_id,
+                        text=q_text,
+                        turn_index=session.turn_index,
+                        choices=choices,
+                    )
+                ],
+                requires_approval=True,
+                saved=False,
+                trace=trace,
+            )
+
+        # Stage 2: Stop Turn -> SLM-KB Decoupled Handoff
+        session.last_question_id = None
+        session.last_choices = {}
+        slm_mode, hold_reason = self._determine_stop_mode(afa_result)
+        confirmed_observations = self._extract_confirmed_observations(session)
+        product_evidence, allowed_refs = self._extract_product_evidence(session)
+
+        slm_request = SLMRequest(
+            mode=slm_mode,
+            confirmed_observations=confirmed_observations,
+            product_evidence=product_evidence,
+            rag_chunks=[],
+            allowed_evidence_refs=allowed_refs,
+            distractor_refs=[],
+        )
+
+        # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY; Tier 1 + Tier 2)
+        rag_chunk_refs: list[str] = []
+        if slm_mode == "solution" and self.retriever is not None:
+            rag_start = perf_counter()
+            prepared = prepare_rag_input(
+                slm_request,
+                self.retriever,
+                source_question=session.source_question,
+                source_scope=session.source_scope,
+                top_k=self.top_k,
+            )
+            latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
+            rag_chunk_refs = [chunk.evidence_ref for chunk in prepared.retrieval.chunks]
+            if prepared.source_miss:
+                # Selected Tier 2 source supplied no usable evidence: skip the SLM call.
+                latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
+                miss_reason = "선택한 Tier 2 문헌 범위에서 질문에 해당하는 확인 가능한 근거를 찾지 못했습니다."
+                trace = TurnTrace(
+                    request_id=request.request_id,
+                    turn_index=session.turn_index,
+                    nlu_skipped_fast_path=nlu_skipped,
+                    afa_decision=AFAStepDecision(
+                        action="stop",
+                        stop_reason="insufficient",
+                        policy_source="myopic_voi",
+                    ),
+                    rag_chunk_refs=[],
+                    slm_mode=None,
+                    slm_fallback_used=False,
+                    guardrail_flags=["tier2_source_miss"],
+                    latency_ms=latency_ms,
+                )
+                return RuntimeTurnResponseV3(
+                    request_id=request.request_id,
+                    status="held",
+                    message=(
+                        "### 개별 권고 보류 안내\n"
+                        "요청하신 문헌·판본 범위에서 질문에 직접 답할 수 있는 근거를 찾지 못해 안내를 보류해요.\n\n"
+                        "### 필요한 다음 단계\n"
+                        "문헌 출처·관할·판본·기준일 정보를 확인한 뒤 다시 요청해 주세요."
+                    ),
+                    questions=[],
+                    hold_reason=miss_reason,
+                    evidence_refs=[],
+                    requires_approval=True,
+                    saved=False,
+                    trace=trace,
+                )
+            slm_request = prepared.request  # type: ignore[assignment]
+
+        # Stage 3: OpenAI-Compat SLM Generation (with 15s Timeout Fallback)
+        slm_start = perf_counter()
+        raw_response = await self.slm_client.generate(slm_request)
+        latency_ms["slm_ms"] = round((perf_counter() - slm_start) * 1000.0, 3)
+
+        # Stage 4: Hard Safety Guardrail
+        guard_start = perf_counter()
+        guard_result = self.guardrail.validate(slm_request, raw_response)
+        latency_ms["guardrail_ms"] = round((perf_counter() - guard_start) * 1000.0, 3)
+        final_response = guard_result.safe_response
+
+        latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
+        stop_reason = "sufficient" if slm_mode == "solution" else "insufficient"
+        trace = TurnTrace(
+            request_id=request.request_id,
+            turn_index=session.turn_index,
+            nlu_skipped_fast_path=nlu_skipped,
+            afa_decision=AFAStepDecision(
+                action="stop",
+                stop_reason=stop_reason,
+                policy_source="myopic_voi",
+            ),
+            rag_chunk_refs=rag_chunk_refs,
+            slm_mode=slm_mode,
+            slm_fallback_used=final_response.fallback_used,
+            guardrail_flags=list(guard_result.flags),
+            latency_ms=latency_ms,
+        )
+
+        return RuntimeTurnResponseV3(
+            request_id=request.request_id,
+            status="held" if slm_mode == "hold" else "completed",
+            message=final_response.content,
+            questions=[],
+            hold_reason=hold_reason,
+            evidence_refs=list(final_response.cited_evidence_refs),
+            requires_approval=True,
+            saved=False,
+            trace=trace,
+        )
+
+    def handle_turn_sync(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
+        """Synchronous convenience wrapper for Thin CLI usage."""
+        return asyncio.run(self.handle_turn(request))

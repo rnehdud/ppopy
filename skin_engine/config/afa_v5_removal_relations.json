@@ -1,0 +1,108 @@
+{
+  "version": "afa-v5-removal-relations-1",
+  "rule_version": "B-I01-removal-v1",
+  "rule_sha256": "a4e2d6a8f7e104291c99bd9701912248c3114c8be3664a74432894c3cf19d99c",
+  "basis": "Existing B-I01 condition_outcomes/default_outcomes/messages; structural service-design classification, not measured burden or new cleansing efficacy evidence.",
+  "material_pair": [
+    "maintain",
+    "change_recurring_method"
+  ],
+  "material_reason": "Reviewed continuation versus an explicitly instructed recurring removal-method change; no purchase, time saving, or clinical superiority is inferred.",
+  "profiles": {
+    "foam_water": {
+      "execution": "foam_or_labeled_milk",
+      "change": "change_recurring_method",
+      "source_pointer": "sunscreen_removal_review.json#/messages/foam_water"
+    },
+    "wash_use": {
+      "execution": "foam_or_labeled_milk",
+      "change": "change_recurring_method",
+      "source_pointer": "sunscreen_removal_review.json#/messages/wash_use"
+    },
+    "foam_rinse": {
+      "execution": "foam_once",
+      "change": "change_recurring_method",
+      "source_pointer": "sunscreen_removal_review.json#/messages/foam_rinse"
+    },
+    "foam_keep": {
+      "execution": "foam_once",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/foam_keep"
+    },
+    "wash_keep": {
+      "execution": "foam_once",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/wash_keep"
+    },
+    "milk_keep": {
+      "execution": "labeled_milk_by_directions",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/milk_keep"
+    },
+    "oil_use": {
+      "execution": "oil_by_label",
+      "change": "change_recurring_method",
+      "source_pointer": "sunscreen_removal_review.json#/messages/oil_use"
+    },
+    "oil_keep": {
+      "execution": "oil_by_label",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/oil_keep"
+    },
+    "rinse_keep": {
+      "execution": "rinse_by_label",
+      "change": "specified_method",
+      "source_pointer": "sunscreen_removal_review.json#/messages/rinse_keep"
+    },
+    "matched_keep": {
+      "execution": "condition_matched",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/matched_keep"
+    },
+    "resistant_keep": {
+      "execution": "follow_resistant_directions",
+      "change": "maintain",
+      "source_pointer": "sunscreen_removal_review.json#/messages/resistant_keep"
+    },
+    "special_check": {
+      "execution": "follow_specific_directions",
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/special_check"
+    },
+    "resistant_check": {
+      "execution": "follow_resistant_directions",
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/resistant_check"
+    },
+    "milk_check": {
+      "execution": null,
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/milk_check"
+    },
+    "foam_option": {
+      "execution": null,
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/foam_option"
+    },
+    "unknown_check": {
+      "execution": null,
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/unknown_check"
+    },
+    "unknown_water": {
+      "execution": null,
+      "change": "information_only",
+      "source_pointer": "sunscreen_removal_review.json#/messages/unknown_water"
+    }
+  },
+  "matched_execution": {
+    "foam_test": "current_label_matched_method",
+    "face_wash": "current_label_matched_method",
+    "plain_water": "rinse_by_label",
+    "oil_required": "oil_by_label",
+    "special": "follow_specific_directions",
+    "waterproof": "follow_resistant_directions",
+    "easywash": "current_label_matched_method",
+    "unspecified": "current_label_matched_method"
+  }
+}
