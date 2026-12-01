@@ -1,0 +1,48 @@
+{
+  "name": "무날씨 사용자 문맥 파일럿 48턴",
+  "rows": 48,
+  "corrected_authored_rows": 24,
+  "new_API_rows": 24,
+  "modes": {
+    "solution": 26,
+    "hold": 22
+  },
+  "splits": {
+    "train": 38,
+    "val_internal": 10
+  },
+  "new_API_stages": {
+    "first_visit": 8,
+    "answer_replaced": 8,
+    "return_visit": 8
+  },
+  "split_note": "기존 20/4 유지 + 새 API 사용자 8명 중 2명 전체를 검증으로 분리. 38/10이며 90/10이라고 주장하지 않음.",
+  "source_origin": "new_synthetic",
+  "human_review": "unreviewed",
+  "critic_status": "unreviewed",
+  "training_ready": false,
+  "production_enabled": false,
+  "training_executed": false,
+  "model_inference_executed": false,
+  "input_fields": [
+    "mode",
+    "confirmed_observations",
+    "product_evidence",
+    "rag_chunks",
+    "allowed_evidence_refs",
+    "distractor_refs",
+    "user_context"
+  ],
+  "limitations": [
+    "48행은 독립 학습 예제이며 한 요청의 48개 과거 턴이 아님.",
+    "기존 24는 직접 합성, 새 24 입력은 실제 개발 API와 원본 AFA/CPU 기본 검색 결과.",
+    "HTTP 생성 모델은 캡처용 모의 응답. 그 응답은 정답도 다음 요청의 과거 답변도 아님.",
+    "모든 교사 답변은 Codex가 작성한 미검수 초안. 별도 모델 검수·사람 승인·학습 미실행.",
+    "평탄 슬롯의 제품/회차 범위 손실과 기본 검색의 관련성 한계는 raw 및 flags에 남김.",
+    "의미 검수·AFA 담당자 확인 전 학습 투입하지 않음. 카탈로그 속성은 미검증 상태 유지."
+  ],
+  "files": {
+    "train.jsonl": "aac1b8e1af7ddfb877d319e54bf4cbe64c7567f5121279ad10c6a7205a73cc07",
+    "val.jsonl": "f2983e57760182105e90498b2b0b13ed83e7fcaae830c7db9272ddd8e67a12ed"
+  }
+}

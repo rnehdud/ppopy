@@ -55,12 +55,21 @@ def validate(path):
             request=ContextSLMRequest.model_validate(user)
             assert messages[:2]==build_user_context_messages(request),'training/API serializer skew'
             assert row['mode']==user['mode']
+            assert not any(k.startswith('product.') for k in user['confirmed_observations']),'product fact in observations'
             assert row['allowed_evidence_refs']==user['allowed_evidence_refs']
             assert row['distractor_refs']==user['distractor_refs']
             assert user['user_context']['data_kind']=='synthetic_test'
             assert user['user_context']['history_selection']['is_complete'] is False
             assert user['user_context']['history_selection']['truncated'] is False
             events={e['event_id']:e for e in user['user_context']['relevant_history']}
+            routine=user['user_context']['current_routine']
+            assert routine['entries'] and all(e['period'] in {'morning','evening','both'} and e['position']>0 for e in routine['entries'])
+            assert routine['source_event_id'] in events,'routine selection without source'
+            assert events[routine['source_event_id']]['payload']['entries']==routine['entries']
+            for e in events.values():
+                if e.get('payload',{}).get('variable_id')=='method.body_site' and e['payload'].get('value') in {'face','hands','arms'}:
+                    assert e['scope']['body_site']==e['payload']['value'],'body-site scope mismatch'
+            if number in {5,18}:assert all(s['body_site']=='arms' for s in user['user_context']['observation_scopes'])
             assert set(events)==set(user['user_context']['history_selection']['selected_event_ids'])
             for event in events.values():
                 for relation in ['supersedes_event_id','previous_event_id','follows_recommendation_id']:

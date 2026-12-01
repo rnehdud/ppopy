@@ -63,7 +63,7 @@ def _choice_event(record, turn, prior_turns, checkpoint):
 
 
 def project_user_context(core, records, current_record, pending_request, current_checkpoint, *,
-                         as_of, max_events=40, max_history_bytes=12000):
+                         as_of, max_events=40, max_history_bytes=12000, include_previous_displays=True):
     """Append-only projection: never derive or update any of the six core fields."""
     if max_events < 1 or max_history_bytes < 128:
         raise ValueError('Positive history budget required')
@@ -99,7 +99,7 @@ def project_user_context(core, records, current_record, pending_request, current
             # Only a past displayed result, never a performed/approved routine.
             response = turn.get('response', {})
             all_refs = {e['product_ref'] for e in _entries(checkpoint)}
-            if (response.get('status') in {'completed', 'held'} and response.get('message')
+            if (include_previous_displays and response.get('status') in {'completed', 'held'} and response.get('message')
                     and (same_review or all_refs <= allowed)):
                 events.append(dict(event_id=f"{record['id']}:display:{turn['revision']}",
                     recorded_at=_time(turn['at']), occurred_at=None,
@@ -133,6 +133,7 @@ def project_user_context(core, records, current_record, pending_request, current
             truncated=len(history) < len(events), selected_event_ids=[e['event_id'] for e in history],
             relation_closure_complete=True, omitted_history_does_not_mean_no_history=True,
             max_events=max_events, max_history_bytes=max_history_bytes,
+            previous_display_policy='included_as_past_display' if include_previous_displays else 'excluded_capture_only_no_teacher_leakage',
             selection_policy_version='authenticated-owner-exact-product-version-v1',
             observation_link_policy='no_inferred_ObservationSlot_mapping',
             answer_replacement_reason='unspecified_unless_explicitly_recorded'))
@@ -140,10 +141,13 @@ def project_user_context(core, records, current_record, pending_request, current
 
 class UserContextGenerator:
     """Retain the team's HTTP client, response parsing, limits and fallback."""
-    def __init__(self, delegate, provider):
+    def __init__(self, delegate, provider, *, token_counter=None, max_prompt_tokens=7168):
         if not isinstance(delegate, OpenAICompatSLMClient):
             raise ValueError('Context opt-in requires the existing OpenAI-Compatible client')
         self.delegate, self.provider = delegate, provider
+        if max_prompt_tokens < 1:
+            raise ValueError('Positive prompt token budget required')
+        self.token_counter, self.max_prompt_tokens = token_counter, max_prompt_tokens
         self.last_user_context_trace = None
 
     async def generate(self, core):
@@ -155,8 +159,14 @@ class UserContextGenerator:
         after = json.loads(messages[1]['content'])
         if {key: value for key, value in after.items() if key != 'user_context'} != before:
             raise ValueError('Context projection changed the existing model input')
+        prompt_tokens = self.token_counter(messages) if self.token_counter is not None else None
+        if prompt_tokens is not None and prompt_tokens > self.max_prompt_tokens:
+            # Never silently truncate the team's current facts or source evidence.
+            raise ValueError('context_token_budget_exceeded; original facts were not truncated')
         self.last_user_context_trace = dict(injected=True, input_fields=list(after),
             core_fields_unchanged=True, model_input=after, messages=messages,
+            prompt_tokens=prompt_tokens, prompt_token_limit=self.max_prompt_tokens,
+            token_budget_checked=prompt_tokens is not None,
             history_event_count=len(context['relevant_history']),
             input_sha256=hashlib.sha256(messages[1]['content'].encode()).hexdigest())
         result = await self.delegate.with_message_builder(lambda request: messages).generate(core)

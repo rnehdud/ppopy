@@ -112,7 +112,7 @@ def envelope(record):
 
 
 def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_hub_from_env,
-               generation_context_factory=None):
+               generation_context_factory=None, record_clock=time.time):
     store = Store(directory)
     app = FastAPI(title='Ppopy synthetic developer access', version=POLICY['schema_version'])
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost', '[::1]'])
@@ -169,7 +169,7 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
         if store.owner(token) != username:
             raise DevError(401, 'session_expired_or_invalid')
         session = hub._sessions[record['id']]
-        record.update(revision=expected + 1, updated_at=time.time(), checkpoint=checkpoint(session),
+        record.update(revision=expected + 1, updated_at=record_clock(), checkpoint=checkpoint(session),
                       response=response.model_dump(mode='json'))
         record['turns'].append({'revision': record['revision'], 'at': record['updated_at'],
                                 'input': request.model_dump(mode='json'), 'response': record['response'],
@@ -237,7 +237,7 @@ def create_app(directory=ROOT / 'outputs/slm-development', *, hub_factory=build_
                 except ValueError:
                     raise DevError(422, 'invalid_catalog_selection') from None
             session.doc = session.bridge.edit(session.doc, {'context.goal': payload.goal})
-            record = {'id': rid, 'created_at': time.time(), 'fixture': payload.fixture, 'goal': payload.goal,
+            record = {'id': rid, 'created_at': record_clock(), 'fixture': payload.fixture, 'goal': payload.goal,
                       'runtime_fingerprint': fingerprint, 'turns': []}
             return await execute(hub, capture, record, request, username, token, payload.request_key, wire, 0)
 

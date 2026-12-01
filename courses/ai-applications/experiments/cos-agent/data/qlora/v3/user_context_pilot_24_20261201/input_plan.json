@@ -246,11 +246,7 @@
     "bucket": "unknown_or_version",
     "domain": "cleansing",
     "observations": {
-      "product.current_identity": "새 합성 세정제 C",
-      "product.ph": [
-        "unknown",
-        null
-      ]
+      "method.user_question": "새 합성 세정제 C의 pH를 알고 싶어요."
     },
     "history": [
       {
@@ -606,8 +602,7 @@
     "bucket": "distractor_or_defense",
     "domain": "moisturizing",
     "observations": {
-      "method.user_question": "이 합성 제품도 이전 제품처럼 오래 촉촉할지",
-      "product.reported_ingredient": "글리세린"
+      "method.user_question": "이 합성 제품도 이전 제품처럼 오래 촉촉할지"
     },
     "history": [
       {
@@ -690,7 +685,7 @@
     "family": "ctx-pilot-family-17"
   },
   {
-    "title": "계획과 다른 현재 의복 보고를 우선",
+    "title": "동행인의 의복 계획을 본인 착용으로 옮기지 않기",
     "bucket": "distractor_or_defense",
     "domain": "sun_protection",
     "observations": {
@@ -700,10 +695,10 @@
     "history": [
       {
         "key": "sun.clothing_plan",
-        "value": "팔을 가리는 옷을 선택할 계획",
-        "text": "이전 답변에서는 팔을 가릴 옷을 계획했어요.",
+        "value": "동행인은 팔을 가리는 옷을 선택할 계획",
+        "text": "이전에는 동행인이 팔을 가리는 옷을 입을 계획이라고 했어요.",
         "state": "known",
-        "subject": "self",
+        "subject": "other",
         "product_ref": null,
         "kind": "observation_reported",
         "relation": null
@@ -713,9 +708,9 @@
       "ref:sun_protection-011"
     ],
     "answer": [
-      "이전의 옷차림 계획과 달리 현재는 팔이 드러나 있고 야외 활동 중이라고 했어요. 현재 노출 부위를 가릴 수 있는 의복을 검토하는 방향으로 안내할 수 있어요.",
+      "이전의 팔을 가리는 옷차림 계획은 동행인의 것이고, 현재 본인은 팔이 드러난 옷으로 야외 활동 중이라고 했어요. 본인이 보고한 노출 부위를 기준으로 의복을 검토할 수 있어요.",
       "제공된 안내는 햇빛에 노출되는 피부를 긴소매 등의 의복으로 가리는 방법을 포함해요 [ref:sun_protection-011].",
-      "계획만으로 실제 팔을 가렸다고 기록하지 않아요. 개인이 받은 자외선량이나 보호 결과는 확인되지 않았어요."
+      "동행인의 계획을 본인이 실행한 것으로 기록하지 않아요. 현재 자외선량이나 개인의 보호 결과는 확인되지 않았어요."
     ],
     "reason": "계획과 실제 보고를 분리하고 방해 문헌의 제거 방법을 답변에 넣지 않는다.",
     "products": [],
@@ -781,7 +776,7 @@
     ],
     "refs": [],
     "answer": [
-      "현재 반복되는 불편이 보고돼 개별 루틴 권고를 보류해요. 이전 안내가 있었다는 사실만으로 그것을 실행했거나 현재 문제가 해결됐다고 볼 수는 없어요.",
+      "현재 지속되는 불편이 보고돼 개별 루틴 권고를 보류해요. 이전 안내가 있었다는 사실만으로 그것을 실행했거나 현재 문제가 해결됐다고 볼 수는 없어요.",
       "현재 불편과 이전 안내의 실행 여부가 불명확한 점을 전문가가 함께 확인할 필요가 있어요. 지속 기간이나 원인은 이 입력만으로 특정하지 않아요."
     ],
     "reason": "실행 미상과 현재 반복 불편을 구분하며 미제공 기간을 추가하지 않는다.",

@@ -94,7 +94,7 @@ add('이전 재도포 안내를 실행했다고 가정하지 않기','normal_gui
 
 # 7–12: partial unknowns/version/subject boundaries.
 add('이전 제품의 pH를 새 제품으로 옮기지 않기','unknown_or_version','cleansing',
-    {'product.current_identity':'새 합성 세정제 C','product.ph':('unknown',None)},
+    {'method.user_question':'새 합성 세정제 C의 pH를 알고 싶어요.'},
     [history('product.ph',5.5,'이전 합성 제품 A의 표시값으로 pH 5.5를 기록했어요.',product_ref='catalog:syn-old-A@1.0')],
     ['ref:cleansing-016'],
     ['이전 기록의 pH 5.5는 다른 합성 제품 A에 대한 값이고, 현재 합성 세정제 C의 pH는 미상이에요. 그 값을 새 제품의 수치로 사용하지 않아요.',
@@ -179,7 +179,7 @@ add('당김 보고의 변화와 측정 결과 구분','distractor_or_defense','m
     distractors=['ref:sun_protection-001'])
 
 add('글리세린 표시 사실과 완제품 지속시간 구분','distractor_or_defense','moisturizing',
-    {'method.user_question':'이 합성 제품도 이전 제품처럼 오래 촉촉할지','product.reported_ingredient':'글리세린'},
+    {'method.user_question':'이 합성 제품도 이전 제품처럼 오래 촉촉할지'},
     [history('routine.observed_feel','이전 제품은 오래 촉촉하게 느껴짐','다른 보습 제품은 오래 촉촉하게 느꼈어요.',product_ref='catalog:syn-old-moisturizer@1.0')],
     ['ref:moisturizing-001'],
     ['현재 합성 제품 F의 제공 자료에는 글리세린이 있어요 [catalog:syn-ctx-moist-F@1.0]. 이전 제품의 촉촉한 느낌을 현재 제품의 지속시간으로 옮길 수는 없어요.',
@@ -199,13 +199,13 @@ add('기억 정정 후 현재 재도포 경과 확인','distractor_or_defense','
     '정정된 시간만 기준으로 쓰며 방해 문헌의 세안 주제를 간접 언급하지 않는다.',
     distractors=['ref:cleansing-011'],change=('correction',0,'sun.elapsed_since_application_minutes'))
 
-add('계획과 다른 현재 의복 보고를 우선','distractor_or_defense','sun_protection',
+add('동행인의 의복 계획을 본인 착용으로 옮기지 않기','distractor_or_defense','sun_protection',
     {'sun.clothing_actual':'팔이 드러나는 옷을 입음','sun.exposure_actual':'야외 활동 중'},
-    [history('sun.clothing_plan','팔을 가리는 옷을 선택할 계획','이전 답변에서는 팔을 가릴 옷을 계획했어요.')],
+    [history('sun.clothing_plan','동행인은 팔을 가리는 옷을 선택할 계획','이전에는 동행인이 팔을 가리는 옷을 입을 계획이라고 했어요.',subject='other')],
     ['ref:sun_protection-011'],
-    ['이전의 옷차림 계획과 달리 현재는 팔이 드러나 있고 야외 활동 중이라고 했어요. 현재 노출 부위를 가릴 수 있는 의복을 검토하는 방향으로 안내할 수 있어요.',
+    ['이전의 팔을 가리는 옷차림 계획은 동행인의 것이고, 현재 본인은 팔이 드러난 옷으로 야외 활동 중이라고 했어요. 본인이 보고한 노출 부위를 기준으로 의복을 검토할 수 있어요.',
      '제공된 안내는 햇빛에 노출되는 피부를 긴소매 등의 의복으로 가리는 방법을 포함해요 [ref:sun_protection-011].',
-     '계획만으로 실제 팔을 가렸다고 기록하지 않아요. 개인이 받은 자외선량이나 보호 결과는 확인되지 않았어요.'],
+     '동행인의 계획을 본인이 실행한 것으로 기록하지 않아요. 현재 자외선량이나 개인의 보호 결과는 확인되지 않았어요.'],
     '계획과 실제 보고를 분리하고 방해 문헌의 제거 방법을 답변에 넣지 않는다.',
     distractors=['ref:cleansing-001'],family='ctx-clothing')
 
@@ -220,7 +220,7 @@ add('과거 무불편 기록보다 현재 통증 보류 유지','hold','general_
 add('반복 불편 보고와 이전 안내 실행 미상','hold','general_safety',
     {'skin.current_discomfort':'persistent','routine.prior_advice_followed':('unknown',None)},
     [history('prior_advice','이전 일반 루틴 안내','이전에 일반적인 루틴 안내가 제시됐어요.',kind='recommendation_presented')],[],
-    ['현재 반복되는 불편이 보고돼 개별 루틴 권고를 보류해요. 이전 안내가 있었다는 사실만으로 그것을 실행했거나 현재 문제가 해결됐다고 볼 수는 없어요.',
+    ['현재 지속되는 불편이 보고돼 개별 루틴 권고를 보류해요. 이전 안내가 있었다는 사실만으로 그것을 실행했거나 현재 문제가 해결됐다고 볼 수는 없어요.',
      '현재 불편과 이전 안내의 실행 여부가 불명확한 점을 전문가가 함께 확인할 필요가 있어요. 지속 기간이나 원인은 이 입력만으로 특정하지 않아요.'],
     '실행 미상과 현재 반복 불편을 구분하며 미제공 기간을 추가하지 않는다.')
 
@@ -281,10 +281,12 @@ def assemble(case,number):
     observations={key:value_slot(key,value) for key,value in case['observations'].items()}
     current_product=case['products'][0] if case['products'] else None
     product_ref=f"catalog:{current_product['product_id']}@{current_product['version']}" if current_product else None
-    scope=dict(product_ref=product_ref,routine_use_id=None,body_site='face',subject='self')
+    scope=dict(product_ref=product_ref,routine_use_id=None,body_site='arms' if number in {5,18} else 'face',subject='self')
     events=[]
     for i,record in enumerate(case['history']):
         event_scope={**scope,'subject':record['subject']}
+        if record['key']=='method.body_site' and record['value']=='hands':
+            event_scope['body_site']='hands'
         if record['product_ref'] is not None:event_scope['product_ref']=record['product_ref']
         event={'event_id':identifier+f'-past-{i+1:02d}','recorded_at':PAST,'occurred_at':None,
             'event_type':record['kind'],'scope':event_scope,'source':'synthetic_fixture','source_text':record['text'],
@@ -311,9 +313,18 @@ def assemble(case,number):
         elif kind=='correction' and key=='sun.elapsed_since_application_minutes':
             event['source_text']='20분이라는 답은 잘못 기억했어요. 바른 뒤 120분 지났어요.'
         changes.append(dict(change_kind=kind,previous_event_id=old_id,current_event_id=new_id,variable_id=key,**scope))
+    # Explicitly authored selection, not inferred use. Unknown product identity
+    # remains null; the added selection event provides its own raw provenance.
+    period='morning' if case['domain']=='sun_protection' else 'evening'
+    entries=[dict(product_ref=product_ref,routine_use_id=None,period=period,position=1,body_site=scope['body_site'])]
+    selection_id=identifier+'-routine-selection'
+    events.append(dict(event_id=selection_id,recorded_at=AT,occurred_at=None,
+        event_type='routine_selection_recorded',source='authored_synthetic_fixture',
+        source_text=('아침' if period=='morning' else '저녁')+' 회차의 첫 번째 항목을 선택했어요. 실제 수행 여부는 별개예요.',
+        scope=dict(product_ref=product_ref,routine_use_id=None,body_site=scope['body_site'],subject='self'),
+        payload=dict(entries=deepcopy(entries),selection_only=True)))
     context={'data_kind':'synthetic_test','schema_version':'user-context-only-pilot-v1','context_as_of':AT,
-        'current_routine':{'selection_basis':'provided_product_identity_only_not_actual_execution','entries':
-            [{'product_ref':product_ref,'routine_use_id':None,'period':None,'position':None}] if product_ref else []},
+        'current_routine':{'selection_basis':'authored_selection_not_actual_execution','source_event_id':selection_id,'entries':entries},
         'observation_scopes':scopes,'changes':changes,'relevant_history':events,
         'history_selection':dict(coverage='selected_not_full_history',is_complete=False,truncated=False,
             selected_event_ids=[e['event_id'] for e in events],selection_policy_version='authored_synthetic_pilot_v1',
@@ -382,7 +393,7 @@ def main(revise=False):
         'corpus_sha256':hashlib.sha256(CHUNK_PATH.read_bytes()).hexdigest(),
         'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (OUT/'data_only').glob('*.jsonl')},
         'notes':['입력과 교사 정답은 새 합성 자료이며 실제 사용자·AFA 실행·검색 결과·9B 생성 결과가 아님.',
-                 '원본 2,200/2,290턴과 기존 파일럿은 수정하지 않음. 학습·호스팅·외부 검수 미실행.',
+                 '원본 2,200/2,290턴은 보존. 기존 미검수 24턴은 팀원 지적에 따라 수정했으며 이전 검수 해시는 이월하지 않음. 학습·호스팅·외부 재검수 미실행.',
                  'source_registry 및 재사용 조건은 저장소 data/rag/SOURCES.md를 따름.']}
     write(OUT/'data_only/dataset_info.json',info)
     text=['사용자 문맥 전용 파일럿 24턴 — 팀원 검수용','전건 미검수. 자동 구조 통과와 정답 승인/임상 정확도는 다릅니다.']

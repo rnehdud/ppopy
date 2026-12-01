@@ -167,3 +167,27 @@ python tools/verify_source_manifest.py
 
 raw 증빙: docs/development/user_context_addon_20261202/.
 가상 계정 DB·세션·비밀번호는 이 공유 자료에 포함하지 않습니다.
+
+9. 48턴 파일럿 후속 — feat/slm-context-pilot48 (2026-12-02)
+
+이전 절의 4계정/22턴 결과는 이전 실행입니다. 새 raw와 재현 안내는
+courses/ai-applications/experiments/cos-agent/data/qlora/v3/user_context_pilot_48_20261202/README.txt에 있습니다.
+
+- 기존 24턴의 팀원 지적을 수정하고 실제 개발 API로 수집한 새24 입력을 추가했습니다.
+- 새 시뮬레이터는 python -m tools.slm_context_pilot_simulator --out outputs/새폴더 입니다.
+- 8계정에서 첫 방문·답 재선택·재방문을 실행하고 4개 goal과 현재 카탈로그의 1~2제품을 사용합니다.
+- 명시적 합성 record_clock만 주입합니다. 인증 TTL/실사용 시각을 변경하거나 AFA 알고리즘을 고치지 않습니다.
+- 실제 Qwen 모델을 호출하지 않습니다. 캡처용 모의 출력은 미래 입력/교사 답변에 재사용하지 않습니다.
+- opt-in CLI는 --max-history-events 12 / --max-history-bytes 6000을 기본으로 노출합니다.
+  Python create_app의 기존 기본값40/12000과 기본 개발 API는 보존합니다.
+- 선택적으로 --tokenizer-path <로컬 Qwen3.5-9B snapshot> --max-prompt-tokens 7168을 지정합니다.
+  native template thinking=false로 실제 토큰 수를 세고 초과 요청을 모델 호출 전에 거절합니다.
+  모델 다운로드나 호스팅 시작은 하지 않습니다. tokenizer가 없으면 정확한 토큰 검사를 했다고 표시하지 않습니다.
+- 8192 서버를 가정할 때 입력7168+출력1024 예산입니다. 실제 서버 한도/출력 max_tokens/template은 운영자가 맞춰야 합니다.
+- 입력 초과 시 current 사실·문헌을 임의로 자르지 않습니다. 현재 개발 API는 invalid_turn_state(400)로 거절하므로
+  자동 요약/재시도가 필요하면 별도 설계해야 합니다.
+- 현재48의 최대 입력5632 / 정답 포함5767토큰입니다. 48은 독립 예제 수이고 한 요청의 대화48턴이 아닙니다.
+- 전건 미검수입니다. 원래 AFA의 제품별 flat 요약 범위 손실과 CPU 기본 검색 관련성 한계도 raw/flags에 남겼습니다.
+  제품 불편감 원문과 현재 mode/flat 값이 맞지 않는 사례는 AFA 담당자의 확인 전 학습 승인 자료가 아닙니다.
+- 이번 root tests/slm_dev는35 passed/3 failed(위 Windows권한 기존문제), 관련 cos-agent검사는35 passed입니다.
+  새 검사5개는 root35통과에 포함되며 독립 모델 Critic/사람 승인으로 해석하지 않습니다.
