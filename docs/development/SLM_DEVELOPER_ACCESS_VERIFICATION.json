@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-01",
+  "timezone": "Asia/Seoul",
+  "base_commit": "faa34ab",
+  "branch": "codex/slm-developer-access-20261201",
+  "scope": "synthetic developer registration/login, persistent AFA/RAG/SLM history and CLI export",
+  "tests": {
+    "passed": 114,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "8466f3d8b6e8aba94341226bb3a431457428c44f0fee7ebe30e33e07e6b31403",
+    "command": "uv run --locked --project courses/ai-applications/experiments/cos-agent python -m pytest -q tests/slm_dev tests/control_plane_preview courses/ai-applications/experiments/cos-agent/tests/test_control_plane_api.py courses/ai-applications/experiments/cos-agent/tests/test_control_plane_v3.py courses/ai-applications/experiments/cos-agent/tests/test_v3_contracts.py courses/ai-applications/experiments/cos-agent/tests/test_slm_client.py"
+  },
+  "python": "3.13.12 (locked project environment)",
+  "kb_structure": {
+    "passed": 95,
+    "failed": 0
+  },
+  "original_source_manifest": {
+    "matched": 27,
+    "failed": 0
+  },
+  "live_loopback_cli": {
+    "register_login_demo_history_export": true,
+    "cross_account_read_denied": true,
+    "restart_preserves_exact_result": true,
+    "readback_model_calls": 0,
+    "idempotent_demo_model_calls_total": 1,
+    "model_provider": "local HTTP test double, not a trained model"
+  },
+  "limits": [
+    "Synthetic data only; user explicitly confirmed no actual member history is required",
+    "No production DB/OAuth/decryption or cloud deployment",
+    "No model training or Qwen quality evaluation",
+    "Original five frozen acceptance discrepancies unchanged",
+    "Starlette/httpx test client deprecation warning remains"
+  ],
+  "files": {
+    "tools/slm_dev.py": "fba05d16603b1f73dec78b95dc5834bc13fee0b9fd77cd188f5bf3b272479419",
+    "tools/slm_dev_server.py": "4d164af0c63ff1ff8eaded41f00831341107492029f25e56f6c259cbe1ec7583",
+    "tools/slm_dev_store.py": "168635d737ec3ce478e4b6289b78f0ea8010b96d1e2d5d55f6c5dd449a6a4d8b",
+    "skin_engine/config/slm_development.json": "5ea905bdc049e667bf69d138c156b8ec19ec2e6d80f0a8addd534ef8df2d35bd",
+    "tests/slm_dev/test_access.py": "34a9887f052b3c4999736ce996884a7a667785812acb073e1e77363645d0c228",
+    "tests/slm_dev/test_cli.py": "02a5cae3d531bdf2f31d57d0dd1faa366873edb1f04625097ed1693a803f604e",
+    "docs/development/SLM_DEVELOPER_ACCESS.md": "68d7325e36bd29fc531920d272cea7b34581beffcb68cfeae4125eb32cc54332"
+  }
+}
