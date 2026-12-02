@@ -177,7 +177,7 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
     try:
         callback_server=LoginHTTPServer(('127.0.0.1',8765),Handler)
     except OSError:
-        raise ValueError('PC login callback unavailable at 127.0.0.1:8765. '
+        raise ApiError(None,'PC login callback unavailable at 127.0.0.1:8765. '
                          'Close the application using that port and retry. '
                          'No browser was opened and no API request was sent.') from None
     with callback_server as server:

@@ -175,3 +175,20 @@ def test_callback_server_rejects_second_listener():
             with LoginHTTPServer(first.server_address,BaseHTTPRequestHandler):pass
         if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
             assert first.socket.getsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE)==1
+
+
+def test_cli_displays_safe_port_conflict_diagnostic(monkeypatch,tmp_path,capsys):
+    from types import SimpleNamespace
+    import tools.poppy_browser_login as module
+    import tools.poppy_credentials as credentials
+    from tools.poppy_cloud import main
+    file=tmp_path/'profile.json';file.write_text(json.dumps(candidate()))
+    calls=[]
+    monkeypatch.setattr(credentials,'SessionVault',lambda origin:SimpleNamespace(save=lambda receipt:calls.append('save')))
+    def occupied(*args):raise OSError('private system diagnostic')
+    monkeypatch.setattr(module,'LoginHTTPServer',occupied)
+    assert main(['--url','https://api.example.test','login','--profile',str(file)])==1
+    output=capsys.readouterr()
+    assert '127.0.0.1:8765' in output.err
+    assert 'No browser was opened and no API request was sent' in output.err
+    assert 'private system diagnostic' not in output.err and not output.out and calls==[]
