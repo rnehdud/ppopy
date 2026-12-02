@@ -608,7 +608,7 @@ class ControlPlaneV3:
                 latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
                 miss_reason = "선택한 Tier 2 문헌 범위에서 질문에 해당하는 확인 가능한 근거를 찾지 못했습니다."
                 trace = TurnTrace(
-                    request_id=request.request_id,
+                    request_id=session.request_id,
                     turn_index=session.turn_index,
                     nlu_skipped_fast_path=nlu_skipped,
                     afa_decision=AFAStepDecision(
@@ -623,7 +623,7 @@ class ControlPlaneV3:
                     latency_ms=latency_ms,
                 )
                 return RuntimeTurnResponseV3(
-                    request_id=request.request_id,
+                    request_id=session.request_id,
                     status="held",
                     message=(
                         "### 개별 권고 보류 안내\n"
