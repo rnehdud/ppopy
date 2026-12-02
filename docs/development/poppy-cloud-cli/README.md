@@ -1,0 +1,63 @@
+# 뽀피 AWS 사용자 API CLI — 개발 후보
+
+건일의 `docs/aws-cli-backend-handoff` / `06b03e0` 요구사항에 대응하는 작업이다. 기존 `tools/slm_dev.py`의 가상 계정·SQLite 모드는 그대로다. 새 CLI는 HTTPS 사용자 API에 요청하며 IAM/SSH/DB 비밀번호를 사용하지 않는다.
+
+**아직 완료 배포가 아니다.** 기본 PC 로그인 프로필은 OFF이며, AWS CLI 전용 로그인·본인 확인 경로는 서버 배포 전이다. 로컬 HTTP, 합성 Google 서명, 별도 PostgreSQL 시험을 실제 Google/AWS 로그인 성공으로 계산하지 않는다. Windows 실기기·라즈베리파이 설치도 아직 검증하지 않았다.
+
+## PC 사용 흐름
+
+배포 담당자가 해당 AWS 환경과 정확한 고지 버전을 검증한 뒤 활성화 프로필을 제공해야 한다. 고지 버전을 임의로 채우거나 `enabled`만 켜지 않는다.
+
+```powershell
+python -m pip install -r requirements-cloud-cli.txt
+$PoppyApi = "https://담당자가-확인한-API-호스트"
+python -m tools.poppy_cloud --url $PoppyApi login
+python -m tools.poppy_cloud --url $PoppyApi whoami
+python -m tools.poppy_cloud --url $PoppyApi portfolio
+python -m tools.poppy_cloud --url $PoppyApi history
+python -m tools.poppy_cloud --url $PoppyApi logout
+```
+
+`login`은 PC 기본 브라우저를 열어 고지·연령 확인을 사용자가 직접 선택하고 Google 계정을 확인한다. 같은 Google 계정으로 두 번째 연결 승인을 완료하면 AWS가 원래 계정 식별·인증 코드 1회 사용·암호화된 provider grant 저장을 처리한다. CLI는 Windows Credential Manager / macOS Keychain / Linux Secret Service에 앱 세션을 보관한다. 평문 파일 fallback은 없다. Linux에서 Secret Service가 없는 환경은 실패하며 미러 전용 저장/자동시작은 별도 작업이다.
+
+Google OAuth에는 `http://127.0.0.1:8765`를 JavaScript 원본과 리디렉션 URI로 등록했다(운영자의 실행 시점 승인 후 콘솔 저장 완료). 이 주소는 PC가 인증 결과를 받는 로컬 콜백이며, 데이터 조회 서버가 로컬이라는 뜻이 아니다. provider secret은 CLI에 제공하지 않는다. 등록 전파와 실제 Google 로그인은 별도 검증 대상이다.
+
+`session`은 기존 API의 활성 세션 영수증이다. `whoami`는 별도 신규 API에서 서버가 인증한 `account_ref`와 만료 시각을 받는다. 표시용 이메일이나 이름을 추정하지 않는다. 자동 refresh API는 없다. 만료 후 브라우저로 다시 로그인한다. Google refresh grant는 서버의 기존 계정 연결/해제용 암호화 저장에 남고 CLI에는 전달되지 않는다. `logout`은 서버의 `revoked=true`를 확인한 뒤 로컬 보관 세션을 지운다. 응답을 잃으면 성공으로 표시하거나 자동 재전송하지 않는다.
+
+## 앱과 같은 요청 보내기
+
+```powershell
+python -m tools.poppy_cloud --url $PoppyApi api search-catalog --json search.json
+python -m tools.poppy_cloud --url $PoppyApi save-portfolio --json portfolio-save.json
+python -m tools.poppy_cloud --url $PoppyApi read --json read.json
+python -m tools.poppy_cloud --url $PoppyApi intake --json answer.json
+python -m tools.poppy_cloud --url $PoppyApi show "sha256:서버가-반환한-64자리값"
+```
+
+카탈로그 검색 예시:
+
+```json
+{"version":"1.0.0-public-catalog-search-20261021","query":"제품명","include_ingredients":true}
+```
+
+서버 문진/회차 조회 예시:
+
+```json
+{"command":"session","operation_ref":"sha256:서버가-반환한-값"}
+```
+
+`read`와 `intake`에만 `version=poppy-kb-member-v1`을 넣는다. 나머지 payload는 그대로 전달한다. 답변의 `path`·`value`·`step`, 제품 ID·일정, 저장의 `expected_revision`, 시작의 `request_id`는 현재 서버 응답과 앱 계약에서 가져온다. 자동 답변 생성·미확인 관찰 생성·revision 덮어쓰기·재시도는 하지 않는다. 제품 수정/삭제는 별도 가상 API가 아니라 현재 portfolio를 읽고 명시적으로 수정한 뒤 같은 PUT API로 저장한다. 주간 일정 보존을 위해 앱과 같은 `Accept: application/json; portfolio=1.3.0`을 사용한다.
+
+`api`의 선택 가능 목록은 `--help`와 `skin_engine/config/poppy_cloud_client.json`에서 확인한다. 카탈로그 검색(`products/search`)과 외부 후보 검색(`products/web-candidates`)을 구분한다. 외부 검색·실제 사용기록·동의 변경은 각 앱 계약에 필요한 명시적 입력을 제공해야 한다. 계정 탈퇴는 이 CLI에 노출하지 않았다.
+
+## JSON과 검증 상태
+
+기본 출력은 읽을 수 있는 JSON이다. stdout에 본인 데이터가 나타날 수 있으므로 공개 로그/채팅에 그대로 붙이지 않는다. POSIX의 `--output`은 새 파일만 원자적으로 만들며 0600을 적용한다. **Windows의 보호된 JSON 파일 내보내기는 아직 미지원**으로 명시적으로 거절한다. PowerShell 리디렉션의 ACL을 검증했다고 주장하지 않는다.
+
+`FUNCTIONAL_PARITY.csv`는 요청된 24개 항목의 대응 초안이다. 모든 AWS 검증 칸은 아직 `NOT_VERIFIED`다. 기존 앱/API의 기능을 분리해 연결하며 최신 RAG 문맥 패치를 자동 적용하거나 GPU 호출·Qwen 품질을 검증했다고 표시하지 않는다. 미러는 별도 승인된 읽기 권한만 가지며 PC 개발 CLI의 쓰기 권한을 상속하지 않는다.
+
+```powershell
+python -m pytest -q tests/test_poppy_cloud.py tests/test_poppy_credentials.py tests/test_poppy_browser_login.py
+```
+
+검증 순서: 실제 PC 로그인 → 본인 확인 → 제품/루틴 읽기 → 제품 추가 → 서버 질문/답변 → 명시적 저장 → 재접속/재조회 → 시험 제품 제거 → 로그아웃 → 이전 세션 거절. 두 합성 시험 계정의 격리, 만료/재인증, 중복·오래된 revision·응답 유실을 별도로 확인한다. 원문 증빙은 인증 헤더·코드·토큰·개인 식별값을 제거한 합성 데이터만 공유한다.
