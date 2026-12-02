@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically refresh ppopy daily briefing before 30m TTL expires
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=20min
+Unit=ppopy-daily-refresh.service
+
+[Install]
+WantedBy=timers.target

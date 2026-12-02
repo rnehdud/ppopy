@@ -1,4 +1,4 @@
-// A strict display projection: never retain debug fields or calendar event text.
+// Strict display projections: never retain debug fields or leak raw calendar events into recommendations.
 const text = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const number = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const array = v => Array.isArray(v) ? v : [];
@@ -40,18 +40,52 @@ export function project(data, userId, now = Date.now()) {
   };
 }
 
+export function projectCalendar(data, userId) {
+  if (!data || data.user_id !== userId || data.mode !== 'development_preview' ||
+      !['google_calendar', 'synthetic_calendar'].includes(data.source) ||
+      !['known', 'unknown'].includes(data.status)) throw new Error('invalid_contract');
+  const validEvents = array(data.events)
+    .map(v => ({
+      title: text(v?.title || '제목 없음', 160),
+      start: text(v?.start, 64),
+      end: text(v?.end, 64),
+      startMs: Date.parse(v?.start),
+      endMs: Date.parse(v?.end),
+    }))
+    .filter(v => Number.isFinite(v.startMs) && Number.isFinite(v.endMs) && v.endMs > v.startMs)
+    .sort((a, b) => a.startMs - b.startMs);
+  const visibleLimit = 8;
+  return {
+    status: data.status,
+    source: data.source,
+    configured: Boolean(data.configured),
+    connected: Boolean(data.connected),
+    date: text(data.date, 20),
+    events: validEvents.slice(0, visibleLimit).map(({title, start, end}) => ({title, start, end})),
+    extraCount: Math.max(0, validEvents.length - visibleLimit),
+  };
+}
+
 export function settings(config = {}) {
   // API keys belong in a local runtime object, never in URLs or browser storage.
   return {userId:text(config.userId || 'default',120),
     apiKey:text(config.apiKey,4096),pollMs:Math.min(900000,Math.max(300000,Number(config.pollMs)||600000))};
 }
 
-export async function getLatest(config, {fetcher = fetch, signal} = {}) {
+async function fetchProactiveJson(path, config, {fetcher = fetch, signal} = {}) {
   const headers = {Accept:'application/json'};
   if (config.apiKey) headers['X-Ppopy-Proactive-Key'] = config.apiKey;
-  const response = await fetcher(`/proactive/mirror/latest?user_id=${encodeURIComponent(config.userId)}`, {
+  const response = await fetcher(`${path}?user_id=${encodeURIComponent(config.userId)}`, {
     method:'GET',headers,cache:'no-store',credentials:'same-origin',signal,
   });
   if (!response.ok) throw new Error(response.status === 401 ? 'unauthorized' : 'network');
   return response.json();
+}
+
+export async function getLatest(config, options) {
+  return fetchProactiveJson('/proactive/mirror/latest', config, options);
+}
+
+export async function getCalendar(config, options) {
+  return fetchProactiveJson('/proactive/mirror/calendar', config, options);
 }

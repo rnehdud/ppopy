@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {project,settings,getLatest} from './model.mjs';
-import {fixture} from './fixtures.mjs';
+import {project,projectCalendar,settings,getLatest,getCalendar} from './model.mjs';
+import {fixture,calendarFixture} from './fixtures.mjs';
 
 test('ready preserves pre_event timing and strips debug/raw calendar fields',()=>{
   const raw=fixture('ready');raw.slm_debug={prompt:'PRIVATE'};raw.schedule_signal.title='PRIVATE';
@@ -41,4 +41,25 @@ test('transport is exclusively GET with optional key header, never key in URL',a
 });
 test('401 is distinct from network errors',async()=>{
   await assert.rejects(()=>getLatest(settings(),{fetcher:async()=>({ok:false,status:401})}),/unauthorized/);
+});
+test('projectCalendar validates user, sorts chronological events, and limits extra events',()=>{
+  const cal=projectCalendar(calendarFixture('ready'),'default');
+  assert.equal(cal.status,'known');assert.equal(cal.events.length,2);
+  assert.equal(cal.extraCount,0);
+  assert.throws(()=>projectCalendar(calendarFixture('ready'),'other'));
+  const many={...calendarFixture('ready'),events:Array.from({length:10},(_,i)=>({
+    title:`Event ${9-i}`,
+    start:`2026-12-03T${String(19-i).padStart(2,'0')}:00:00+09:00`,
+    end:`2026-12-03T${String(20-i).padStart(2,'0')}:00:00+09:00`,
+  }))};
+  const trimmed=projectCalendar(many,'default');
+  assert.equal(trimmed.events.length,8);assert.equal(trimmed.extraCount,2);
+  assert.equal(trimmed.events[0].title,'Event 0');
+});
+test('getCalendar uses GET /proactive/mirror/calendar with key header',async()=>{
+  let request;
+  await getCalendar(settings({userId:'u1',apiKey:'k1'}),{fetcher:async(...args)=>{request=args;return {ok:true,json:async()=>({})};}});
+  assert.equal(request[0],'/proactive/mirror/calendar?user_id=u1');
+  assert.equal(request[1].method,'GET');
+  assert.equal(request[1].headers['X-Ppopy-Proactive-Key'],'k1');
 });

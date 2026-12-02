@@ -35,7 +35,7 @@ def test_api_schema_is_unchanged():
         '/preview/auth/google/login', '/preview/auth/google/callback',
         '/preview/auth/google/disconnect', '/preview/daily/recommendation', '/preview/daily/cache',
         '/preview/daily/presets', '/preview/daily/preset',
-        '/proactive/run', '/proactive/mirror/latest',
+        '/proactive/run', '/proactive/mirror/latest', '/proactive/mirror/calendar',
     }
     client = TestClient(create_app(ControlPlaneV3()))
     for path in ('/', '/client.mjs', '/app.mjs', '/style.css'):

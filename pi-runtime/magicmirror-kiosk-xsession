@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -u
+
+export LANG=ko_KR.UTF-8
+export LC_ALL=ko_KR.UTF-8
+
+MM_ROTATE="right"
+if [[ -f /etc/magicmirror-display.conf ]]; then
+	# shellcheck disable=SC1091
+	source /etc/magicmirror-display.conf
+fi
+
+xset s off -dpms s noblank || true
+
+if command -v unclutter >/dev/null 2>&1; then
+	unclutter -idle 0.1 -root &
+fi
+
+OUTPUT="$(xrandr | awk '/ connected/{print $1; exit}')"
+if [[ -n "${OUTPUT}" ]]; then
+	BEST_MODE="$(xrandr | awk -v out="${OUTPUT}" '
+		$1 == out && $2 == "connected" { in_out=1; next }
+		in_out && /^[^ ]/ { exit }
+		in_out && /^[ ]+[0-9]+x[0-9]+[ ]+/ {
+			mode=$1
+			if (mode ~ /i$/) next
+			split(mode, d, "x")
+			area = d[1] * d[2]
+			if (area > max_area) {
+				max_area = area
+				best = mode
+			}
+		}
+		END { print best }
+	')"
+	APPLIED=0
+	if [[ -n "${BEST_MODE}" ]]; then
+		for rate in 60 59.95 59.94 50; do
+			if xrandr --output "${OUTPUT}" --mode "${BEST_MODE}" --rate "${rate}" --rotate "${MM_ROTATE}" 2>/dev/null; then
+				APPLIED=1
+				break
+			fi
+		done
+	fi
+	if [[ ${APPLIED} -eq 0 ]]; then
+		xrandr --output "${OUTPUT}" --auto --rotate "${MM_ROTATE}" || true
+	fi
+	sleep 1
+fi
+
+DIMS="$(xrandr | sed -n 's/.*current \([0-9]*\) x \([0-9]*\).*/\1,\2/p' | head -n 1)"
+DIMS="${DIMS:-1920,1080}"
+
+exec /usr/bin/chromium \
+	--lang=ko \
+	--kiosk \
+	--start-fullscreen \
+	--window-size="${DIMS}" \
+	--window-position=0,0 \
+	--noerrdialogs \
+	--disable-infobars \
+	--no-first-run \
+	"file:///opt/ppopy-loader.html"

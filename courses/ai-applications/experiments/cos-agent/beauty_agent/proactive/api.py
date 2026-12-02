@@ -1,11 +1,13 @@
 """Add daily endpoints before the preview's static file mount."""
 
+from datetime import datetime
 import os
 from pathlib import Path
 import secrets
 from typing import Literal
 from urllib.parse import urlsplit
 import uuid
+from zoneinfo import ZoneInfo
 
 from fastapi import Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -14,7 +16,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .cache import SQLiteDailyCache
 from .calendar import GoogleCalendarOAuthProvider, StaticCalendarProvider
-from .contracts import DailyRecommendationResponse, MirrorDisplayResponse, RoutineSnapshot
+from .contracts import (
+    DailyRecommendationResponse,
+    MirrorCalendarResponse,
+    MirrorDisplayResponse,
+    RoutineSnapshot,
+)
 from .presets import list_presets, seed_preset_session
 from .service import ContextChanged, ProactiveDailyService
 from .token_store import SQLiteTokenStore
@@ -246,4 +253,25 @@ def install_daily_routes(app, hub, service=None, *, catalog=None):
         if (auth_error := check_proactive_key(request)) is not None:
             return auth_error
         result = daily().get_mirror_latest(user_id=user_id)
+        return JSONResponse(result.model_dump(mode="json"), headers={"Cache-Control": "no-store"})
+
+    @app.get("/proactive/mirror/calendar", response_model=MirrorCalendarResponse)
+    async def mirror_calendar(
+        request: Request, user_id: str = Query(default="default", min_length=1, max_length=120),
+    ):
+        if (auth_error := check_proactive_key(request)) is not None:
+            return auth_error
+        svc = daily()
+        day = svc.clock().astimezone(ZoneInfo("Asia/Seoul")).date()
+        oauth_status = svc.calendar.status(user_id=user_id)
+        snap = await svc.calendar.snapshot(day, user_id=user_id)
+        result = MirrorCalendarResponse(
+            user_id=user_id,
+            date=day,
+            source=snap.source,
+            status=snap.status,
+            configured=bool(oauth_status.get("configured", False)),
+            connected=bool(oauth_status.get("connected", False)),
+            events=list(snap.events),
+        )
         return JSONResponse(result.model_dump(mode="json"), headers={"Cache-Control": "no-store"})

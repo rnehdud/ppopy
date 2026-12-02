@@ -1,4 +1,4 @@
-import {project,settings,getLatest,slots,slotNames} from './model.mjs';
+import {project,projectCalendar,settings,getLatest,getCalendar,slots,slotNames} from './model.mjs';
 
 const byId = id => document.getElementById(id);
 function el(tag, cls, value) {
@@ -9,6 +9,7 @@ function el(tag, cls, value) {
 }
 const main = byId('display');
 const weatherBox = byId('weather');
+const calendarBox = byId('calendar');
 let current = null;
 // Optional ignored, local deployment config. No credentials are stored in a URL/storage.
 let localConfig = {};
@@ -20,6 +21,60 @@ const isDemo = ['ready','held','empty'].includes(demo);
 const isDev = isDemo || params.get('dev') === '1';
 byId('demo-controls').hidden = !isDev;
 byId('refresh').hidden = !isDev;
+
+function formatTimeRange(startIso, endIso) {
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  const seoulOpts = {timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false};
+  const sTime = start.toLocaleTimeString('ko-KR', seoulOpts);
+  const eTime = end.toLocaleTimeString('ko-KR', seoulOpts);
+  const diffHours = (end.getTime() - start.getTime()) / 3600000;
+  if (sTime === '00:00' && eTime === '00:00' && diffHours >= 23 && Math.round(diffHours) % 24 === 0) {
+    return '종일';
+  }
+  return `${sTime} – ${eTime}`;
+}
+
+function drawCalendar(view) {
+  calendarBox.replaceChildren();
+  const head = el('div','calendar-head');
+  const titleWrap = el('div','calendar-title');
+  titleWrap.append(el('div','eyebrow','GOOGLE CALENDAR · 오늘 일정'));
+  if (view.date) titleWrap.append(el('span','calendar-date',view.date));
+  head.append(titleWrap);
+
+  const isLiveGoogle = view.source === 'google_calendar' && view.status === 'known';
+  const badgeText = view.status === 'error' ? '일정 조회 실패'
+    : isLiveGoogle ? `Google Calendar 연동 · ${view.events.length + view.extraCount}건`
+    : view.source === 'synthetic_calendar' && view.status === 'known' ? `합성 일정 · ${view.events.length + view.extraCount}건`
+    : view.connected ? '토큰 만료 또는 조회 실패' : 'Google Calendar 미연동';
+  const badgeCls = (isLiveGoogle || (view.source === 'synthetic_calendar' && view.status === 'known'))
+    ? 'calendar-status' : 'calendar-status warn';
+  head.append(el('span',badgeCls,badgeText));
+  calendarBox.append(head);
+
+  if (view.status !== 'known') {
+    const msg = view.status === 'error' ? '캘린더 API 연결을 확인해 주세요.'
+      : view.connected ? '오늘 일정을 불러오지 못했어요. OAuth 연결을 확인해 주세요.'
+      : 'Google Calendar가 아직 연결되지 않았어요.';
+    calendarBox.append(el('p','calendar-empty',msg));
+    return;
+  }
+  if (!view.events.length) {
+    calendarBox.append(el('p','calendar-empty','오늘 등록된 일정이 없어요.'));
+    return;
+  }
+  const list = el('ul','calendar-list');
+  view.events.forEach(ev => {
+    const item = el('li','calendar-item');
+    item.append(el('span','cal-time',formatTimeRange(ev.start, ev.end)), el('span','cal-name',ev.title));
+    list.append(item);
+  });
+  calendarBox.append(list);
+  if (view.extraCount > 0) {
+    calendarBox.append(el('p','calendar-empty',`외 ${view.extraCount}개 일정이 더 있어요.`));
+  }
+}
 
 function draw(view) {
   current = view;
@@ -74,11 +129,32 @@ async function refresh() {
   if(inFlight) return;
   inFlight=true;byId('refresh').disabled=true;
   try {
-    const raw = isDemo ? (await import('./fixtures.mjs')).fixture(demo) : await getLatest(config,{signal:AbortSignal.timeout(15000)});
-    draw(project(raw,config.userId));
-    byId('connection').textContent=isDemo?'합성 화면 · 실제 데이터 아님':'미러 API 연결됨';
+    if (isDemo) {
+      const mod = await import('./fixtures.mjs');
+      draw(project(mod.fixture(demo),config.userId));
+      drawCalendar(projectCalendar(mod.calendarFixture(demo),config.userId));
+      byId('connection').textContent='합성 화면 · 실제 데이터 아님';
+      return;
+    }
+    const [latestRes, calRes] = await Promise.allSettled([
+      getLatest(config,{signal:AbortSignal.timeout(15000)}),
+      getCalendar(config,{signal:AbortSignal.timeout(15000)}),
+    ]);
+    if (latestRes.status === 'fulfilled') {
+      draw(project(latestRes.value,config.userId));
+      byId('connection').textContent='미러 API 연결됨';
+    } else {
+      draw({status:'error',reason:latestRes.reason?.message==='unauthorized'?'인증 설정을 확인해 주세요.':'서버 연결 또는 응답 형식을 확인해 주세요.'});
+      byId('connection').textContent='연결 확인 필요';
+    }
+    if (calRes.status === 'fulfilled') {
+      drawCalendar(projectCalendar(calRes.value,config.userId));
+    } else {
+      drawCalendar({status:'error',source:'google_calendar',configured:false,connected:false,date:'',events:[],extraCount:0});
+    }
   } catch(error) {
     draw({status:'error',reason:error.message==='unauthorized'?'인증 설정을 확인해 주세요.':'서버 연결 또는 응답 형식을 확인해 주세요.'});
+    drawCalendar({status:'error',source:'google_calendar',configured:false,connected:false,date:'',events:[],extraCount:0});
     byId('connection').textContent='연결 확인 필요';
   } finally {inFlight=false;byId('refresh').disabled=false;}
 }

@@ -1,0 +1,16 @@
+[Unit]
+Description=ppopy Proactive Smart Mirror Preview Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dietpi
+WorkingDirectory=/opt/ppopy
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/ppopy/.venv/bin/python /opt/ppopy/tools/control_plane_preview.py --port 4188
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

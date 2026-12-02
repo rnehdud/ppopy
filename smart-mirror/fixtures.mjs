@@ -12,3 +12,20 @@ export function fixture(status) {
     evidence_refs:['ref:moisturizing-010'],
   };
 }
+
+export function calendarFixture(status) {
+  const known = status !== 'empty';
+  return {
+    mode:'development_preview',
+    user_id:'default',
+    date:'2026-12-03',
+    source:'synthetic_calendar',
+    status:known ? 'known' : 'unknown',
+    configured:false,
+    connected:false,
+    events:known ? [
+      {title:'합성 예시 · 오전 팀 스탠드업',start:'2026-12-03T09:30:00+09:00',end:'2026-12-03T10:00:00+09:00'},
+      {title:'합성 예시 · 한강 러닝',start:'2026-12-03T14:00:00+09:00',end:'2026-12-03T15:00:00+09:00'},
+    ] : [],
+  };
+}

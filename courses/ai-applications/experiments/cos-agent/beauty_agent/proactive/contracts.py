@@ -146,6 +146,19 @@ class MirrorDisplayResponse(Record):
     expires_at: datetime | None = None
 
 
+class MirrorCalendarResponse(Record):
+    """Read-only calendar widget payload for verifying live Google Calendar integration."""
+
+    mode: Literal["development_preview"] = "development_preview"
+    user_id: str = Field(min_length=1, max_length=120)
+    date: date
+    source: Literal["google_calendar", "synthetic_calendar"]
+    status: Literal["known", "unknown"]
+    configured: bool
+    connected: bool
+    events: list[CalendarEventSummary] = Field(default_factory=list, max_length=100)
+
+
 class DailySLMDebug(Record):
     """Read-only snapshot of upstream Solution SLM output and Daily SLM inputs."""
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh ppopy daily proactive mirror briefing cache
+After=ppopy-mirror.service network-online.target
+Requires=ppopy-mirror.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ppopy-refresh-daily.sh
