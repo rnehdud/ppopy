@@ -1,0 +1,17 @@
+{
+  "version": "poppy-mirror-client-v1",
+  "enabled": false,
+  "display_version": "poppy-mirror-display-v1",
+  "verification_uri": "ppopy://mirror/connect",
+  "request_timeout_seconds": 15,
+  "max_response_bytes": 8192,
+  "display_interval_seconds": 15,
+  "display_stale_seconds": 20,
+  "loopback_port": 8766,
+  "routes": {
+    "start": ["POST", "/api/v1/app/mirror/authorization"],
+    "poll": ["POST", "/api/v1/app/mirror/token"],
+    "read": ["POST", "/api/v1/app/mirror/read"],
+    "logout": ["DELETE", "/api/v1/app/mirror/session"]
+  }
+}
