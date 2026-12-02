@@ -11,17 +11,18 @@ COS_ROOT = Path(__file__).resolve().parents[1]
 MODEL = "Qwen/Qwen3.5-9B"
 REVISION = "main"
 app = modal.App("ppopy-qwen35-preview")
+hf_cache = modal.Volume.from_name("ppopy-hf-cache", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch==2.9.1", index_url="https://download.pytorch.org/whl/cu128")
     .pip_install("transformers==5.4.0", "accelerate==1.12.0", "pydantic==2.12.5")
-    .env({"PYTHONPATH": "/app", "TOKENIZERS_PARALLELISM": "false"})
+    .env({"PYTHONPATH": "/app", "TOKENIZERS_PARALLELISM": "false", "HF_HOME": "/hf-cache"})
     .add_local_dir(COS_ROOT / "beauty_agent", "/app/beauty_agent", ignore=["**/__pycache__/**", "**/*.pyc"])
 )
 
 
 @app.cls(image=image, gpu="A100-40GB", cpu=4, memory=32768, timeout=120, startup_timeout=900,
-         scaledown_window=600, min_containers=0, max_containers=1)
+         scaledown_window=600, min_containers=0, max_containers=1, volumes={"/hf-cache": hf_cache})
 class InferenceWorker:
     @modal.enter()
     def load(self):
@@ -34,6 +35,7 @@ class InferenceWorker:
             MODEL, revision=REVISION, dtype=torch.bfloat16, device_map={"": 0},
             attn_implementation="sdpa",
         ).eval()
+        hf_cache.commit()
         self.metadata = {
             "model": MODEL, "revision": REVISION, "gpu": torch.cuda.get_device_name(0),
             "gpu_memory_bytes": torch.cuda.get_device_properties(0).total_memory,
