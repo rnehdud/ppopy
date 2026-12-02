@@ -106,6 +106,9 @@ def build_query(
     for key, obs in sorted(confirmed_observations.items()):
         _, _, field = key.rpartition("|")
         field = field.partition(":")[0]
+        # A previous model answer is briefing input, never retrieval evidence.
+        if field == "routine.prior_solution_guidance":
+            continue
         if field not in LABELS and not field.startswith(ALLOWED_PREFIXES):
             continue
         label = LABELS.get(field, field)

@@ -195,6 +195,23 @@ $env:PPOPY_WEATHER_LON = '126.9780'
 
 ### 컨텍스트와 저장 경계
 
+#### 1단계 상담 안내와 2단계 일일 브리핑
+
+일반 상담(`handle_turn`)이 끝나면 가드레일을 통과한 안내·완료/보류 상태·인용 ref를 세션의 `last_solution_*` 필드에 보관한다. 일일 추천은 세션 복사본을 읽고 이 값을 덮어쓰지 않는다. 1단계가 completed이며 안내가 있는 경우만 `routine.prior_solution_guidance` 슬롯으로 전달하며, 출처는 `automated_extraction`, 사용자 확인은 false다. 이 모델 출력은 RAG 검색어·과학적 근거·사용자 발화로 사용하지 않는다.
+
+2단계는 이 안내와 `routine.current_use_sequence`를 기준으로 오늘의 날씨·일정 힌트를 결합한 실행 참고 브리핑을 생성한다. 제품 교체·루틴 변경·저장은 허용하지 않는다. 1단계 안내나 상태가 바뀌면 같은 날씨에서도 캐시를 재사용하지 않으며, 외부 조회·생성 도중 바뀌면 이전 결과를 반환하지 않는다.
+
+PR #48의 날씨 제외 문맥 생성기와 함께 쓸 때는 생성기를 분리해 주입한다.
+
+```python
+hub = ControlPlaneV3(
+    slm_client=context_generator,       # 1단계: weather.*를 받지 않는 문맥 생성기
+    daily_slm_client=daily_generator,    # 2단계: 날씨·비식별 일정 신호를 받는 생성기
+)
+```
+
+`daily_slm_client`를 생략하면 기존 `slm_client`를 재사용한다. 캐시의 생성 백엔드 구분도 실제 일일 생성기를 따른다. 이 연결 지점은 PR #48이나 QLoRA 가중치를 자동 병합·배포하지 않는다. 자동 검사는 날씨 입력을 거부하는 1단계 생성기와 별도 2단계 생성기를 사용하며 실제 모델 품질 평가는 별도다.
+
 `beauty_agent/proactive/`는 계약·날씨·캘린더·캐시·서비스·HTTP 경로를 분리한다. Python/FastAPI/Pydantic, 비동기 httpx, 표준 SQLite, HTML/CSS/JavaScript 모듈을 사용한다. 기존 ControlPlane의 로컬 Reference RAG, 교체 가능한 SLM, HardSafetyGuardrail을 재사용한다. Qwen 연결 옵션은 Modal CLI/A100 40GB/PyTorch/Transformers의 Qwen3.5-9B-Base다.
 
 - 루틴 원본: 제품 ID·버전·시간대·순서와 사용자 응답을 서버 메모리 세션에 보관한다. 서버를 재시작하면 사라진다. 영구 승인 루틴 DB는 구현하지 않는다.

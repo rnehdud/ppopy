@@ -22,7 +22,7 @@ def run(value):
 @pytest.fixture
 def request_data(monkeypatch):
     monkeypatch.setenv("AGENT_PROVIDER", "baseline")
-    return TurnRequest.model_validate_json(Path("examples/turn.json").read_text(encoding="utf-8"))
+    return TurnRequest.model_validate_json((Path(__file__).resolve().parents[1] / "examples/turn.json").read_text(encoding="utf-8"))
 
 
 def extractor(symptoms=False):

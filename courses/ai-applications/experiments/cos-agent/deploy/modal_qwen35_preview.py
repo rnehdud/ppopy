@@ -57,6 +57,8 @@ class InferenceWorker:
                 " 오늘의 날씨(기온·습도·UV), 추정 활동 힌트, 확인된 기존 루틴과 참고 문헌(rag_chunks)을"
                 " 바탕으로 3~4문장의 자연스러운 한국어 아침 참고 안내를 작성하세요."
                 " 입력 JSON의 메타 문구를 그대로 복사하지 마세요."
+                " routine.prior_solution_guidance가 있으면 그 기준 루틴 안내의 핵심 방향을 유지하고"
+                " 제품 교체·루틴 변경 없이 오늘의 날씨·일정 힌트와 결합해 실행 참고 안내로 재가공하세요."
             )
         tokenizer = self.tokenizer
         inputs = tokenizer.apply_chat_template(

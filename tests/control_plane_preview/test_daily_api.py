@@ -169,3 +169,51 @@ def test_daily_presets_seed_and_recommend_solution_and_hold(catalog, tmp_path):
 
         missing = client.post("/preview/daily/preset", json={"preset_id": "unknown_preset"})
         assert missing.status_code == 422
+
+
+def test_http_consultation_and_daily_use_separate_generators_and_preserve_prior(tmp_path):
+    class ContextGenerator(DailyGenerator):
+        async def generate(self, request):
+            if any(key.startswith("weather.") for key in request.confirmed_observations):
+                raise ValueError("Weather fields are excluded from this context pipeline")
+            self.requests.append(request.model_dump(mode="json"))
+            return SLMResponse(mode=request.mode, content="앞서 확인한 기준 루틴을 유지해요.")
+
+    first_stage, daily_stage = ContextGenerator(), DailyGenerator()
+    hub = ControlPlaneV3(slm_client=first_stage, daily_slm_client=daily_stage)
+    service = make_service(hub, StaticCalendarProvider(synthetic_demo=True), tmp_path)
+    with TestClient(create_app(hub, daily_service=service)) as client:
+        reply = client.post("/v3/turns", json={"request_id": "two-stage"})
+        while reply.json()["status"] == "awaiting_user":
+            question = reply.json()["questions"][0]
+            choices = {item["id"] for item in question["choices"]}
+            slot = question["id"].split("|")[-1]
+            desired = {
+                "context.product_discomfort": "ordinary", "method.friction": "strong",
+                "method.drying": "rubbing_strongly", "preview.skin_state": "none", "safety": "ordinary",
+            }.get(slot, "unknown")
+            reply = client.post("/v3/turns", json={"request_id": "two-stage", "choice_selection": {
+                "question_id": question["id"], "turn_index": question["turn_index"],
+                "choice_id": desired if desired in choices else "unknown",
+            }})
+            assert reply.status_code == 200, reply.text
+        assert reply.json()["status"] == "completed"
+        assert len(first_stage.requests) == 1 and daily_stage.requests == []
+        source = hub._sessions["two-stage"]
+        prior = (source.last_solution_message, source.last_solution_status,
+                 deepcopy(source.last_solution_evidence_refs))
+        original_doc = deepcopy(source.doc)
+        daily = client.post("/preview/daily/recommendation", json={"request_id": "two-stage"})
+        assert daily.status_code == 200, daily.text
+        assert daily.json()["recommendation"]["status"] == "completed"
+        assert len(first_stage.requests) == len(daily_stage.requests) == 1
+        slot = daily_stage.requests[0]["confirmed_observations"]["routine.prior_solution_guidance"]
+        assert slot == {"variable_id": "routine.prior_solution_guidance", "state": "known",
+                        "value": prior[0], "source": "automated_extraction", "confirmed_by_user": False}
+        assert source.doc == original_doc
+        assert (source.last_solution_message, source.last_solution_status, source.last_solution_evidence_refs) == prior
+        assert client.post("/preview/daily/recommendation", json={"request_id": "two-stage"}).json()["cache_hit"]
+        source.last_solution_message = "추가 상담에서 새로 확인한 기준 루틴 안내예요."
+        changed = client.post("/preview/daily/recommendation", json={"request_id": "two-stage"})
+        assert changed.status_code == 200 and not changed.json()["cache_hit"]
+        assert daily_stage.requests[-1]["confirmed_observations"]["routine.prior_solution_guidance"]["value"] == source.last_solution_message

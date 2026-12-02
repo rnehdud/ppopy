@@ -34,13 +34,15 @@ class Generator:
         ))
 
 
-def completed(hub, request_id="daily-test"):
+def completed(hub, request_id="daily-test", *, habit_answers=None):
     response = asyncio.run(hub.handle_turn(RuntimeTurnRequestV3(request_id=request_id)))
     while response.status == "awaiting_user":
         q = response.questions[0]
         choice_ids = {c.id for c in q.choices}
         slot = q.id.split("|")[-1]
-        if slot == "context.product_discomfort" or q.id == "safety":
+        if habit_answers and slot in habit_answers and habit_answers[slot] in choice_ids:
+            value = habit_answers[slot]
+        elif slot == "context.product_discomfort" or q.id == "safety":
             value = "ordinary" if "ordinary" in choice_ids else "unknown"
         elif q.id == "preview.skin_state":
             value = "none" if "none" in choice_ids else "unknown"
@@ -53,10 +55,14 @@ def completed(hub, request_id="daily-test"):
     return response
 
 
-def setup(tmp_path):
-    generator = Generator()
-    hub = ReviewHub(ControlPlaneV3(slm_client=generator))
-    completed(hub)
+def setup(tmp_path, generator=None, daily_generator=None, *, solution=False):
+    generator = generator if generator is not None else Generator()
+    hub = ReviewHub(ControlPlaneV3(slm_client=generator, daily_slm_client=daily_generator))
+    response = completed(hub, habit_answers={
+        "method.friction": "strong", "method.drying": "rubbing_strongly",
+    } if solution else None)
+    if solution:
+        assert response.status == "completed"
     generator.requests.clear()
     weather = StaticWeatherProvider(WeatherSnapshot(
         observed_at=NOW, status="known", source="synthetic_weather", temperature_c=20,
@@ -67,6 +73,135 @@ def setup(tmp_path):
     now = [NOW]
     service = ProactiveDailyService(hub, weather, calendar, cache, clock=lambda: now[0], ttl_seconds=60)
     return service, generator, now
+
+
+class WeatherFreeGenerator(Generator):
+    """PR #48's weather exclusion, without importing its separate integration."""
+    def __init__(self):
+        super().__init__()
+        self.call_count = 0
+
+    async def generate(self, request):
+        if any(key.startswith("weather.") for key in request.confirmed_observations):
+            raise ValueError("Weather fields are excluded from this context pipeline")
+        self.call_count += 1
+        return await super().generate(request)
+
+
+def test_prior_solution_and_separate_daily_client_are_read_only(tmp_path):
+    from beauty_agent.rag.query_builder import build_query
+    from beauty_agent.v3_contracts import SLMRequest
+
+    consultation, daily = WeatherFreeGenerator(), Generator()
+    service, _, _ = setup(tmp_path, consultation, daily, solution=True)
+    source = service.hub._sessions["daily-test"]
+    before = deepcopy((source.doc, source.last_afa_result, source.last_solution_message,
+                       source.last_solution_status, source.last_solution_evidence_refs))
+    assert source.last_solution_message and source.last_solution_status == "completed"
+    assert consultation.call_count == 1
+    snapshot = service.hub.prepare_daily_session("daily-test")
+    snapshot.last_solution_evidence_refs.append("detached-copy")
+    assert "detached-copy" not in source.last_solution_evidence_refs
+
+    result = asyncio.run(service.recommend("daily-test", 0, 0))
+    assert result.recommendation.status == "completed"
+    assert consultation.call_count == 1 and len(daily.requests) == 1
+    request = SLMRequest.model_validate(daily.requests[0])
+    slot = request.confirmed_observations["routine.prior_solution_guidance"]
+    assert slot.state == "known" and slot.value == before[2]
+    assert slot.source == "automated_extraction" and slot.confirmed_by_user is False
+    assert "weather.uv_index_max" in request.confirmed_observations
+    assert slot.value not in build_query(request.confirmed_observations, request.product_evidence)
+    assert (source.doc, source.last_afa_result, source.last_solution_message,
+            source.last_solution_status, source.last_solution_evidence_refs) == before
+
+
+@pytest.mark.parametrize("state,confirmed", [("known", False), ("known", True), ("unknown", False)])
+def test_prior_model_guidance_never_enters_retrieval_even_if_mislabelled(state, confirmed):
+    from beauty_agent.contracts import ObservationSlot
+    from beauty_agent.rag.query_builder import build_query
+
+    guidance = ObservationSlot(variable_id="routine.prior_solution_guidance", state=state,
+        value="고유한 이전 모델 안내 문구" if state == "known" else None,
+        source="user_report" if confirmed else "automated_extraction", confirmed_by_user=confirmed)
+    for key in ("routine.prior_solution_guidance", "row~morning|routine.prior_solution_guidance:copy"):
+        assert build_query({key: guidance}, []) == ""
+
+
+@pytest.mark.parametrize("field,value", [
+    ("last_solution_message", "새로 생성된 기준 루틴 안내예요."),
+    ("last_solution_status", "held"),
+])
+def test_changed_prior_solution_invalidates_daily_cache(tmp_path, field, value):
+    service, generator, _ = setup(tmp_path, solution=True)
+    source = service.hub._sessions["daily-test"]
+    original_doc = deepcopy(source.doc)
+    assert not asyncio.run(service.recommend("daily-test", 0, 0)).cache_hit
+    old_fingerprint = service.cache._connection.execute("SELECT fingerprint FROM daily_recommendation").fetchone()[0]
+    assert asyncio.run(service.recommend("daily-test", 0, 0)).cache_hit
+    setattr(source, field, value)
+    result = asyncio.run(service.recommend("daily-test", 0, 0))
+    assert not result.cache_hit and len(generator.requests) == 2
+    assert service.cache._connection.execute("SELECT fingerprint FROM daily_recommendation").fetchone()[0] != old_fingerprint
+    assert source.doc == original_doc
+    observations = generator.requests[-1]["confirmed_observations"]
+    if field == "last_solution_status":
+        assert "routine.prior_solution_guidance" not in observations
+    else:
+        assert observations["routine.prior_solution_guidance"]["value"] == value
+
+
+@pytest.mark.parametrize("stage", ["weather", "generation"])
+def test_prior_solution_change_during_daily_request_rejects_stale_result(tmp_path, stage):
+    service, generator, _ = setup(tmp_path, solution=True)
+    asyncio.run(service.recommend("daily-test", 0, 0))
+    source = service.hub._sessions["daily-test"]
+    if stage == "weather":
+        snapshot = service.weather.snapshot
+        async def change(*args):
+            source.last_solution_message = "새 기준 루틴"
+            return await snapshot(*args)
+        service.weather.snapshot = change
+    else:
+        generate = service.hub.slm_client.generate
+        async def change(request):
+            source.last_solution_message = "새 기준 루틴"
+            return await generate(request)
+        service.hub.slm_client.generate = change
+    with pytest.raises(ContextChanged):
+        asyncio.run(service.recommend("daily-test", 0, 0, force_refresh=stage == "generation"))
+    assert service.cache._connection.execute("SELECT COUNT(*) FROM daily_recommendation").fetchone()[0] == 0
+
+
+def test_prior_solution_uses_guarded_output_instead_of_rejected_model_text(tmp_path):
+    class UnsafeConsultation(Generator):
+        async def generate(self, request):
+            self.requests.append(request.model_dump(mode="json"))
+            return SLMResponse(mode=request.mode, content="치료됩니다")
+
+    daily = Generator()
+    service, _, _ = setup(tmp_path, UnsafeConsultation(), daily, solution=True)
+    source = service.hub._sessions["daily-test"]
+    assert source.last_solution_message != "치료됩니다"
+    guarded = source.last_solution_message
+    assert guarded and source.last_solution_status == "completed"
+    asyncio.run(service.recommend("daily-test", 0, 0))
+    assert daily.requests[0]["confirmed_observations"]["routine.prior_solution_guidance"]["value"] == guarded
+    assert source.last_solution_message == guarded
+
+
+def test_daily_backend_change_does_not_reuse_consultation_backend_cache(tmp_path):
+    class OtherDailyGenerator(Generator):
+        pass
+
+    service, original, _ = setup(tmp_path, solution=True)
+    asyncio.run(service.recommend("daily-test", 0, 0))
+    assert asyncio.run(service.recommend("daily-test", 0, 0)).cache_hit
+    daily = OtherDailyGenerator()
+    service.hub.hub.daily_slm_client = daily
+    result = asyncio.run(service.recommend("daily-test", 0, 0))
+    assert not result.cache_hit and len(daily.requests) == 1
+    assert len(original.requests) == 1
 
 
 def test_daily_cache_privacy_ttl_refresh_and_routine_immutability(tmp_path):

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from beauty_agent.api import app
 
 client = TestClient(app)
-SAMPLE = json.loads(Path("examples/turn.json").read_text(encoding="utf-8"))
+SAMPLE = json.loads((Path(__file__).resolve().parents[1] / "examples/turn.json").read_text(encoding="utf-8"))
 
 
 def submit(payload):

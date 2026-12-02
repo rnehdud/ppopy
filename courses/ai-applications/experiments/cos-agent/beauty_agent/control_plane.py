@@ -102,6 +102,9 @@ class _ControlPlaneSession:
     last_choices: dict[str, str] = field(default_factory=dict)
     last_controls: list[dict[str, Any]] = field(default_factory=list)
     last_afa_result: dict[str, Any] | None = None
+    last_solution_message: str | None = None
+    last_solution_status: str | None = None
+    last_solution_evidence_refs: list[str] = field(default_factory=list)
 
 
 class ControlPlaneV3:
@@ -113,6 +116,7 @@ class ControlPlaneV3:
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
         slm_client: SolutionGenerator | None = None,
+        daily_slm_client: Any | None = None,
         guardrail: HardSafetyGuardrail | None = None,
         local_catalog_path: Path | None = None,
         local_catalog: LocalCatalogOverlay | None = None,
@@ -136,6 +140,7 @@ class ControlPlaneV3:
         self.slm_client: SolutionGenerator = (
             slm_client if slm_client is not None else _FallbackOnlyGenerator()
         )
+        self.daily_slm_client = daily_slm_client
         self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
         if local_catalog is not None:
             self.local_catalog: LocalCatalogOverlay | None = local_catalog
@@ -488,6 +493,9 @@ class ControlPlaneV3:
         return replace(
             session, doc=deepcopy(session.doc), last_afa_result=deepcopy(session.last_afa_result),
             last_choices=dict(session.last_choices), last_controls=deepcopy(session.last_controls),
+            last_solution_message=deepcopy(session.last_solution_message),
+            last_solution_status=deepcopy(session.last_solution_status),
+            last_solution_evidence_refs=deepcopy(session.last_solution_evidence_refs),
         )
 
     def daily_must_hold(self, session) -> bool:
@@ -582,7 +590,10 @@ class ControlPlaneV3:
             # with missing/stale remote evidence after a retrieval failure.
             raw_response = RuleBaselineFallback().build(slm_request, reason=rag_failure)
         else:
-            raw_response = await self.slm_client.generate(slm_request)
+            active_slm_client = self.slm_client
+            if external_observations is not None:
+                active_slm_client = self.daily_slm_client or self.slm_client
+            raw_response = await active_slm_client.generate(slm_request)
         latency_ms["slm_ms"] = round((perf_counter() - slm_start) * 1000.0, 3)
 
         # Stage 4: Hard Safety Guardrail
@@ -609,7 +620,7 @@ class ControlPlaneV3:
             latency_ms=latency_ms,
         )
 
-        return RuntimeTurnResponseV3(
+        response = RuntimeTurnResponseV3(
             request_id=session.request_id,
             status="held" if slm_mode == "hold" else "completed",
             message=final_response.content,
@@ -620,6 +631,12 @@ class ControlPlaneV3:
             saved=False,
             trace=trace,
         )
+        if external_observations is None:
+            # Daily briefing generation must never replace the consultation result.
+            session.last_solution_message = final_response.content
+            session.last_solution_status = response.status
+            session.last_solution_evidence_refs = list(final_response.cited_evidence_refs)
+        return response
 
     def handle_turn_sync(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
         """Synchronous convenience wrapper for Thin CLI usage."""

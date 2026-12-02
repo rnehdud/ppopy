@@ -17,6 +17,15 @@ def fingerprint(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
 
+def session_fingerprint(session) -> str:
+    return fingerprint({
+        "doc": session.doc, "result": session.last_afa_result,
+        "last_solution_message": session.last_solution_message,
+        "last_solution_status": session.last_solution_status,
+        "last_solution_evidence_refs": session.last_solution_evidence_refs,
+    })
+
+
 class ContextChanged(ValueError):
     pass
 
@@ -71,7 +80,12 @@ class ProactiveDailyService:
         for variable_id, value in {
             "weather.source": {"provider": weather.source, "observed_at": weather.observed_at.isoformat()},
             "schedule.source": "calendar_hint",
-            "context.daily_purpose": "오늘의 날씨와 추정 활동에 비추어 기존 루틴을 유지할 때 참고할 짧은 안내. 일정 힌트는 실제 활동 확인이 아님. 루틴 저장·자동 변경 금지.",
+            "context.daily_purpose": (
+                "앞선 Solution SLM 안내(routine.prior_solution_guidance)와 확정 루틴"
+                "(routine.current_use_sequence)을 기준 루틴으로 유지하면서 오늘의 날씨와 추정 활동 힌트에"
+                " 비추어 실행 시 참고할 포인트를 재가공해 안내. 제품 교체·루틴 변경·저장 금지."
+                " 앞선 안내는 사용자 발화나 과학적 근거가 아닌 모델 출력이며 일정 힌트도 실제 활동 확인이 아님."
+            ),
         }.items():
             slots[variable_id] = ObservationSlot(
                 variable_id=variable_id, state="known", value=value,
@@ -83,7 +97,7 @@ class ProactiveDailyService:
         async with self._generation_lock:
             epoch = self._epoch
             session = self.hub.prepare_daily_session(request_id)
-            source_stamp = fingerprint({"doc": session.doc, "result": session.last_afa_result})
+            source_stamp = session_fingerprint(session)
             rows = self.routine(session)
             routine_hash = fingerprint([row.model_dump() for row in rows])
             now = self.clock()
@@ -98,20 +112,28 @@ class ProactiveDailyService:
                 value=[row.model_dump() for row in rows],
                 source="user_report", confirmed_by_user=True,
             )
+            if session.last_solution_status == "completed" and session.last_solution_message:
+                observations["routine.prior_solution_guidance"] = ObservationSlot(
+                    variable_id="routine.prior_solution_guidance", state="known",
+                    value=session.last_solution_message, source="automated_extraction",
+                    confirmed_by_user=False,
+                )
             held = self.hub.daily_must_hold(session)
             # Raw events are excluded from both the hash and cache payload.
             context_hash = fingerprint({
-                "policy": "daily-preview-1", "coordinates": [latitude, longitude],
+                "policy": "daily-preview-2", "coordinates": [latitude, longitude],
                 "weather": weather.model_dump(exclude={"observed_at"}), "hint": hint.model_dump(),
                 "routine_context": self.hub._extract_confirmed_observations(session, preserve_scope=True),
-                "generation_backend": type(self.hub.slm_client).__name__,
+                "last_solution_message": session.last_solution_message,
+                "last_solution_status": session.last_solution_status,
+                "generation_backend": type(self.hub.daily_slm_client or self.hub.slm_client).__name__,
             })
             if held or force_refresh:
                 self.cache.invalidate(routine_hash)
             if epoch != self._epoch:
                 raise ContextChanged("Daily context was disconnected or invalidated")
             current = self.hub.prepare_daily_session(request_id)
-            if fingerprint({"doc": current.doc, "result": current.last_afa_result}) != source_stamp:
+            if session_fingerprint(current) != source_stamp:
                 self.cache.invalidate(routine_hash)
                 raise ContextChanged("Routine changed while fetching daily context")
             lookup_now = self.clock()
@@ -129,7 +151,7 @@ class ProactiveDailyService:
             else:
                 result = await self.hub.generate_daily(session, observations)
                 current = self.hub.prepare_daily_session(request_id)
-                if epoch != self._epoch or fingerprint({"doc": current.doc, "result": current.last_afa_result}) != source_stamp:
+                if epoch != self._epoch or session_fingerprint(current) != source_stamp:
                     self.cache.invalidate(routine_hash)
                     raise ContextChanged("Daily context was disconnected or invalidated")
                 generated_at = self.clock()
