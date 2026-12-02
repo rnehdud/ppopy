@@ -28,6 +28,8 @@ Google OAuth에는 `http://127.0.0.1:8765`를 JavaScript 원본과 리디렉션 
 
 ## 앱과 같은 요청 보내기
 
+서버 로그인 뒤 OS 보관소 저장이 실패하면 방금 발급받은 앱 세션만 한 번 해제한다. `login_storage_failed_new_session_revoked_local_vault_unconfirmed`는 서버 해제 응답을 확인했지만 로컬 저장 결과가 불확실하다는 뜻이다. `login_storage_failed_new_session_revocation_unconfirmed`는 해제 응답도 확인하지 못한 경우다. 어느 경우도 로그인 성공으로 표시하거나 자동 재로그인하지 않는다. 다른 CLI 프로세스의 새 세션을 지울 수 있으므로 보관소 전체를 임의로 지우지 않으며, OS 보관소 문제를 해결한 뒤 새 로그인을 시작한다. 토큰·인증 코드·원래 OS 오류는 출력하지 않는다.
+
 ```powershell
 python -m tools.poppy_cloud --url $PoppyApi api search-catalog --json search.json
 python -m tools.poppy_cloud --url $PoppyApi save-portfolio --json portfolio-save.json

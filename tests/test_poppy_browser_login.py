@@ -5,7 +5,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 import pytest
-from tools.poppy_browser_login import login,page,profile,exchange,PROFILE
+from tools.poppy_browser_login import login,page,profile,exchange,store_login_session,revoke_new_session,PROFILE
+from tools.poppy_cloud import ApiError
 from test_poppy_cloud import Transport,Response
 
 def candidate():
@@ -59,3 +60,73 @@ def test_live_loopback_rejects_other_origin_wrong_state_and_accepts_once(tmp_pat
                  open_browser=browser,exchange_fn=exchange_fn)['logged_in'] is True
     for thread in threads:thread.join(timeout=10)
     assert not errors and len(exchanges)==len(writes)==1
+
+
+@pytest.mark.parametrize('outcome',['ack','timeout','bad_reply'])
+def test_vault_write_failure_revokes_only_new_session_once_without_leaking(outcome):
+    receipt={'session_token':'a'*43,'expires_at':'2099-01-01T00:00:00Z'}
+    saves=[];revocations=[]
+    def save(value):
+        saves.append(value)
+        raise RuntimeError('private OS vault diagnostic '+receipt['session_token'])
+    def revoke(origin,token):
+        revocations.append((origin,token))
+        if outcome=='timeout':raise TimeoutError('private server diagnostic')
+        return {'revoked':True} if outcome=='ack' else {'revoked':False}
+    with pytest.raises(ApiError) as raised:
+        store_login_session('https://api.example.test',receipt,save,revoke)
+    assert len(saves)==len(revocations)==1
+    assert revocations==[('https://api.example.test',receipt['session_token'])]
+    assert ('new_session_revoked_' if outcome=='ack' else 'revocation_unconfirmed') in str(raised.value)
+    assert receipt['session_token'] not in str(raised.value) and 'private' not in str(raised.value)
+
+
+def test_successful_vault_save_does_not_revoke_or_modify_receipt():
+    receipt={'session_token':'a'*43,'expires_at':'2099-01-01T00:00:00Z'};saves=[]
+    def forbidden(*args):raise AssertionError('Should not revoke a saved login')
+    store_login_session('https://api.example.test',receipt,saves.append,forbidden)
+    assert saves==[receipt]
+
+
+def test_malformed_login_receipt_never_reaches_storage_or_cleanup():
+    calls=[]
+    with pytest.raises(ValueError):store_login_session('https://api.example.test',{'session_token':'a'*43},calls.append,lambda *args:calls.append(args))
+    assert calls==[]
+
+
+def test_cleanup_uses_existing_server_logout_once(monkeypatch):
+    import tools.poppy_cloud as module
+    transport=Transport(Response({'revoked':True}))
+    monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    assert revoke_new_session('https://api.example.test','a'*43)=={'revoked':True}
+    assert len(transport.calls)==1
+    request=transport.calls[0][0]
+    assert request.method=='DELETE' and request.full_url=='https://api.example.test/api/v1/app/auth/session'
+
+
+@pytest.mark.parametrize('confirmed',[True,False])
+def test_loopback_does_not_report_login_success_after_vault_failure(tmp_path,confirmed):
+    p=candidate();file=tmp_path/'profile.json';file.write_text(json.dumps(p));threads=[];errors=[];calls=[]
+    def browser(url):
+        def send():
+            req=Request(p['browser_origin']+'/complete',method='POST',
+                data=json.dumps({'id_token':'synthetic.jwt','authorization_code':'synthetic-code','accepted':True}).encode(),
+                headers={'Content-Type':'application/json','Origin':p['browser_origin'],'X-Poppy-Login':urlsplit(url).fragment})
+            try:
+                with urlopen(req,timeout=5):errors.append('Unexpected login success')
+            except HTTPError as error:
+                if error.code!=400:errors.append(error.code)
+                error.close()
+            except Exception as error:errors.append(type(error).__name__)
+        thread=threading.Thread(target=send);threads.append(thread);thread.start();return True
+    def exchange_fn(*args):
+        calls.append('exchange');return {'session_token':'a'*43,'expires_at':'2099-01-01T00:00:00Z'}
+    def save(*args):raise OSError('secret OS diagnostic')
+    def revoke(*args):
+        calls.append('revoke')
+        if not confirmed:raise TimeoutError('secret network diagnostic')
+        return {'revoked':True}
+    with pytest.raises(ApiError,match='new_session_revoked_' if confirmed else 'revocation_unconfirmed'):
+        login('https://api.example.test',profile_path=file,save_session=save,open_browser=browser,exchange_fn=exchange_fn,revoke_session=revoke)
+    for thread in threads:thread.join(timeout=10)
+    assert not errors and calls==['exchange','revoke']

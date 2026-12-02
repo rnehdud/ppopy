@@ -5,6 +5,15 @@ import sys
 from datetime import datetime,timezone
 
 
+def validate_session_receipt(receipt):
+    from tools.poppy_cloud import TOKEN
+    if (not isinstance(receipt,dict) or set(receipt)!={'session_token','expires_at'}
+            or not isinstance(receipt['session_token'],str) or not TOKEN.fullmatch(receipt['session_token'])):
+        raise ValueError('Invalid session receipt')
+    SessionVault._expiry(receipt['expires_at'])
+    return dict(receipt)
+
+
 def _backend():
     try:
         if sys.platform=='win32':
@@ -35,11 +44,7 @@ class SessionVault:
         except Exception:raise ValueError('OS credential vault unavailable; no plaintext fallback') from None
 
     def save(self,receipt):
-        from tools.poppy_cloud import TOKEN
-        if (not isinstance(receipt,dict) or set(receipt)!={'session_token','expires_at'}
-                or not isinstance(receipt['session_token'],str) or not TOKEN.fullmatch(receipt['session_token'])):
-            raise ValueError('Invalid session receipt')
-        self._expiry(receipt['expires_at'])
+        receipt=validate_session_receipt(receipt)
         self._call('set_password',json.dumps({'origin':self.origin,**receipt}))
 
     @staticmethod

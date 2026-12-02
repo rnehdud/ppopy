@@ -16,6 +16,7 @@ from urllib.request import Request,build_opener,ProxyHandler
 from urllib.error import HTTPError,URLError
 
 from tools.poppy_cloud import Client,NoRedirect,parse_json,ApiError
+from tools.poppy_credentials import validate_session_receipt
 
 PROFILE=Path(__file__).resolve().parents[1]/'skin_engine/config/poppy_browser_login.json'
 
@@ -93,10 +94,34 @@ def exchange(origin,p,payload,*,opener=None):
     return post(p['login_path'],{k:payload[k] for k in ('id_token','authorization_code')},token)
 
 
-def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.open,exchange_fn=exchange):
+def revoke_new_session(origin,token):
+    return Client(origin,token).call('logout')
+
+
+def store_login_session(origin,receipt,save_session,revoke_session=revoke_new_session):
+    """Revoke only the just-issued app session after an OS vault write fails.
+
+    A failed OS write may already have committed. Never blindly clear the vault:
+    another CLI process may have saved a replacement session. Never replay an
+    uncertain revocation or repeat Google code exchange.
+    """
+    receipt=validate_session_receipt(receipt)
+    issued_token=receipt['session_token']
+    try:save_session(receipt)
+    except Exception:
+        revoked=False
+        try:revoked=revoke_session(origin,issued_token)=={'revoked':True}
+        except Exception:pass
+        code=('login_storage_failed_new_session_revoked_local_vault_unconfirmed' if revoked
+              else 'login_storage_failed_new_session_revocation_unconfirmed')
+        raise ApiError(None,code) from None
+
+
+def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.open,exchange_fn=exchange,
+          revoke_session=revoke_new_session):
     p=profile(profile_path);Client(origin,'x'*43)
     state=secrets.token_urlsafe(32);deadline=time.monotonic()+p['timeout_seconds']
-    result={'attempted':False,'complete':False}
+    result={'attempted':False,'complete':False,'failure':None}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def setup(self):super().setup();self.connection.settimeout(5)
@@ -106,7 +131,8 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
                 'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
                 'Cross-Origin-Opener-Policy':'same-origin-allow-popups',
                 'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com; img-src https://*.googleusercontent.com https://accounts.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}.items():self.send_header(key,value)
-            self.end_headers();self.wfile.write(body)
+            try:self.end_headers();self.wfile.write(body)
+            except (BrokenPipeError,ConnectionResetError):pass
         def do_GET(self):
             if self.path!='/' or self.headers.get('Host')!='127.0.0.1:8765':
                 self.respond(404,b'Not found');return
@@ -129,14 +155,17 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
                     or payload['accepted'] is not True or not all(isinstance(payload[k],str) and payload[k] for k in ('id_token','authorization_code'))):raise ValueError()
                 result['attempted']=True
                 receipt=exchange_fn(origin,p,payload)
-                save_session(receipt)
+                store_login_session(origin,receipt,save_session,revoke_session)
                 result['complete']=True
                 self.respond(200,b'OK')
-            except Exception:
+            except Exception as error:
+                if isinstance(error,ApiError):result['failure']=error.code
                 self.respond(400,b'Login failed or unconfirmed; start a new login.')
     with HTTPServer(('127.0.0.1',8765),Handler) as server:
         server.timeout=1
         if not open_browser(p['browser_origin']+'/#'+state):raise ValueError('Open browser failed')
         while not result['attempted'] and time.monotonic()<deadline:server.handle_request()
-    if not result['complete']:raise ValueError('Login did not complete; start again')
+    if not result['complete']:
+        if result['failure']:raise ApiError(None,result['failure']) from None
+        raise ValueError('Login did not complete; start again')
     return {'logged_in':True,'credential_storage':'os_vault'}
