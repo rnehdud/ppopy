@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_ROOT = ROOT / 'courses/ai-applications/experiments/cos-agent'
+sys.path.insert(0, str(ROOT))  # Support the documented `python tools/...py` invocation.
 sys.path.insert(0, str(AGENT_ROOT))
 
 
@@ -29,6 +30,10 @@ class PurposeStart(BaseModel):
 
 
 def create_app(hub=None, *, catalog=None, daily_service=None):
+    import mimetypes
+    # Windows registry MIME associations may otherwise serve ES modules as text/plain.
+    mimetypes.init()
+    mimetypes.add_type('text/javascript', '.mjs')
     from beauty_agent.control_plane_api import create_control_plane_app, build_hub_from_env
     from beauty_agent.v3_contracts import RuntimeTurnRequestV3, RuntimeTurnResponseV3
     from fastapi.responses import JSONResponse
@@ -68,6 +73,8 @@ def create_app(hub=None, *, catalog=None, daily_service=None):
     from beauty_agent.proactive.api import install_daily_routes
     install_daily_routes(app, runtime_hub, daily_service, catalog=catalog)
 
+    # Read-only mirror: separate assets, same-origin API, no contract changes.
+    app.mount('/mirror', StaticFiles(directory=ROOT / 'smart-mirror', html=True), name='mirror')
     # Static files follow the additive API routes.
     app.mount('/', StaticFiles(directory=ROOT / 'app-preview', html=True), name='preview')
     return app
