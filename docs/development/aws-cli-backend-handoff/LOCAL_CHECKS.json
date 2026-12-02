@@ -1,0 +1,50 @@
+{
+  "scope": "Observed local CLI checks, not AWS or Raspberry Pi tests",
+  "cli_source_revision": "2441941d8d1b9c12314e806c31515001bbe4a4db",
+  "original_cli_author_commit": "f31e2a6",
+  "external_url_guard": {
+    "command": "python -m tools.slm_dev --url https://example.execute-api.ap-northeast-2.amazonaws.com --session-file <new temporary path> health",
+    "example_address_not_actual_service": true,
+    "exit_code": 1,
+    "raw_stderr": "Use a loopback HTTP URL; remote servers require an SSH local port forward.",
+    "AWS_request_sent": false
+  },
+  "separate_local_cli_workflow": {
+    "real_member_db_connected": false,
+    "operations": [
+      {"operation": "register", "exit_code": 0},
+      {"operation": "login", "exit_code": 0},
+      {"operation": "me", "exit_code": 0},
+      {"operation": "history", "exit_code": 0},
+      {"operation": "export", "exit_code": 0},
+      {"operation": "logout", "exit_code": 0},
+      {"operation": "me after logout", "exit_code": 1}
+    ],
+    "own_empty_history_read": true,
+    "synthetic_export_json_readable": true,
+    "logged_out_local_session_removed": true,
+    "temporary_server_stopped": true,
+    "AWS_connection_tested": false
+  },
+  "existing_pytest_attempt": {
+    "test": "tests/slm_dev/test_cli.py::test_cli_workflow_with_restart_and_openai_http",
+    "result": "1 failed",
+    "reason": "Windows file-mode assertion after login: session.stat().st_mode & 0o777 == 0o600",
+    "later_test_steps_completed_in_this_pytest": false,
+    "Windows_ACL_verified": false,
+    "tests_modified_or_skipped": false
+  },
+  "handoff_verification": {
+    "indexed_runtime_git_blobs": 198,
+    "current_snapshot_python_files_syntax_checked": 37,
+    "current_snapshot_changed_files_in_patch": 27,
+    "changed_local_import_dependencies_omitted": 0,
+    "both_patches_git_apply_check": "passed independently against clean team base",
+    "patches_applied_to_runtime": false,
+    "fresh_model_inference_executed": false,
+    "AWS_login_verified": false,
+    "QR_pairing_verified": false,
+    "Raspberry_Pi_details_verified": false
+  },
+  "personal_data_credentials_or_model_weights_included": false
+}
