@@ -98,6 +98,10 @@ def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
             "persistence": "none",
             "slm_configured": slm_configured,
             "rag_configured": runtime_hub.retriever is not None or runtime_hub.remote_rag is not None,
+            "rag_tier2_configured": (
+                runtime_hub.retriever is not None
+                and any(entry.chunk.layer2 is not None for entry in runtime_hub.retriever.entries)
+            ),
             "inference_backend": "modal" if runtime_hub.remote_rag is not None else "local_or_openai",
             "remote_readiness_checked": False,
             "local_catalog_loaded": runtime_hub.local_catalog is not None,

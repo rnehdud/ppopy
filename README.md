@@ -66,6 +66,10 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 Ppopy is intended to support informed routine decisions. It does not diagnose skin conditions, automatically judge skin improvement, or establish clinical effectiveness. Missing evidence and uncertainty should remain visible. Ingredient lists alone do not establish undisclosed concentrations or finished-product performance.
 
+## SLM developer access
+
+[가상 계정 가입·로그인·문진/추천 이력 CLI](docs/development/SLM_DEVELOPER_ACCESS.md): iOS 없이 기존 AFA → RAG → SLM 흐름을 실행하고, 계정별 이력과 실제 모델 입력을 저장·조회·내보냅니다. 개발용 가상 자료만 사용합니다.
+
 ## Course Materials and Runnable Snapshot
 
 The 2026-11-05 import reuses selected KB and development-preview files from the existing SkinAnalysis project. This public repository is the course workspace; the operational application remains separate. Team information and proposals above are retained.
