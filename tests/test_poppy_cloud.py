@@ -118,6 +118,41 @@ def test_unknown_logout_outcome_is_not_success():
         Client('https://api.example.test', TOKEN, opener=transport).call('logout')
 
 
+@pytest.mark.parametrize('outcome', ['rejected', 'still_accepted', 'network_unknown'])
+def test_logout_check_uses_previous_bearer_and_clears_vault_after_ack(monkeypatch,capsys,outcome):
+    from types import SimpleNamespace
+    import tools.poppy_cloud as module
+    import tools.poppy_credentials as credentials
+    def unauthorized():
+        response=Response({'code':'session_required'})
+        return HTTPError('https://api.example.test',401,'Unauthorized',response.headers,response)
+    second=unauthorized() if outcome=='rejected' else (Response({'private':'must not print'})
+             if outcome=='still_accepted' else URLError('private diagnostic'))
+    transport=Transport(Response({'revoked':True}),second,unauthorized());cleared=[]
+    monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    monkeypatch.setattr(credentials,'SessionVault',lambda origin:SimpleNamespace(load=lambda:TOKEN,clear=lambda:cleared.append(True)))
+    assert main(['--url','https://api.example.test','logout-check'])==(0 if outcome=='rejected' else 2)
+    output=capsys.readouterr();receipt=json.loads(output.out)
+    assert receipt['logout_acknowledged'] is True
+    assert receipt['old_session_rejected'] is (outcome=='rejected')
+    assert cleared==[True] and len(transport.calls)==3
+    assert [r.method for r,_ in transport.calls]==['DELETE','GET','GET']
+    assert all(r.get_header('Authorization')=='Bearer '+TOKEN for r,_ in transport.calls)
+    assert TOKEN not in output.out and 'private' not in output.out and not output.err
+
+
+def test_logout_check_never_replays_uncertain_revocation(monkeypatch,capsys):
+    from types import SimpleNamespace
+    import tools.poppy_cloud as module
+    import tools.poppy_credentials as credentials
+    transport=Transport(TimeoutError('private diagnostic'));cleared=[]
+    monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    monkeypatch.setattr(credentials,'SessionVault',lambda origin:SimpleNamespace(load=lambda:TOKEN,clear=lambda:cleared.append(True)))
+    assert main(['--url','https://api.example.test','logout-check'])==1
+    assert len(transport.calls)==1 and cleared==[]
+    assert 'outcome_unconfirmed' in capsys.readouterr().err
+
+
 def test_exact_write_payload_no_answers_generated():
     payload = {'expected_revision': 3, 'portfolio': {'synthetic': 'unmodified'}}
     transport = Transport(Response({'saved': True}))

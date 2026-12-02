@@ -203,6 +203,25 @@ class Client:
         return parse_json(raw)
 
 
+def verify_logout(client, token):
+    """Revoke once, then test the original bearer without exporting it."""
+    client.call('logout')
+    original = Client(client.base, token, opener=client.http)
+    checks = []
+    for action in ('whoami', 'portfolio'):
+        try:
+            original.call(action)
+        except ApiError as error:
+            checks.append({'action': action, 'status': error.status,
+                           'rejected': error.status == 401, 'code': error.code})
+        else:
+            checks.append({'action': action, 'status': None, 'rejected': False,
+                           'code': 'old_session_still_accepted'})
+    return {'logout_acknowledged': True,
+            'old_session_rejected': all(check['rejected'] for check in checks),
+            'checks': checks}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', required=True, help='Explicit AWS-backed Ppopy HTTPS API origin')
@@ -213,7 +232,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     login = commands.add_parser('login', help='Use the system browser, then keep the session in the OS credential vault')
     login.add_argument('--profile', type=Path, help='Reviewed deployment login profile; default is disabled')
-    for command in ('session', 'whoami', 'portfolio', 'history', 'logout', 'draft', 'active', 'summaries'):
+    for command in ('session', 'whoami', 'portfolio', 'history', 'logout', 'logout-check', 'draft', 'active', 'summaries'):
         commands.add_parser(command)
     show = commands.add_parser('show')
     show.add_argument('operation_ref')
@@ -255,7 +274,9 @@ def main(argv=None):
             vault = SessionVault(args.url)
             token = vault.load()
         client = Client(args.url, token)
-        if args.command in ('history', 'draft', 'active', 'summaries'):
+        if args.command == 'logout-check':
+            result = verify_logout(client, token)
+        elif args.command in ('history', 'draft', 'active', 'summaries'):
             command = {'history': 'list', 'summaries': 'list_summaries'}.get(args.command, args.command)
             result = client.call('read', {'command': command})
         elif args.command in ('show', 'resume'):
@@ -279,7 +300,7 @@ def main(argv=None):
             else:
                 result = client.call(action, payload)
         api_response_received=True
-        if (args.command=='logout' or args.command=='api' and args.action=='logout') and vault:
+        if (args.command in ('logout','logout-check') or args.command=='api' and args.action=='logout') and vault:
             vault.clear()
         if args.output:
             write_output(result)
@@ -287,7 +308,7 @@ def main(argv=None):
         else:
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         resources.close()
-        return 0
+        return 2 if args.command == 'logout-check' and not result['old_session_rejected'] else 0
     except (ValueError, OSError) as exc:
         if api_response_received:
             print('API response received, but local output or credential cleanup failed. '
