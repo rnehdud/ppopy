@@ -217,3 +217,5 @@ def test_http_consultation_and_daily_use_separate_generators_and_preserve_prior(
         changed = client.post("/preview/daily/recommendation", json={"request_id": "two-stage"})
         assert changed.status_code == 200 and not changed.json()["cache_hit"]
         assert daily_stage.requests[-1]["confirmed_observations"]["routine.prior_solution_guidance"]["value"] == source.last_solution_message
+        slots = [item["slot"] for item in changed.json()["timeline"]]
+        assert slots == ["morning", "pre_event", "evening"]

@@ -272,6 +272,16 @@ async function showDaily(requestId, forceRefresh = false, preloadedDaily = null)
     if (w.status === 'known') {
       weather.append(node('p', `${w.temperature_c}°C · 습도 ${w.humidity_pct}%`),
         node('p', `최고 UV ${w.uv_index_max} · 강수 확률 ${w.precipitation_probability}%`));
+      if (w.change_badges?.length) {
+        const badgeList = node('div', '', 'badge-list');
+        for (const badge of w.change_badges) badgeList.append(node('span', badge, 'weather-badge'));
+        weather.append(badgeList);
+      }
+      const deltaParts = [];
+      if (typeof w.temp_delta_c === 'number') deltaParts.push(`기온 ${w.temp_delta_c >= 0 ? '+' : ''}${w.temp_delta_c}°C`);
+      if (typeof w.humidity_delta_pct === 'number') deltaParts.push(`습도 ${w.humidity_delta_pct >= 0 ? '+' : ''}${w.humidity_delta_pct}%p`);
+      if (typeof w.uv_delta === 'number') deltaParts.push(`UV ${w.uv_delta >= 0 ? '+' : ''}${w.uv_delta}`);
+      if (deltaParts.length) weather.append(node('p', `어제 대비 · ${deltaParts.join(' · ')}`, 'muted'));
     } else weather.append(node('p', '날씨를 가져오지 못했어요. 미확인 상태로 안내해요.'));
     const source = node('a', 'Open-Meteo');
     source.href = 'https://open-meteo.com/'; source.target = '_blank'; source.rel = 'noopener noreferrer';
@@ -307,6 +317,20 @@ async function showDaily(requestId, forceRefresh = false, preloadedDaily = null)
       ({morning:'아침',evening:'저녁',both:'아침·저녁'}[use.schedule] ?? use.schedule)));
     content.append(routine);
     const result = daily.recommendation;
+    if (result.status !== 'held' && daily.timeline?.length) {
+      content.append(node('h3', '오늘의 Proactive 타임라인'));
+      const timeline = node('div', '', 'proactive-timeline');
+      for (const moment of daily.timeline) {
+        const card = node('section', '', 'timeline-item');
+        card.append(
+          node('p', moment.time_label, 'timeline-time'),
+          node('p', moment.title, 'timeline-title'),
+          node('p', moment.summary, 'muted'),
+        );
+        timeline.append(card);
+      }
+      content.append(timeline);
+    }
     content.append(node('h3', result.status === 'held' ? '추천을 보류했어요' : '오늘의 참고 추천'));
     if (result.status === 'held') content.append(node('p', result.hold_reason ?? '안전 확인이 필요해요.', 'hold'));
     content.append(node('div', result.message, 'answer'));

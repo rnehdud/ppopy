@@ -39,6 +39,8 @@ LABELS = {
     "weather.temperature_c": "오늘의 기온",
     "weather.uv_index_max": "오늘의 최고 UV 지수",
     "weather.precipitation_probability": "오늘의 강수 확률",
+    "weather.change_badges": "어제 대비 날씨 변화",
+    "weather.delta_vs_yesterday": "어제 대비 기상 변화량",
     "schedule.outdoor_window": "일정에서 추출한 야외 활동 시간대 추정",
     "schedule.activity_hint": "일정에서 추출한 활동 추정",
     "context.actual_use_sequence": "실제 사용 순서",

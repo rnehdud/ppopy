@@ -7,8 +7,8 @@ import json
 from zoneinfo import ZoneInfo
 
 from ..contracts import ObservationSlot
-from .contracts import CachedDailyRecommendation, DailyRecommendationResponse, RoutineUse
-from .calendar import CalendarProvider, extract_activity_hints
+from .contracts import CachedDailyRecommendation, DailyRecommendationResponse, ProactiveMoment, RoutineUse
+from .calendar import CalendarProvider, earliest_matching_outdoor_start, extract_activity_hints
 from .cache import DailyRecommendationCache
 from .weather import WeatherProvider
 
@@ -75,6 +75,22 @@ class ProactiveDailyService:
                 variable_id=variable_id, state=hint.status,
                 value=getattr(hint, key) if hint.status == "known" else None,
                 source="automated_extraction", confirmed_by_user=False,
+            )
+        if weather.status == "known" and weather.change_badges:
+            slots["weather.change_badges"] = ObservationSlot(
+                variable_id="weather.change_badges", state="known",
+                value=list(weather.change_badges),
+                source="automated_extraction", confirmed_by_user=False,
+            )
+        deltas = {
+            key: getattr(weather, key)
+            for key in ("temp_delta_c", "humidity_delta_pct", "uv_delta")
+            if getattr(weather, key) is not None
+        }
+        if weather.status == "known" and deltas:
+            slots["weather.delta_vs_yesterday"] = ObservationSlot(
+                variable_id="weather.delta_vs_yesterday", state="known",
+                value=deltas, source="automated_extraction", confirmed_by_user=False,
             )
         # Explicit provenance and purpose stay inside the canonical six SLM fields.
         for variable_id, value in {
@@ -169,8 +185,100 @@ class ProactiveDailyService:
                         routine_hash=routine_hash, date=day, context_fingerprint=context_hash,
                         generated_at=generated_at, expires_at=expires_at, recommendation=result,
                     ))
+            timeline = build_proactive_timeline(
+                rows, weather, calendar, hint, held=(result.status == "held"),
+            )
             return DailyRecommendationResponse(
                 date=day, routine_hash=routine_hash, routine=rows, weather=weather,
-                calendar=calendar, calendar_hint=hint, recommendation=result, cache_hit=cached is not None,
+                calendar=calendar, calendar_hint=hint, recommendation=result,
+                timeline=timeline, cache_hit=cached is not None,
                 generated_at=generated_at, expires_at=expires_at,
             )
+
+
+def _format_step_names(rows: list[RoutineUse], schedules: set[str]) -> str:
+    names = [row.name for row in rows if row.schedule in schedules]
+    if not names:
+        return "등록된 루틴"
+    if len(names) <= 3:
+        return " · ".join(names)
+    return f"{names[0]} 외 {len(names) - 1}개"
+
+
+def build_proactive_timeline(
+    rows: list[RoutineUse], weather, calendar, hint, *, held: bool,
+) -> list[ProactiveMoment]:
+    """Build deterministic Morning / Pre-Event / Evening nudges without leaking event titles."""
+    if held:
+        return []
+
+    badges = list(weather.change_badges) if weather.status == "known" else []
+    morning_steps = _format_step_names(rows, {"morning", "both"})
+    morning_notes: list[str] = []
+    if any(b in badges for b in ("습도 급감", "공기 건조")):
+        morning_notes.append("건조함에 대비해 세안 직후 보습제를 꼼꼼히 챙겨주세요.")
+    if any(b in badges for b in ("UV 급상승", "자외선 강함")):
+        morning_notes.append("자외선 지수가 높아 외출 전 선크림을 빠짐없이 도포해 주세요.")
+    if "강수 주의" in badges:
+        morning_notes.append("비 소식이 있어 외출 전 가벼운 밀착 마무리를 권장해요.")
+    if not morning_notes:
+        morning_notes.append("오늘 기온·습도에 맞춰 기존 아침 루틴 순서를 차분히 유지해 주세요.")
+    if hint.status == "known":
+        window_ko = {"morning": "오전", "afternoon": "오후", "evening": "저녁", "multiple": "여러 시간대"}.get(
+            hint.outdoor_window, "오늘"
+        )
+        morning_notes.append(f"({window_ko} 야외 일정 예정)")
+
+    moments = [
+        ProactiveMoment(
+            slot="morning",
+            time_label="아침 · 외출 전",
+            title=f"아침 루틴 준비 ({morning_steps})",
+            summary=" ".join(morning_notes)[:240],
+            trigger="weather_delta" if badges else "routine_morning",
+        )
+    ]
+
+    if hint.status == "known":
+        outdoor_start = earliest_matching_outdoor_start(calendar.events)
+        if outdoor_start is not None:
+            nudge_time = (outdoor_start - timedelta(minutes=30)).astimezone(ZoneInfo("Asia/Seoul"))
+            activity_ko = {
+                "exercise": "야외 운동",
+                "extended_outing": "장시간 외출",
+                "outdoor": "야외 활동",
+            }.get(hint.activity_hint, "야외 활동")
+            uv_note = (
+                f"최고 UV {weather.uv_index_max} 기준으로 선크림 덧바르기를 준비해 주세요."
+                if weather.status == "known" and (weather.uv_index_max or 0) >= 3
+                else "야외 노출 전 선크림 상태를 한 번 더 점검해 주세요."
+            )
+            moments.append(
+                ProactiveMoment(
+                    slot="pre_event",
+                    time_label=f"활동 30분 전 · {nudge_time.strftime('%H:%M')}",
+                    title=f"{activity_ko} 전 선케어 리마인드",
+                    summary=uv_note,
+                    trigger="calendar_pre_event",
+                )
+            )
+
+    evening_steps = _format_step_names(rows, {"evening", "both"})
+    evening_notes: list[str] = []
+    if hint.status == "known" or any(row.schedule in {"morning", "both"} for row in rows):
+        evening_notes.append("낮 동안 사용한 선크림과 노폐물을 마찰 없이 부드럽게 세안해 주세요.")
+    if any(b in badges for b in ("습도 급감", "공기 건조")):
+        evening_notes.append("공기가 건조한 날에는 세안 후 물기가 마르기 전에 보습 단계로 바로 이어주세요.")
+    else:
+        evening_notes.append("세안 직후 기존 저녁 보습 루틴으로 피부 진정을 도와주세요.")
+
+    moments.append(
+        ProactiveMoment(
+            slot="evening",
+            time_label="저녁 · 세안 후",
+            title=f"저녁 루틴 마무리 ({evening_steps})",
+            summary=" ".join(evening_notes)[:240],
+            trigger="routine_evening",
+        )
+    )
+    return moments

@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from beauty_agent.proactive.calendar import (
-    GoogleCalendarOAuthProvider, SCOPE, extract_activity_hints,
+    GoogleCalendarOAuthProvider, SCOPE, earliest_matching_outdoor_start, extract_activity_hints,
 )
 from beauty_agent.proactive.contracts import CalendarEventSummary
 from beauty_agent.proactive.weather import OpenMeteoWeatherProvider
@@ -142,3 +142,37 @@ def test_malformed_or_incomplete_calendar_is_unknown(tmp_path, payload):
     provider._save({"access_token": "synthetic", "expires_at": 10000})
     result = asyncio.run(provider.snapshot(DAY))
     assert result.status == "unknown" and result.events == []
+
+
+def test_weather_computes_day_over_day_deltas_and_change_badges():
+    def handler(request):
+        assert request.url.params["start_date"] == "2026-11-30"
+        assert request.url.params["end_date"] == "2026-12-01"
+        data = {
+            "utc_offset_seconds": 32400,
+            "current": {"time": "2026-12-01T07:00", "temperature_2m": 8.0, "relative_humidity_2m": 32.0},
+            "current_units": {"temperature_2m": "°C", "relative_humidity_2m": "%"},
+            "daily_units": {"precipitation_probability_max": "%"},
+            "daily": {
+                "time": ["2026-11-30", "2026-12-01"],
+                "uv_index_max": [3.0, 6.5],
+                "precipitation_probability_max": [10, 70],
+                "temperature_2m_max": [18.0, 11.0],
+                "relative_humidity_2m_mean": [65.0, 42.0],
+            },
+        }
+        return httpx.Response(200, json=data)
+
+    result = asyncio.run(OpenMeteoWeatherProvider(transport=httpx.MockTransport(handler)).snapshot(37.5665, 126.978, DAY))
+    assert result.status == "known"
+    assert result.temp_delta_c == -7.0
+    assert result.humidity_delta_pct == -23.0
+    assert result.uv_delta == 3.5
+    assert result.change_badges == ["습도 급감", "UV 급상승", "기온 급변", "강수 주의"]
+
+
+def test_earliest_matching_outdoor_start_ignores_medical_events():
+    start = earliest_matching_outdoor_start(events())
+    assert start is not None
+    assert start.isoformat() == "2026-12-01T14:00:00+09:00"
+    assert earliest_matching_outdoor_start(events()[:1]) is None

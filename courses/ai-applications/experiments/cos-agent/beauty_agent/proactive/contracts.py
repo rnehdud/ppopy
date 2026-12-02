@@ -20,15 +20,22 @@ class WeatherSnapshot(Record):
     humidity_pct: float | None = Field(default=None, ge=0, le=100)
     uv_index_max: float | None = Field(default=None, ge=0, le=30)
     precipitation_probability: float | None = Field(default=None, ge=0, le=100)
+    temp_delta_c: float | None = Field(default=None, ge=-100, le=100)
+    humidity_delta_pct: float | None = Field(default=None, ge=-100, le=100)
+    uv_delta: float | None = Field(default=None, ge=-30, le=30)
+    change_badges: list[str] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode="after")
     def validate_known(self):
         values = (self.temperature_c, self.humidity_pct, self.uv_index_max, self.precipitation_probability)
+        deltas = (self.temp_delta_c, self.humidity_delta_pct, self.uv_delta)
         if self.observed_at.tzinfo is None:
             raise ValueError("Weather timestamps require a timezone")
         if self.status == "known" and any(value is None for value in values):
             raise ValueError("Known weather requires all four measurements")
-        if self.status == "unknown" and any(value is not None for value in values):
+        if self.status == "unknown" and (
+            any(value is not None for value in (*values, *deltas)) or self.change_badges
+        ):
             raise ValueError("Unknown weather must not carry measurements")
         return self
 
@@ -87,6 +94,14 @@ class CachedDailyRecommendation(Record):
         return self
 
 
+class ProactiveMoment(Record):
+    slot: Literal["morning", "pre_event", "evening"]
+    time_label: str = Field(min_length=1, max_length=32)
+    title: str = Field(min_length=1, max_length=80)
+    summary: str = Field(min_length=1, max_length=240)
+    trigger: str = Field(min_length=1, max_length=60)
+
+
 class DailyRecommendationResponse(Record):
     mode: Literal["development_preview"] = "development_preview"
     production_enabled: Literal[False] = False
@@ -101,6 +116,7 @@ class DailyRecommendationResponse(Record):
     calendar: CalendarSnapshot
     calendar_hint: CalendarActivityHint
     recommendation: RuntimeTurnResponseV3
+    timeline: list[ProactiveMoment] = Field(default_factory=list, max_length=4)
     cache_hit: bool
     generated_at: datetime
     expires_at: datetime | None

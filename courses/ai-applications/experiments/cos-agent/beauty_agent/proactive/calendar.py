@@ -26,25 +26,32 @@ class CalendarProvider(Protocol):
     async def disconnect(self) -> None: ...
 
 
+def _classify_event_title(title_text: str) -> str | None:
+    title = title_text.casefold()
+    exercise = any(word in title for word in (
+        "러닝", "달리기", "조깅", "등산", "테니스", "골프", "축구", "자전거", "수영",
+        "running", "hiking", "tennis", "golf", "soccer", "cycling", "swimming",
+    ))
+    outdoor = exercise or any(word in title for word in (
+        "야외", "공원", "한강", "피크닉", "산책", "outdoor", "picnic", "walk",
+    ))
+    outing = any(word in title for word in ("장시간 외출", "종일 외출", "여행", "day trip"))
+    if not (outdoor or outing):
+        return None
+    return "exercise" if exercise else "extended_outing" if outing else "outdoor"
+
+
 def extract_activity_hints(events: list[CalendarEventSummary]) -> CalendarActivityHint:
     """Bounded literal matching. An absent match remains unknown, never 'indoors'."""
     windows = set()
     activities = set()
     for event in events:
-        title = event.title.casefold()
-        exercise = any(word in title for word in (
-            "러닝", "달리기", "조깅", "등산", "테니스", "골프", "축구", "자전거", "수영",
-            "running", "hiking", "tennis", "golf", "soccer", "cycling", "swimming",
-        ))
-        outdoor = exercise or any(word in title for word in (
-            "야외", "공원", "한강", "피크닉", "산책", "outdoor", "picnic", "walk",
-        ))
-        outing = any(word in title for word in ("장시간 외출", "종일 외출", "여행", "day trip"))
-        if not (outdoor or outing):
+        activity = _classify_event_title(event.title)
+        if activity is None:
             continue
         hour = event.start.astimezone(SEOUL).hour
         windows.add("morning" if hour < 12 else "afternoon" if hour < 18 else "evening")
-        activities.add("exercise" if exercise else "extended_outing" if outing else "outdoor")
+        activities.add(activity)
     if not activities:
         return CalendarActivityHint()
     activity = next(value for value in ("exercise", "extended_outing", "outdoor") if value in activities)
@@ -52,6 +59,12 @@ def extract_activity_hints(events: list[CalendarEventSummary]) -> CalendarActivi
         status="known", activity_hint=activity,
         outdoor_window=next(iter(windows)) if len(windows) == 1 else "multiple",
     )
+
+
+def earliest_matching_outdoor_start(events: list[CalendarEventSummary]) -> datetime | None:
+    """Return only the earliest start timestamp for matched outdoor/exercise events."""
+    starts = [event.start for event in events if _classify_event_title(event.title) is not None]
+    return min(starts) if starts else None
 
 
 class StaticCalendarProvider:

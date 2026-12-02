@@ -352,3 +352,31 @@ def test_additive_daily_http_widgets_cache_and_disconnect(tmp_path):
     assert client.post("/preview/auth/google/disconnect", headers={"origin":"https://other.example"}).status_code == 403
     assert client.post("/preview/auth/google/disconnect").json()["connected"] is False
     assert client.delete("/preview/daily/cache").json()["invalidated"] is True
+
+
+def test_proactive_timeline_and_weather_deltas_respect_privacy_and_hold(tmp_path):
+    service, generator, _ = setup(tmp_path)
+    service.weather = StaticWeatherProvider(WeatherSnapshot(
+        observed_at=NOW, status="known", temperature_c=10, humidity_pct=30,
+        uv_index_max=7, precipitation_probability=20,
+        temp_delta_c=-6.5, humidity_delta_pct=-18.0, uv_delta=2.5,
+        change_badges=["습도 급감", "UV 급상승"],
+    ))
+    result = asyncio.run(service.recommend("daily-test", 37.5665, 126.978))
+    assert [moment.slot for moment in result.timeline] == ["morning", "pre_event", "evening"]
+    assert result.timeline[1].time_label == "활동 30분 전 · 13:30"
+    timeline_json = json.dumps([m.model_dump() for m in result.timeline], ensure_ascii=False)
+    assert "한강 러닝" not in timeline_json and "피부과" not in timeline_json
+    obs = generator.requests[0]["confirmed_observations"]
+    assert obs["weather.change_badges"]["value"] == ["습도 급감", "UV 급상승"]
+    assert obs["weather.delta_vs_yesterday"]["value"]["humidity_delta_pct"] == -18.0
+
+    # Without outdoor events, pre_event slot is omitted.
+    service.calendar = StaticCalendarProvider([])
+    no_event = asyncio.run(service.recommend("daily-test", 37.5665, 126.978, force_refresh=True))
+    assert [moment.slot for moment in no_event.timeline] == ["morning", "evening"]
+
+    # Safety HOLD suppresses all proactive timeline moments.
+    service.hub._sessions["daily-test"].doc["context"]["discomfort"] = "current"
+    held = asyncio.run(service.recommend("daily-test", 37.5665, 126.978))
+    assert held.recommendation.status == "held" and held.timeline == []
