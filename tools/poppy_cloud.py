@@ -6,6 +6,7 @@ device pairing is a separate layer: possession of AWS IAM keys is not login.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager,ExitStack
 import json
 import os
 from pathlib import Path
@@ -53,22 +54,48 @@ def parse_json(raw):
                       parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON')))
 
 
-def private_export(path, value):
-    """POSIX atomic no-overwrite export. Windows stdout is explicit, not 0600 QA."""
-    if os.name != 'posix':
+def export_supported():
+    return os.name=='posix'
+
+
+@contextmanager
+def prepared_export(path):
+    """Check support/path and stage a private file BEFORE any API request.
+
+    Final linking can still fail (e.g. a concurrent writer creates the target).
+    The caller must distinguish that failure from the already received API reply.
+    """
+    if not export_supported():
         raise ValueError('Private file export requires POSIX permissions; use stdout in a protected environment.')
     path = Path(path)
+    if os.path.lexists(path):raise FileExistsError('Output already exists')
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.poppy-', dir=path.parent)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as stream:
-            json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
-            stream.write('\n')
-            stream.flush()
+            os.fchmod(stream.fileno(),0o600)
             os.fsync(stream.fileno())
-        os.link(temporary, path)
+            # Verify this destination filesystem supports the atomic link used
+            # for no-overwrite publication, without creating the requested file.
+            probe=temporary+'.probe'
+            os.link(temporary,probe)
+            os.unlink(probe)
+            used=False
+            def write(value):
+                nonlocal used
+                if used:raise ValueError('Output can only be published once')
+                used=True
+                json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
+                stream.write('\n');stream.flush();os.fsync(stream.fileno())
+                os.link(temporary,path)
+            yield write
     finally:
         os.unlink(temporary)
+
+
+def private_export(path,value):
+    """POSIX atomic no-overwrite export. No Windows permission claim."""
+    with prepared_export(path) as write:write(value)
 
 
 class Client:
@@ -130,6 +157,8 @@ class Client:
             raise ApiError(exc.code, code) from None
         except (URLError, TimeoutError, OSError):
             raise ApiError(None, 'connection_failed_outcome_unconfirmed_do_not_automatically_repeat_writes') from None
+        except (ValueError,UnicodeError):
+            raise ApiError(None,'invalid_api_response_outcome_unconfirmed_do_not_automatically_repeat_writes') from None
         if action == 'logout':
             if result != {'revoked': True}:
                 raise ApiError(None, 'logout_not_confirmed')
@@ -167,6 +196,9 @@ def main(argv=None):
     api.add_argument('action', choices=sorted(POLICY['routes']))
     api.add_argument('--json', type=Path, help='Exact app payload, including revision and consent where required')
     args = parser.parse_args(argv)
+    resources=ExitStack()
+    api_response_received=False
+    output_preflight=False
     try:
         vault = None
         if args.command == 'login':
@@ -176,8 +208,14 @@ def main(argv=None):
                 raise ValueError('Login uses the browser and OS vault only')
             vault = SessionVault(args.url)
             result = browser_login(args.url,profile_path=args.profile or PROFILE,save_session=vault.save)
+            api_response_received=True
             print(json.dumps(result,ensure_ascii=False,indent=2))
             return 0
+        write_output=None
+        if args.output:
+            output_preflight=True
+            write_output=resources.enter_context(prepared_export(args.output))
+            output_preflight=False
         if args.token_stdin:
             token = sys.stdin.readline(202).strip()
         elif args.token_env:
@@ -205,18 +243,32 @@ def main(argv=None):
             if POLICY['routes'][action]['method'] in ('POST', 'PUT') and payload is None:
                 raise ValueError('An explicit JSON request is required')
             result = client.call(action, payload)
+        api_response_received=True
         if (args.command=='logout' or args.command=='api' and args.action=='logout') and vault:
             vault.clear()
         if args.output:
-            private_export(args.output, result)
+            write_output(result)
             print(str(args.output.resolve()))
         else:
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        resources.close()
         return 0
     except (ValueError, OSError) as exc:
+        if api_response_received:
+            print('API response received, but local output or credential cleanup failed. '
+                  'Do not resubmit a write; read the server state first.',file=sys.stderr)
+            return 3
+        if output_preflight:
+            print('Output is unsupported or unavailable; no API request was sent. '
+                  'Use stdout on Windows or choose a new writable private destination.',file=sys.stderr)
+            return 1
         # File/JSON failures also use fixed diagnostics; never print input text.
         print(str(exc) if isinstance(exc, ApiError) else 'Invalid input, API response or output destination.', file=sys.stderr)
         return 1
+    finally:
+        try:resources.close()
+        except OSError:
+            print('Private temporary-file cleanup failed; check the output directory.',file=sys.stderr)
 
 
 if __name__ == '__main__':

@@ -56,6 +56,10 @@ python -m tools.poppy_cloud --url $PoppyApi show "sha256:서버가-반환한-64�
 
 기본 출력은 읽을 수 있는 JSON이다. stdout에 본인 데이터가 나타날 수 있으므로 공개 로그/채팅에 그대로 붙이지 않는다. POSIX의 `--output`은 새 파일만 원자적으로 만들며 0600을 적용한다. **Windows의 보호된 JSON 파일 내보내기는 아직 미지원**으로 명시적으로 거절한다. PowerShell 리디렉션의 ACL을 검증했다고 주장하지 않는다.
 
+`--output`은 **API 요청 전에** 운영체제 지원·기존 파일 존재·부모 폴더 쓰기·원자적 파일 생성 가능 여부를 검사한다. Windows나 사용 불가능한 경로는 `no API request was sent`와 종료 코드 1로 거절한다. 서버 응답을 받은 뒤 경쟁 파일 생성·디스크 오류·보관소 정리 등 로컬 처리만 실패하면 종료 코드 **3**과 `API response received ... Do not resubmit a write; read the server state first`를 출력한다. 이 경우 저장 요청을 재전송하지 말고 `portfolio`/해당 조회 명령으로 서버 상태를 먼저 확인한다. 선택한 파일 출력이 실패했다고 개인 응답을 stdout에 대신 공개하지 않는다. 응답 자체를 읽을 수 없는 경우는 결과 미확인으로 표시하며 역시 자동 재요청하지 않는다.
+
+이 변경은 건일의 Windows 모의 서버 재현(서버 저장 성공 후 뒤늦은 `--output` 거절)에 따른 수정이다. Mac의 로컬 회귀 통과는 Windows 실기기 재확인이나 AWS 저장 검증을 대체하지 않는다.
+
 `FUNCTIONAL_PARITY.csv`는 요청된 24개 항목의 대응 초안이다. 모든 AWS 검증 칸은 아직 `NOT_VERIFIED`다. 기존 앱/API의 기능을 분리해 연결하며 최신 RAG 문맥 패치를 자동 적용하거나 GPU 호출·Qwen 품질을 검증했다고 표시하지 않는다. 미러는 별도 승인된 읽기 권한만 가지며 PC 개발 CLI의 쓰기 권한을 상속하지 않는다.
 
 ```powershell

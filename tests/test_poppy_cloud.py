@@ -163,3 +163,84 @@ def test_cli_does_not_print_credential_errors(monkeypatch, capsys):
     monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN', 'secret-invalid-token')
     assert main(['--url', 'https://api.example.test', '--token-env', 'SYNTHETIC_POPPY_TOKEN', 'session']) == 1
     assert 'secret-invalid-token' not in capsys.readouterr().err
+
+
+def saving_args(tmp_path):
+    body=tmp_path/'input.json';body.write_text(json.dumps({'expected_revision':1,'portfolio':{'synthetic':True}}))
+    target=tmp_path/'result.json'
+    return target,['--url','https://api.example.test','--token-env','SYNTHETIC_POPPY_TOKEN',
+        '--output',str(target),'save-portfolio','--json',str(body)]
+
+
+def test_windows_output_rejection_precedes_write_request(monkeypatch,tmp_path,capsys):
+    import tools.poppy_cloud as module
+    target,args=saving_args(tmp_path);transport=Transport(Response({'saved':True,'revision':2}))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN',TOKEN)
+    monkeypatch.setattr(module,'export_supported',lambda:False)
+    monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    assert main(args)==1
+    assert transport.calls==[] and not target.exists()
+    assert 'no API request was sent' in capsys.readouterr().err
+
+
+@pytest.mark.skipif(os.name!='posix',reason='POSIX staged output test; Windows rejection tested separately')
+@pytest.mark.parametrize('failure',['exists','unwritable','link_unsupported'])
+def test_output_preflight_failures_make_zero_api_calls(monkeypatch,tmp_path,capsys,failure):
+    import tools.poppy_cloud as module
+    target,args=saving_args(tmp_path);transport=Transport(Response({'saved':True,'revision':2}))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN',TOKEN);monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    if failure=='exists':target.write_text('original')
+    elif failure=='unwritable':
+        monkeypatch.setattr(module.tempfile,'mkstemp',lambda **kw:(_ for _ in ()).throw(PermissionError('private path')))
+    else:monkeypatch.setattr(module.os,'link',lambda *args:(_ for _ in ()).throw(OSError('private path')))
+    assert main(args)==1 and transport.calls==[]
+    assert 'no API request was sent' in capsys.readouterr().err
+    assert not list(tmp_path.glob('.poppy-*'))
+
+
+@pytest.mark.skipif(os.name!='posix',reason='POSIX publication race; Windows rejection tested separately')
+def test_successful_server_write_then_output_race_is_distinct_and_never_replayed(monkeypatch,tmp_path,capsys):
+    import tools.poppy_cloud as module
+    target,args=saving_args(tmp_path)
+    class Race(Transport):
+        def open(self,*args,**kw):
+            target.write_text('concurrent file')
+            return super().open(*args,**kw)
+    transport=Race(Response({'saved':True,'revision':2,'private_result':'must not leak'}))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN',TOKEN);monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    assert main(args)==3 and len(transport.calls)==1
+    assert target.read_text()=='concurrent file'
+    captured=capsys.readouterr()
+    assert captured.out=='' and 'API response received' in captured.err and 'Do not resubmit' in captured.err
+    assert 'must not leak' not in captured.err and TOKEN not in captured.err
+    assert not list(tmp_path.glob('.poppy-*'))
+
+
+@pytest.mark.skipif(os.name!='posix',reason='POSIX staged output; Windows rejection tested separately')
+def test_failed_network_leaves_no_export_and_no_retry(monkeypatch,tmp_path,capsys):
+    import tools.poppy_cloud as module
+    target,args=saving_args(tmp_path);transport=Transport(TimeoutError('secret diagnostic'))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN',TOKEN);monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    assert main(args)==1 and len(transport.calls)==1
+    assert not target.exists() and not list(tmp_path.glob('.poppy-*'))
+    assert 'secret diagnostic' not in capsys.readouterr().err
+
+
+def test_acknowledged_logout_with_vault_cleanup_failure_is_not_reported_as_api_failure(monkeypatch,capsys):
+    import tools.poppy_cloud as module
+    import tools.poppy_credentials as credentials
+    class Vault:
+        def __init__(self,origin):pass
+        def load(self):return TOKEN
+        def clear(self):raise ValueError('private vault error')
+    transport=Transport(Response({'revoked':True}))
+    monkeypatch.setattr(credentials,'SessionVault',Vault);monkeypatch.setattr(module,'build_opener',lambda *args:transport)
+    assert main(['--url','https://api.example.test','logout'])==3 and len(transport.calls)==1
+    assert 'API response received' in capsys.readouterr().err
+
+
+def test_unreadable_response_after_write_is_explicitly_unconfirmed():
+    transport=Transport(Response(b'{"saved":true,broken'))
+    with pytest.raises(ApiError,match='outcome_unconfirmed'):
+        Client('https://api.example.test',TOKEN,opener=transport).call('save-portfolio',{'expected_revision':1,'portfolio':{}})
+    assert len(transport.calls)==1
