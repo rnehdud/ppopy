@@ -144,6 +144,21 @@ def test_malformed_or_incomplete_calendar_is_unknown(tmp_path, payload):
     assert result.status == "unknown" and result.events == []
 
 
+def test_sqlite_token_store_isolates_users(tmp_path):
+    from beauty_agent.proactive.token_store import SQLiteTokenStore
+
+    store = SQLiteTokenStore(tmp_path / "tokens.sqlite3")
+    provider = GoogleCalendarOAuthProvider(
+        client_id="c", client_secret="s", redirect_uri="http://127.0.0.1/cb",
+        token_store=store, clock=lambda: 1,
+    )
+    store.put("user-a", {"access_token": "tok-a", "expires_at": 10000})
+    assert provider.status("user-a")["connected"] is True
+    assert provider.status("user-b")["connected"] is False
+    asyncio.run(provider.disconnect("user-a"))
+    assert provider.status("user-a")["connected"] is False
+
+
 def test_weather_computes_day_over_day_deltas_and_change_badges():
     def handler(request):
         assert request.url.params["start_date"] == "2026-11-30"

@@ -111,7 +111,13 @@ def main():
     from tools.control_plane_catalog import Catalog, DEFAULT_CATALOG_ROOT
     catalog_root = args.catalog_root or (None if args.fixture else DEFAULT_CATALOG_ROOT)
     catalog = Catalog(catalog_root) if catalog_root else None
-    uvicorn.run(create_app(catalog=catalog), host='127.0.0.1', port=args.port, access_log=False)
+    hub = None
+    deployed_app = os.environ.get('PPOPY_MODAL_DEPLOYED_APP', '').strip()
+    if deployed_app:
+        from beauty_agent.control_plane import ControlPlaneV3
+        from beauty_agent.modal_inference import ModalInferenceClient
+        hub = ControlPlaneV3(slm_client=ModalInferenceClient(app_name=deployed_app))
+    uvicorn.run(create_app(hub, catalog=catalog), host='127.0.0.1', port=args.port, access_log=False)
 
 
 if __name__ == '__main__':

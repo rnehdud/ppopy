@@ -219,3 +219,40 @@ def test_http_consultation_and_daily_use_separate_generators_and_preserve_prior(
         assert daily_stage.requests[-1]["confirmed_observations"]["routine.prior_solution_guidance"]["value"] == source.last_solution_message
         slots = [item["slot"] for item in changed.json()["timeline"]]
         assert slots == ["morning", "pre_event", "evening"]
+
+
+def test_proactive_run_mirror_latest_and_debug_key_guards(tmp_path, monkeypatch):
+    generator = DailyGenerator()
+    hub = ControlPlaneV3(slm_client=generator)
+    service = make_service(hub, StaticCalendarProvider(synthetic_demo=True), tmp_path)
+    monkeypatch.setenv("PPOPY_PROACTIVE_DEBUG", "false")
+    monkeypatch.setenv("PPOPY_PROACTIVE_API_KEY", "test-proactive-key")
+
+    with TestClient(create_app(hub, daily_service=service)) as client:
+        assert client.get("/preview/daily/presets").status_code == 403
+        assert client.get("/proactive/mirror/latest", params={"user_id": "u1"}).status_code == 401
+        assert client.post("/proactive/run", json={
+            "snapshot": {
+                "user_id": "u1",
+                "routine": [{"product_id": "P1", "version": "v1", "name": "합성 클렌저", "schedule": "evening", "order": 1}],
+            }
+        }).status_code == 401
+
+        headers = {"X-Ppopy-Proactive-Key": "test-proactive-key"}
+        assert client.get("/proactive/mirror/latest", params={"user_id": "u1"}, headers=headers).json()["status"] == "empty"
+        run = client.post("/proactive/run", headers=headers, json={
+            "snapshot": {
+                "user_id": "u1",
+                "routine": [{"product_id": "P1", "version": "v1", "name": "합성 클렌저", "schedule": "evening", "order": 1}],
+                "prior_solution_status": "completed",
+                "prior_solution_message": "부드럽게 세안해 주세요.",
+            }
+        })
+        assert run.status_code == 200, run.text
+        assert run.json()["slm_debug"] is None
+
+        mirror = client.get("/proactive/mirror/latest", params={"user_id": "u1"}, headers=headers)
+        assert mirror.status_code == 200
+        m = mirror.json()
+        assert m["status"] == "ready" and m["output_only"] is True
+        assert "slm_debug" not in m and "한강 러닝" not in mirror.text

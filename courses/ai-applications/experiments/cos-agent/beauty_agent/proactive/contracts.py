@@ -1,7 +1,7 @@
 """Public widget fields and the deliberately smaller model/cache boundary."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -75,15 +75,28 @@ class RoutineUse(Record):
     order: int
 
 
+class ProactiveMoment(Record):
+    slot: Literal["morning", "pre_event", "evening"]
+    time_label: str = Field(min_length=1, max_length=32)
+    title: str = Field(min_length=1, max_length=80)
+    summary: str = Field(min_length=1, max_length=240)
+    trigger: str = Field(min_length=1, max_length=60)
+
+
 class CachedDailyRecommendation(Record):
     """The entire cache payload. Widget events and OAuth fields have no slot."""
 
+    user_id: str = Field(default="default", min_length=1, max_length=120)
     routine_hash: str
     date: date
     context_fingerprint: str
     generated_at: datetime
     expires_at: datetime
     recommendation: RuntimeTurnResponseV3
+    routine: list[RoutineUse] = Field(default_factory=list)
+    weather: WeatherSnapshot | None = None
+    schedule_signal: CalendarActivityHint | None = None
+    timeline: list[ProactiveMoment] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def solution_only(self):
@@ -94,12 +107,55 @@ class CachedDailyRecommendation(Record):
         return self
 
 
-class ProactiveMoment(Record):
-    slot: Literal["morning", "pre_event", "evening"]
-    time_label: str = Field(min_length=1, max_length=32)
-    title: str = Field(min_length=1, max_length=80)
-    summary: str = Field(min_length=1, max_length=240)
-    trigger: str = Field(min_length=1, max_length=60)
+class RoutineSnapshot(Record):
+    """Upstream-independent routine input for standalone Proactive runs / schedulers."""
+
+    user_id: str = Field(default="default", min_length=1, max_length=120)
+    routine: list[RoutineUse] = Field(min_length=1, max_length=12)
+    confirmed_observations: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    product_evidence: list[dict[str, Any]] = Field(default_factory=list)
+    prior_solution_status: Literal["completed", "held"] | None = None
+    prior_solution_message: str | None = Field(default=None, max_length=16000)
+    prior_solution_evidence_refs: list[str] = Field(default_factory=list)
+    must_hold: bool = False
+    hold_reason: str | None = Field(default=None, max_length=1000)
+
+
+class MirrorDisplayResponse(Record):
+    """Privacy-safe, output-only contract for the Smart Mirror UI.
+
+    Never carries raw calendar titles, OAuth state, debug prompts, or plan edits.
+    """
+
+    mode: Literal["development_preview"] = "development_preview"
+    production_enabled: Literal[False] = False
+    requires_approval: Literal[True] = True
+    saved: Literal[False] = False
+    output_only: Literal[True] = True
+    user_id: str = Field(min_length=1, max_length=120)
+    date: date
+    status: Literal["ready", "held", "empty"]
+    weather: WeatherSnapshot | None = None
+    schedule_signal: CalendarActivityHint | None = None
+    routine: list[RoutineUse] = Field(default_factory=list)
+    timeline: list[ProactiveMoment] = Field(default_factory=list, max_length=4)
+    briefing_message: str = ""
+    hold_reason: str | None = None
+    evidence_refs: list[str] = Field(default_factory=list)
+    generated_at: datetime | None = None
+    expires_at: datetime | None = None
+
+
+class DailySLMDebug(Record):
+    """Read-only snapshot of upstream Solution SLM output and Daily SLM inputs."""
+
+    prior_solution_status: str | None = None
+    prior_solution_message: str | None = None
+    prior_solution_evidence_refs: list[str] = Field(default_factory=list)
+    daily_slm_mode: str
+    daily_observations: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    daily_product_evidence: list[dict[str, Any]] = Field(default_factory=list)
+    rag_chunk_refs: list[str] = Field(default_factory=list)
 
 
 class DailyRecommendationResponse(Record):
@@ -120,3 +176,4 @@ class DailyRecommendationResponse(Record):
     cache_hit: bool
     generated_at: datetime
     expires_at: datetime | None
+    slm_debug: DailySLMDebug | None = None

@@ -341,7 +341,26 @@ async function showDaily(requestId, forceRefresh = false, preloadedDaily = null)
     const refs = node('details', '');
     refs.append(node('summary', '근거 보기'));
     for (const ref of result.evidence_refs) refs.append(node('p', ref));
-    content.append(refs, button('오늘의 추천 새로고침', () => showDaily(id, true)),
+    content.append(refs);
+    if (daily.slm_debug) {
+      const dbg = daily.slm_debug;
+      const panel = node('details', '', 'daily-card');
+      panel.append(node('summary', 'SLM 입출력 확인 (앞단 Solution SLM → Daily SLM 입력)'));
+      panel.append(node('h4', '1. 앞단 Solution SLM 반환값'));
+      panel.append(node('p', `상태: ${dbg.prior_solution_status ?? '없음'}`, 'muted'));
+      panel.append(node('pre', dbg.prior_solution_message ?? '(앞단 Solution SLM 안내 없음 — hold 또는 미생성)', 'debug-pre'));
+      panel.append(node('h4', '2. Daily SLM 실행 메타'));
+      panel.append(node('p', `mode: ${dbg.daily_slm_mode} · fallback: ${Boolean(result.trace?.slm_fallback_used)} · guardrail_flags: ${JSON.stringify(result.trace?.guardrail_flags ?? [])}`, 'muted'));
+      if (dbg.rag_chunk_refs?.length) {
+        panel.append(node('p', `RAG 검색 문헌(${dbg.rag_chunk_refs.length}): ${dbg.rag_chunk_refs.join(', ')}`, 'muted'));
+      }
+      panel.append(node('h4', '3. Daily SLM에 주입된 confirmed_observations'));
+      panel.append(node('pre', JSON.stringify(dbg.daily_observations, null, 2), 'debug-pre'));
+      panel.append(node('h4', '4. Daily SLM에 주입된 product_evidence'));
+      panel.append(node('pre', JSON.stringify(dbg.daily_product_evidence, null, 2), 'debug-pre'));
+      content.append(panel);
+    }
+    content.append(button('오늘의 추천 새로고침', () => showDaily(id, true)),
       textButton('다른 프리셋 테스트', showDailyPresets),
       textButton('임시 추천 삭제', () => dailyAction(async () => {
         await dailyJson('/preview/daily/cache', {method:'DELETE'});

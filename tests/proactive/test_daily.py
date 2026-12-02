@@ -380,3 +380,36 @@ def test_proactive_timeline_and_weather_deltas_respect_privacy_and_hold(tmp_path
     service.hub._sessions["daily-test"].doc["context"]["discomfort"] = "current"
     held = asyncio.run(service.recommend("daily-test", 37.5665, 126.978))
     assert held.recommendation.status == "held" and held.timeline == []
+
+
+def test_standalone_snapshot_and_mirror_latest_isolate_users(tmp_path):
+    from beauty_agent.proactive.contracts import RoutineSnapshot, RoutineUse
+
+    service, generator, _ = setup(tmp_path)
+    assert service.get_mirror_latest("user-a").status == "empty"
+
+    snap_a = RoutineSnapshot(
+        user_id="user-a",
+        routine=[RoutineUse(product_id="P1", version="v1", name="합성 로션", schedule="both", order=1)],
+        confirmed_observations={"context.goal": {"state": "known", "value": "review", "confirmed_by_user": True}},
+        prior_solution_status="completed",
+        prior_solution_message="기존 보습 루틴을 유지해 주세요.",
+    )
+    res_a = asyncio.run(service.recommend_for_snapshot(snap_a, 37.5665, 126.978, include_debug=False))
+    assert res_a.recommendation.status == "completed" and res_a.slm_debug is None
+    mirror_a = service.get_mirror_latest("user-a")
+    assert mirror_a.status == "ready" and mirror_a.output_only is True
+    assert mirror_a.schedule_signal.activity_hint == "exercise"
+    assert "한강 러닝" not in mirror_a.model_dump_json() and "피부과" not in mirror_a.model_dump_json()
+    assert service.get_mirror_latest("user-b").status == "empty"
+
+    snap_hold = RoutineSnapshot(
+        user_id="user-a",
+        routine=snap_a.routine,
+        must_hold=True,
+        hold_reason="따가움이 지속되어 보류합니다.",
+    )
+    held_a = asyncio.run(service.recommend_for_snapshot(snap_hold, 37.5665, 126.978))
+    assert held_a.recommendation.status == "held"
+    mirror_held = service.get_mirror_latest("user-a")
+    assert mirror_held.status == "held" and mirror_held.timeline == [] and mirror_held.briefing_message == ""

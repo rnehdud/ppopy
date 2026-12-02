@@ -15,15 +15,16 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .contracts import CalendarActivityHint, CalendarEventSummary, CalendarSnapshot
+from .token_store import FileTokenStore, OAuthTokenStore
 
 SCOPE = "https://www.googleapis.com/auth/calendar.readonly"
 SEOUL = ZoneInfo("Asia/Seoul")
 
 
 class CalendarProvider(Protocol):
-    def status(self) -> dict[str, bool]: ...
-    async def snapshot(self, day: date) -> CalendarSnapshot: ...
-    async def disconnect(self) -> None: ...
+    def status(self, user_id: str = "default") -> dict[str, bool]: ...
+    async def snapshot(self, day: date, user_id: str = "default") -> CalendarSnapshot: ...
+    async def disconnect(self, user_id: str = "default") -> None: ...
 
 
 def _classify_event_title(title_text: str) -> str | None:
@@ -72,10 +73,10 @@ class StaticCalendarProvider:
         self.events = events or []
         self.synthetic_demo = synthetic_demo
 
-    def status(self) -> dict[str, bool]:
+    def status(self, user_id: str = "default") -> dict[str, bool]:
         return {"configured": False, "connected": False}
 
-    async def snapshot(self, day: date) -> CalendarSnapshot:
+    async def snapshot(self, day: date, user_id: str = "default") -> CalendarSnapshot:
         events = self.events
         if self.synthetic_demo:
             start = datetime.combine(day, time(14), SEOUL)
@@ -86,46 +87,48 @@ class StaticCalendarProvider:
             events=[event for event in events if event.start.astimezone(SEOUL).date() == day],
         )
 
-    async def disconnect(self) -> None:
+    async def disconnect(self, user_id: str = "default") -> None:
         self.events = []
 
 
 class GoogleCalendarOAuthProvider:
     def __init__(
-        self, *, client_id: str, client_secret: str, redirect_uri: str, token_path: Path,
+        self, *, client_id: str, client_secret: str, redirect_uri: str,
+        token_path: Path | None = None, token_store: OAuthTokenStore | None = None,
         transport: httpx.AsyncBaseTransport | None = None, clock=None,
     ):
+        if token_store is None:
+            if token_path is None:
+                raise ValueError("Provide token_store or token_path")
+            token_store = FileTokenStore(token_path)
         self.client_id = client_id
         self.client_secret = client_secret
         self.redirect_uri = redirect_uri
-        self.token_path = token_path
+        self.token_store = token_store
+        self.token_path = token_path or (token_store.path if isinstance(token_store, FileTokenStore) else None)
         self.transport = transport
         self.clock = clock or (lambda: datetime.now(timezone.utc).timestamp())
-        self._pending: dict[str, tuple[str, str, float]] = {}
+        self._pending: dict[str, tuple[str, str, float, str]] = {}
         self._lock = asyncio.Lock()
         self._epoch = 0
 
-    def _tokens(self):
-        try:
-            value = json.loads(self.token_path.read_text(encoding="utf-8"))
-            return value if isinstance(value, dict) else {}
-        except (OSError, ValueError):
-            return {}
+    def _tokens(self, user_id: str = "default"):
+        return self.token_store.get(user_id)
 
-    def status(self) -> dict[str, bool]:
-        tokens = self._tokens()
+    def status(self, user_id: str = "default") -> dict[str, bool]:
+        tokens = self._tokens(user_id)
         return {"configured": bool(self.client_id and self.client_secret),
                 "connected": bool(tokens.get("refresh_token") or tokens.get("access_token"))}
 
-    def login(self) -> tuple[str, str]:
-        if not self.status()["configured"]:
+    def login(self, user_id: str = "default") -> tuple[str, str]:
+        if not self.status(user_id)["configured"]:
             raise ValueError("Google OAuth is not configured")
         now = self.clock()
         self._pending = {s: entry for s, entry in self._pending.items() if entry[2] > now}
         if len(self._pending) >= 32:
             raise ValueError("Too many pending OAuth requests")
         state, browser_nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
-        self._pending[state] = (browser_nonce, verifier, now + 600)
+        self._pending[state] = (browser_nonce, verifier, now + 600, user_id)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         return "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode({
             "client_id": self.client_id, "redirect_uri": self.redirect_uri, "response_type": "code",
@@ -151,15 +154,10 @@ class GoogleCalendarOAuthProvider:
             raise ValueError("Invalid token expiration")
         return {**tokens, "expires_at": self.clock() + expires}
 
-    def _save(self, tokens):
-        self.token_path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.token_path.with_suffix(".tmp")
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(tokens, stream)
-        os.replace(temporary, self.token_path)
+    def _save(self, tokens, user_id: str = "default"):
+        self.token_store.put(user_id, tokens)
 
-    async def callback(self, code: str, state: str, browser_nonce: str) -> None:
+    async def callback(self, code: str, state: str, browser_nonce: str) -> str:
         async with self._lock:
             pending = self._pending.pop(state, None)
             if (not pending or pending[2] <= self.clock()
@@ -169,15 +167,15 @@ class GoogleCalendarOAuthProvider:
                 "grant_type": "authorization_code", "code": code,
                 "redirect_uri": self.redirect_uri, "code_verifier": pending[1],
             })
-            self._save(tokens)
+            user_id = pending[3]
+            self._save(tokens, user_id)
+            return user_id
 
-    async def disconnect(self) -> None:
+    async def disconnect(self, user_id: str = "default") -> None:
         async with self._lock:
             self._epoch += 1
-            self._pending.clear()
-            tokens = self._tokens()
-            self.token_path.unlink(missing_ok=True)
-            self.token_path.with_suffix(".tmp").unlink(missing_ok=True)
+            self._pending = {s: entry for s, entry in self._pending.items() if entry[3] != user_id}
+            tokens = self.token_store.delete(user_id)
         token = tokens.get("refresh_token") or tokens.get("access_token")
         if token:
             try:
@@ -186,12 +184,12 @@ class GoogleCalendarOAuthProvider:
             except httpx.HTTPError:
                 pass
 
-    async def snapshot(self, day: date) -> CalendarSnapshot:
+    async def snapshot(self, day: date, user_id: str = "default") -> CalendarSnapshot:
         unknown = CalendarSnapshot(source="google_calendar", status="unknown")
         epoch = self._epoch
         try:
             async with self._lock:
-                tokens = self._tokens()
+                tokens = self._tokens(user_id)
                 if tokens.get("expires_at", 0) <= self.clock() + 60:
                     if not tokens.get("refresh_token"):
                         return unknown
@@ -199,7 +197,7 @@ class GoogleCalendarOAuthProvider:
                         "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
                     })
                     tokens = {**tokens, **fresh}
-                    self._save(tokens)
+                    self._save(tokens, user_id)
                 access_token = tokens.get("access_token")
             if not access_token:
                 return unknown
