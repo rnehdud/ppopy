@@ -9,6 +9,7 @@ Run from the repo root:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from time import perf_counter
@@ -18,7 +19,7 @@ import modal
 
 APP_NAME = "ppopy-qwen35-9b-qlora"
 BASE_MODEL = "Qwen/Qwen3.5-9B"
-MODEL_REVISION = "main"
+MODEL_REVISION = "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 
 app = modal.App(APP_NAME)
 data_volume = modal.Volume.from_name("ppopy-qlora-data", create_if_missing=True)
@@ -31,10 +32,10 @@ image = (
     .pip_install(
         "transformers==5.4.0",
         "accelerate==1.12.0",
-        "peft>=0.17.1,<0.19",
-        "bitsandbytes>=0.48.2,<0.50",
-        "safetensors>=0.5.3",
-        "pydantic>=2.10",
+        "peft==0.17.1",
+        "bitsandbytes==0.48.2",
+        "safetensors==0.5.3",
+        "pydantic==2.12.5",
     )
     .env(
         {
@@ -86,12 +87,51 @@ def build_completion_only_example(
     )
     if len(full_ids) > max_seq_len or len(prompt_ids) >= len(full_ids):
         return None
+    if full_ids[: len(prompt_ids)] != prompt_ids:
+        raise ValueError("Chat template prompt prefix mismatch; refusing unsafe completion masking")
     labels = [-100] * len(prompt_ids) + full_ids[len(prompt_ids) :]
+    if not any(tok != -100 for tok in labels):
+        raise ValueError("No unmasked assistant tokens found in labels")
     return {
         "input_ids": full_ids,
         "attention_mask": [1] * len(full_ids),
         "labels": labels,
     }
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def resolve_manifest_split_paths(dataset_root: Path) -> tuple[list[Path], list[Path], int, int]:
+    """Resolve and SHA-256 verify whitelisted train/val files from manifest.json."""
+    manifest_path = dataset_root / "manifest.json"
+    if not manifest_path.exists():
+        raise FileNotFoundError(f"Missing manifest.json in {dataset_root}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    splits = manifest["splits"]
+    resolved: dict[str, list[Path]] = {}
+    expected_totals: dict[str, int] = {}
+    for split_name in ("train", "val"):
+        split_meta = splits[split_name]
+        expected_totals[split_name] = int(split_meta["total"])
+        paths: list[Path] = []
+        for entry in split_meta["files"]:
+            file_path = dataset_root / entry["file"]
+            if not file_path.exists():
+                raise FileNotFoundError(f"Missing whitelisted {split_name} file: {file_path}")
+            actual_sha = _sha256_file(file_path)
+            if actual_sha != entry["sha256"]:
+                raise ValueError(
+                    f"SHA-256 mismatch for {file_path.name}: expected {entry['sha256']}, got {actual_sha}"
+                )
+            paths.append(file_path)
+        resolved[split_name] = paths
+    return resolved["train"], resolved["val"], expected_totals["train"], expected_totals["val"]
 
 
 def _load_jsonl_examples(
@@ -151,15 +191,14 @@ def train_qlora(
         Trainer,
         TrainerCallback,
         TrainingArguments,
+        set_seed,
     )
 
     started = perf_counter()
+    set_seed(seed)
     data_volume.reload()
     dataset_root = Path("/data") / dataset_subdir
-    train_paths = sorted(dataset_root.glob("train*.jsonl"))
-    val_paths = sorted(dataset_root.glob("val*.jsonl"))
-    if not train_paths or not val_paths:
-        raise FileNotFoundError(f"Expected train*.jsonl and val*.jsonl under {dataset_root}")
+    train_paths, val_paths, expected_train, expected_val = resolve_manifest_split_paths(dataset_root)
     out_dir = Path("/outputs") / run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -169,8 +208,13 @@ def train_qlora(
 
     train_examples, train_stats = _load_jsonl_examples(train_paths, tokenizer, max_seq_len)
     val_examples, val_stats = _load_jsonl_examples(val_paths, tokenizer, max_seq_len)
-    if not train_examples or not val_examples:
-        raise ValueError(f"Empty tokenized split: train={train_stats}, val={val_stats}")
+    if train_stats["dropped"] != 0 or val_stats["dropped"] != 0:
+        raise ValueError(f"Unexpected dropped rows: train={train_stats}, val={val_stats}")
+    if train_stats["kept"] != expected_train or val_stats["kept"] != expected_val:
+        raise ValueError(
+            f"Row count mismatch vs manifest: train={train_stats['kept']}/{expected_train}, "
+            f"val={val_stats['kept']}/{expected_val}"
+        )
 
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
@@ -318,9 +362,8 @@ def main(
     remote_subdir = local_root.name
 
     if not skip_upload:
-        files = sorted(local_root.glob("train*.jsonl")) + sorted(local_root.glob("val*.jsonl"))
-        if not files:
-            raise FileNotFoundError(f"No train*.jsonl or val*.jsonl found in {local_root}")
+        train_paths, val_paths, _, _ = resolve_manifest_split_paths(local_root)
+        files = [local_root / "manifest.json", *train_paths, *val_paths]
         with data_volume.batch_upload(force=True) as batch:
             for file_path in files:
                 batch.put_file(str(file_path), f"/{remote_subdir}/{file_path.name}")
