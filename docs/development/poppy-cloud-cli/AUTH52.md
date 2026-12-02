@@ -26,6 +26,19 @@ python -m tools.poppy_cloud --url $PoppyApi portfolio
 
 Anki 등 8765를 사용하는 프로그램을 먼저 종료한다. 로그인 페이지에서 본인이 고지·연령 확인과 Google 계정 선택/연결을 완료한다. 기존 앱과 같은 Google 계정을 사용한다. 새 계정이면 같은 서버 흐름에서 가입하며 기존 앱 저장 데이터가 있다고 가정하지 않는다.
 
+### Anki를 유지하는 대체 포트
+
+CLI는 프로필의 `browser_origin`에서 바인딩 포트와 정확한 Host/Origin 검사를
+함께 결정한다. `http://127.0.0.1:8767`을 대체 origin으로 사용할 수 있다.
+자동 임의 포트 변경이나 인증 검사 완화는 하지 않는다.
+
+**8767의 Google OAuth 승인 JavaScript 원본/리디렉션 URI 등록은 아직 확인되지 않았다.**
+배포 담당자가 Google 등록 및 서버 코드 교환의 origin/redirect 계약을 확인한 뒤,
+활성 auth52 프로필의 복사본에 `browser_origin`만
+`http://127.0.0.1:8767`로 지정해 전달해야 한다. 고지·API origin·client ID는
+그대로 유지한다. 로컬 포트 변경 시험은 실제 Google 로그인 검증이 아니다.
+기존 8765 프로필은 변경하지 않았다.
+
 활성 고지 계약은 `1.1.0-app-protection`, 만 14세 이상, 약관 `terms-basic-2026-10-20-v2`, 일반 개인정보 `privacy-general-basic-2026-10-20-v1`, 민감정보 `privacy-sensitive-basic-2026-10-20-v3`다. 봉인된 auth51 원본과 공개 고지 페이지를 대조한 값을 사용했다. CLI가 동의를 자동 선택하지 않는다.
 
 ## 실제 검증 순서

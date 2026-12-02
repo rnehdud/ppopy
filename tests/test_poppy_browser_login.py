@@ -23,9 +23,10 @@ def isolated_callback(monkeypatch):
         assigned['port']=instance.server_address[1]
         return instance
     def local_request(request,**kwargs):
-        assert urlsplit(request.full_url).netloc=='127.0.0.1:8765'
+        authority=urlsplit(request.full_url).netloc
+        assert authority in ('127.0.0.1:8765','127.0.0.1:8767')
         headers=dict(request.header_items())
-        headers['Host']='127.0.0.1:8765'
+        headers['Host']=authority
         translated=Request('http://127.0.0.1:'+str(assigned['port'])+urlsplit(request.full_url).path,
                            data=request.data,headers=headers,method=request.method)
         return real_urlopen(translated,**kwargs)
@@ -60,8 +61,10 @@ def test_exchange_uses_existing_notice_gate_then_separate_cli_route():
     assert second.full_url.endswith('/auth/cli/google') and second.get_header('Authorization')=='Bearer '+'p'*43
     assert json.loads(second.data)=={k:body[k] for k in ('id_token','authorization_code')}
 
-def test_live_loopback_rejects_other_origin_wrong_state_and_accepts_once(tmp_path,isolated_callback):
-    p=candidate();file=tmp_path/'profile.json';file.write_text(json.dumps(p))
+@pytest.mark.parametrize('port',[8765,8767])
+def test_live_loopback_rejects_other_origin_wrong_state_and_accepts_once(tmp_path,isolated_callback,port):
+    p={**candidate(),'browser_origin':f'http://127.0.0.1:{port}'}
+    file=tmp_path/'profile.json';file.write_text(json.dumps(p))
     writes=[];exchanges=[];errors=[];threads=[]
     def exchange_fn(origin,config,body):
         exchanges.append(body);return {'session_token':'a'*43,'expires_at':'2099-01-01T00:00:00Z'}
@@ -175,6 +178,45 @@ def test_callback_server_rejects_second_listener():
             with LoginHTTPServer(first.server_address,BaseHTTPRequestHandler):pass
         if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
             assert first.socket.getsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE)==1
+
+
+@pytest.mark.parametrize('origin',[
+    'http://0.0.0.0:8767','http://localhost:8767','https://127.0.0.1:8767',
+    'http://127.0.0.1:80','http://127.0.0.1:65536','http://127.0.0.1:8767/',
+    'http://127.0.0.1:8767?x=1','http://user@127.0.0.1:8767',
+    'http://127.0.0.1:8767#fragment','http://127.0.0.1:8767\\@example.test',None,
+])
+def test_callback_rejects_non_exact_loopback_origins(origin):
+    from tools.poppy_browser_login import callback_address
+    with pytest.raises(ValueError):callback_address(origin)
+
+
+def test_alternate_callback_binds_selected_port_and_preserves_origin(tmp_path):
+    import tools.poppy_browser_login as module
+    from http.server import BaseHTTPRequestHandler
+    with module.LoginHTTPServer(('127.0.0.1',0),BaseHTTPRequestHandler) as reserved:
+        port=reserved.server_address[1]
+    p={**candidate(),'browser_origin':f'http://127.0.0.1:{port}'}
+    file=tmp_path/'profile.json';file.write_text(json.dumps(p))
+    calls=[]
+    # Browser must execute concurrently with the callback's request loop.
+    def async_browser(url):
+        assert url.startswith(p['browser_origin']+'/#')
+        def request():
+            req=Request(p['browser_origin']+'/complete',method='POST',
+                data=json.dumps({'id_token':'synthetic.jwt','authorization_code':'synthetic-code','accepted':True}).encode(),
+                headers={'Content-Type':'application/json','Origin':p['browser_origin'],
+                         'X-Poppy-Login':urlsplit(url).fragment})
+            try:
+                with urlopen(req,timeout=3) as response:calls.append(response.status)
+            except Exception as error:calls.append(type(error).__name__)
+        worker=threading.Thread(target=request);threads.append(worker);worker.start();return True
+    threads=[]
+    assert login('https://api.example.test',profile_path=file,open_browser=async_browser,
+        exchange_fn=lambda *args:{'session_token':'a'*43,'expires_at':'2099-01-01T00:00:00Z'},
+        save_session=lambda *args:None)['logged_in'] is True
+    for worker in threads:worker.join(timeout=5)
+    assert calls==[200]
 
 
 def test_cli_displays_safe_port_conflict_diagnostic(monkeypatch,tmp_path,capsys):

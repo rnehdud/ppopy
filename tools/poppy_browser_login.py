@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 from urllib.request import Request,build_opener,ProxyHandler
 from urllib.error import HTTPError,URLError
+from urllib.parse import urlsplit
 
 from tools.poppy_cloud import Client,NoRedirect,parse_json,ApiError
 from tools.poppy_credentials import validate_session_receipt
@@ -41,13 +42,31 @@ class LoginHTTPServer(HTTPServer):
         super().server_bind()
 
 
+def callback_address(origin):
+    """Only an explicit IPv4 loopback origin on an unprivileged port is allowed.
+
+    The selected origin must also be registered in Google OAuth; changing this
+    local address does not register or approve a Google redirect origin.
+    """
+    try:
+        parsed=urlsplit(origin)
+        port=parsed.port
+        if (parsed.scheme=='http' and parsed.hostname=='127.0.0.1'
+                and type(port)is int and 1024<=port<=65535
+                and origin==f'http://127.0.0.1:{port}'):
+            return ('127.0.0.1',port)
+    except (ValueError,TypeError,AttributeError):pass
+    raise ValueError('Exact http://127.0.0.1:<registered-port> callback origin required')
+
+
 def profile(path=PROFILE):
     p=parse_json(Path(path).read_bytes())
     if (not isinstance(p,dict) or p.get('version')!='poppy-cli-browser-login-v1'
-            or p.get('enabled') is not True or p.get('browser_origin')!='http://127.0.0.1:8765'
+            or p.get('enabled') is not True
             or p.get('login_path')!='/api/v1/app/auth/cli/google'
             or type(p.get('timeout_seconds')) is not int or not 60<=p['timeout_seconds']<=600):
         raise ValueError('PC browser login is not activated in this release.')
+    callback_address(p.get('browser_origin'))
     import re
     if not re.fullmatch(r'[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com',p.get('google_client_id','')):
         raise ValueError('Invalid Google client')
@@ -140,6 +159,8 @@ def store_login_session(origin,receipt,save_session,revoke_session=revoke_new_se
 def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.open,exchange_fn=exchange,
           revoke_session=revoke_new_session):
     p=profile(profile_path);deployment_origin(origin,p)
+    address=callback_address(p['browser_origin'])
+    authority=f'{address[0]}:{address[1]}'
     state=secrets.token_urlsafe(32);deadline=time.monotonic()+p['timeout_seconds']
     result={'attempted':False,'complete':False,'failure':None}
     class Handler(BaseHTTPRequestHandler):
@@ -154,11 +175,11 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
             try:self.end_headers();self.wfile.write(body)
             except (BrokenPipeError,ConnectionResetError):pass
         def do_GET(self):
-            if self.path!='/' or self.headers.get('Host')!='127.0.0.1:8765':
+            if self.path!='/' or self.headers.get_all('Host')!=[authority]:
                 self.respond(404,b'Not found');return
             self.respond(200,page(p),'text/html; charset=utf-8')
         def do_POST(self):
-            if (self.path!='/complete' or self.headers.get_all('Host')!=['127.0.0.1:8765']
+            if (self.path!='/complete' or self.headers.get_all('Host')!=[authority]
                 or self.headers.get_all('Origin')!=[p['browser_origin']]
                 or self.headers.get_all('Content-Type')!=['application/json']
                 or len(self.headers.get_all('X-Poppy-Login',[]))!=1
@@ -182,9 +203,9 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
                 if isinstance(error,ApiError):result['failure']=error.code
                 self.respond(400,b'Login failed or unconfirmed; start a new login.')
     try:
-        callback_server=LoginHTTPServer(('127.0.0.1',8765),Handler)
+        callback_server=LoginHTTPServer(address,Handler)
     except OSError:
-        raise ApiError(None,'PC login callback unavailable at 127.0.0.1:8765. '
+        raise ApiError(None,f'PC login callback unavailable at {authority}. '
                          'Close the application using that port and retry. '
                          'No browser was opened and no API request was sent.') from None
     with callback_server as server:
