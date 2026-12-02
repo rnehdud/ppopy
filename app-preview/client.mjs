@@ -33,6 +33,35 @@ export function choiceRequest(turn, choiceId) {
   };
 }
 
+export function readDaily(body) {
+  if (!body || body.mode !== 'development_preview' || body.production_enabled !== false ||
+      body.requires_approval !== true || body.saved !== false || body.ephemeral_cache !== true ||
+      body.persisted_to_routine !== false || typeof body.cache_hit !== 'boolean' ||
+      typeof body.routine_hash !== 'string' || !Array.isArray(body.routine) ||
+      body.routine.some(use => !use || typeof use.name !== 'string' || typeof use.schedule !== 'string') ||
+      !body.weather || !['known','unknown'].includes(body.weather.status) ||
+      !body.calendar || !['google_calendar','synthetic_calendar'].includes(body.calendar.source) ||
+      !Array.isArray(body.calendar.events) || body.calendar.events.some(event =>
+        !event || typeof event.title !== 'string' || typeof event.start !== 'string' || typeof event.end !== 'string') ||
+      !body.calendar_hint || body.calendar_hint.source !== 'calendar_hint' ||
+      !['unknown','morning','afternoon','evening','multiple'].includes(body.calendar_hint.outdoor_window) ||
+      !['unknown','outdoor','exercise','extended_outing'].includes(body.calendar_hint.activity_hint))
+    throw new Error('incompatible_daily_response');
+  readTurn(body.recommendation, body.recommendation?.request_id);
+  if (body.recommendation.status === 'awaiting_user' || body.recommendation.status === 'held' && body.cache_hit)
+    throw new Error('incompatible_daily_response');
+  return body;
+}
+
+export async function dailyJson(path, {method = 'GET', body} = {}) {
+  const response = await fetch(path, {
+    method, headers: {'Content-Type':'application/json'}, cache:'no-store',
+    ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal:AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error('daily_request_failed');
+  return response.json();
+}
+
 export class PreviewClient {
   constructor(fetcher = globalThis.fetch.bind(globalThis), newId = () => crypto.randomUUID()) {
     this.fetcher = fetcher; this.newId = newId; this.turn = null; this.busy = false;

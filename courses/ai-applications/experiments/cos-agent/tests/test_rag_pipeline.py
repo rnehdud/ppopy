@@ -246,6 +246,7 @@ def test_no_optional_ml_dependency_imported():
         ],
         capture_output=True,
         text=True,
+        cwd=Path(__file__).resolve().parents[1],
     )
     assert result.returncode == 0, result.stderr
 

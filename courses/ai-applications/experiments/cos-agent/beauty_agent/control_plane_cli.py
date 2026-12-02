@@ -38,17 +38,36 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--slm-base-url", type=str, default=None, help="OpenAI-compatible SLM base URL")
     parser.add_argument("--slm-model", type=str, default="qwen3-4b-instruct", help="SLM model name")
     parser.add_argument("--api-key", type=str, default=None, help="Optional Bearer API key")
+    parser.add_argument("--modal", action="store_true", help="RAG and SLM on the authenticated Modal T4 worker")
+    parser.add_argument("--modal-app", default="ppopy-rag-slm", help="Deployed Modal app name")
+    parser.add_argument("--modal-environment", default=None, help="Optional Modal environment name")
+    parser.add_argument(
+        "--local-catalog",
+        type=Path,
+        default=None,
+        help="Optional local CSV/JSON/JSONL catalog export path",
+    )
     args = parser.parse_args(argv)
 
-    if args.slm_base_url:
+    if args.modal and args.slm_base_url:
+        parser.error("--modal and --slm-base-url are mutually exclusive")
+    if args.modal:
+        hub = ControlPlaneV3.with_modal_inference(
+            app_name=args.modal_app,
+            environment_name=args.modal_environment,
+            fixture_path=args.fixture,
+            local_catalog_path=args.local_catalog,
+        )
+    elif args.slm_base_url:
         hub = ControlPlaneV3.with_openai_compat_slm(
             base_url=args.slm_base_url,
             model=args.slm_model,
             api_key=args.api_key,
             fixture_path=args.fixture,
+            local_catalog_path=args.local_catalog,
         )
     else:
-        hub = ControlPlaneV3(fixture_path=args.fixture)
+        hub = ControlPlaneV3(fixture_path=args.fixture, local_catalog_path=args.local_catalog)
 
     request_id = f"cli-{uuid.uuid4().hex[:8]}"
     print(f"Ppopy v3 Control Plane · session={request_id}")

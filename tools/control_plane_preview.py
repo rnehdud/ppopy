@@ -28,7 +28,7 @@ class PurposeStart(BaseModel):
     deployment_context: Literal['synthetic_test'] = 'synthetic_test'
 
 
-def create_app(hub=None, *, catalog=None):
+def create_app(hub=None, *, catalog=None, daily_service=None):
     from beauty_agent.control_plane_api import create_control_plane_app, build_hub_from_env
     from beauty_agent.v3_contracts import RuntimeTurnRequestV3, RuntimeTurnResponseV3
     from fastapi.responses import JSONResponse
@@ -49,8 +49,6 @@ def create_app(hub=None, *, catalog=None):
 
     @app.post('/preview/start', response_model=RuntimeTurnResponseV3)
     async def start_with_purpose(payload: PurposeStart):
-        # Additive adapter against pinned 96eb610: don't inject an unsupported
-        # field into RuntimeTurnRequestV3 or treat the purpose as a skin fact.
         if runtime_hub.get_session_snapshot(payload.request_id) is not None:
             return JSONResponse(status_code=409, content={'error': {'code': 'session_exists'}})
         prepared = None
@@ -67,9 +65,36 @@ def create_app(hub=None, *, catalog=None):
         session.doc = session.bridge.edit(session.doc, {'context.goal': payload.goal})
         return await runtime_hub.handle_turn(RuntimeTurnRequestV3(request_id=payload.request_id))
 
-    # Existing /v3/turns and its request/response models remain unchanged.
+    from beauty_agent.proactive.api import install_daily_routes
+    install_daily_routes(app, runtime_hub, daily_service, catalog=catalog)
+
+    # Static files follow the additive API routes.
     app.mount('/', StaticFiles(directory=ROOT / 'app-preview', html=True), name='preview')
     return app
+
+
+def load_local_env(env_path: Path | None = None) -> None:
+    """Populate unset environment variables from a local ignored .env file."""
+    import os
+
+    target = env_path if env_path is not None else ROOT / '.env'
+    if not target.is_file():
+        return
+    for raw_line in target.read_text(encoding='utf-8-sig').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('export '):
+            line = line[7:].strip()
+        if '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        if key and value:
+            os.environ.setdefault(key, value)
 
 
 def main():
@@ -79,13 +104,20 @@ def main():
     parser.add_argument('--catalog-root', type=Path, help='Override the bundled read-only catalog root')
     args = parser.parse_args()
     import os
+    load_local_env()
     if args.fixture:
         os.environ['PPOPY_AFA_FIXTURE'] = str(args.fixture.resolve(strict=True))
     import uvicorn
     from tools.control_plane_catalog import Catalog, DEFAULT_CATALOG_ROOT
     catalog_root = args.catalog_root or (None if args.fixture else DEFAULT_CATALOG_ROOT)
     catalog = Catalog(catalog_root) if catalog_root else None
-    uvicorn.run(create_app(catalog=catalog), host='127.0.0.1', port=args.port, access_log=False)
+    hub = None
+    deployed_app = os.environ.get('PPOPY_MODAL_DEPLOYED_APP', '').strip()
+    if deployed_app:
+        from beauty_agent.control_plane import ControlPlaneV3
+        from beauty_agent.modal_inference import ModalInferenceClient
+        hub = ControlPlaneV3(slm_client=ModalInferenceClient(app_name=deployed_app))
+    uvicorn.run(create_app(hub, catalog=catalog), host='127.0.0.1', port=args.port, access_log=False)
 
 
 if __name__ == '__main__':

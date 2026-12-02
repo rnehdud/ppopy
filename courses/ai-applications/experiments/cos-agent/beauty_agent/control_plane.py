@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -27,6 +27,8 @@ from typing import Any, Protocol
 
 from .contracts import ObservationSlot
 from .guardrail.hard_guardrail import HardSafetyGuardrail
+from .local_catalog import LocalCatalogOverlay
+from .modal_inference import ModalInferenceClient, RAGUnavailable
 from .rag.backends import HashFallback, NoOpReranker
 from .rag.corpus import load_corpus_entries
 from .rag.handoff import prepare_rag_input
@@ -111,6 +113,9 @@ class _ControlPlaneSession:
     last_choices: dict[str, str] = field(default_factory=dict)
     last_controls: list[dict[str, Any]] = field(default_factory=list)
     last_afa_result: dict[str, Any] | None = None
+    last_solution_message: str | None = None
+    last_solution_status: str | None = None
+    last_solution_evidence_refs: list[str] = field(default_factory=list)
     source_question: str | None = None
     source_scope: list[Layer2Selection] = field(default_factory=list)
 
@@ -124,13 +129,22 @@ class ControlPlaneV3:
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
         slm_client: SolutionGenerator | None = None,
+        daily_slm_client: Any | None = None,
         guardrail: HardSafetyGuardrail | None = None,
+        local_catalog_path: Path | None = None,
+        local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
         enable_default_offline_rag: bool = True,
+        remote_rag: ModalInferenceClient | None = None,
     ) -> None:
         default_fixture, self._afa_start, self._afa_assess, self._afa_edit = _import_afa_v5()
         self.fixture_path = Path(fixture_path) if fixture_path is not None else Path(default_fixture)
-        if retriever is not None:
+        if remote_rag is not None and retriever is not None:
+            raise ValueError("Select either remote Modal RAG or a local retriever")
+        self.remote_rag = remote_rag
+        if remote_rag is not None:
+            self.retriever = None
+        elif retriever is not None:
             self.retriever: TwoStageReferenceRetriever | None = retriever
         elif enable_default_offline_rag and DEFAULT_CORPUS_DIR.is_dir():
             self.retriever = build_default_offline_retriever()
@@ -139,9 +153,38 @@ class ControlPlaneV3:
         self.slm_client: SolutionGenerator = (
             slm_client if slm_client is not None else _FallbackOnlyGenerator()
         )
+        self.daily_slm_client = daily_slm_client
         self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
+        if local_catalog is not None:
+            self.local_catalog: LocalCatalogOverlay | None = local_catalog
+        elif local_catalog_path is not None:
+            self.local_catalog = LocalCatalogOverlay.from_file(local_catalog_path)
+        else:
+            self.local_catalog = None
         self.top_k = top_k
         self._sessions: dict[str, _ControlPlaneSession] = {}
+
+    @classmethod
+    def with_modal_inference(
+        cls,
+        *,
+        client: ModalInferenceClient | None = None,
+        app_name: str = "ppopy-rag-slm",
+        environment_name: str | None = None,
+        fixture_path: Path | None = None,
+        local_catalog_path: Path | None = None,
+        top_k: int = 5,
+    ) -> ControlPlaneV3:
+        remote = client if client is not None else ModalInferenceClient(
+            app_name=app_name, environment_name=environment_name
+        )
+        return cls(
+            fixture_path=fixture_path,
+            local_catalog_path=local_catalog_path,
+            slm_client=remote,
+            remote_rag=remote,
+            top_k=top_k,
+        )
 
     @classmethod
     def with_openai_compat_slm(
@@ -152,6 +195,8 @@ class ControlPlaneV3:
         api_key: str | None = None,
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
+        local_catalog_path: Path | None = None,
+        local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
     ) -> ControlPlaneV3:
         """Convenience factory wired to an OpenAI-Compatible vLLM/Ollama/Modal SLM server."""
@@ -160,6 +205,8 @@ class ControlPlaneV3:
             fixture_path=fixture_path,
             retriever=retriever,
             slm_client=client,
+            local_catalog_path=local_catalog_path,
+            local_catalog=local_catalog,
             top_k=top_k,
         )
 
@@ -221,27 +268,48 @@ class ControlPlaneV3:
 
         session.doc = self._afa_edit(session.bridge, session.doc, question_id, choice_id)
 
-    def _apply_structured_observations(
-        self,
-        session: _ControlPlaneSession,
+    @staticmethod
+    def _validate_structured_observations(
         observations: dict[str, ObservationSlot],
-    ) -> None:
-        app_obs = session.doc.setdefault("app_observations", {})
+    ) -> dict[str, ObservationSlot]:
+        validated_observations = {}
         for key, slot in observations.items():
             validated = ObservationSlot.model_validate(slot)
             if key != validated.variable_id or not validated.confirmed_by_user or key.startswith("product."):
                 raise ValueError(f"Invalid confirmed user observation slot: {key!r}")
-            if validated.state == "known":
-                app_obs[key] = validated.value
+            validated_observations[key] = validated
+        return validated_observations
+
+    def _apply_structured_observations(
+        self, session: _ControlPlaneSession, observations: dict[str, ObservationSlot],
+    ) -> None:
+        validated = self._validate_structured_observations(observations)
+        session.doc.setdefault("app_observations", {}).update(
+            {key: slot.value for key, slot in validated.items() if slot.state == "known"}
+        )
 
     @staticmethod
-    def _extract_confirmed_observations(session: _ControlPlaneSession) -> dict[str, ObservationSlot]:
+    def _extract_confirmed_observations(
+        session: _ControlPlaneSession, *, preserve_scope: bool = False,
+    ) -> dict[str, ObservationSlot]:
         confirmed: dict[str, ObservationSlot] = {}
+        if preserve_scope:
+            context = session.doc.get("context", {})
+            for key, value in context.items():
+                field_id = f"context.{key}"
+                state = {None: "unknown", "unknown": "unknown", "skipped": "declined",
+                         "conflicting": "conflicting"}.get(value, "known")
+                confirmed[field_id] = ObservationSlot(
+                    variable_id=field_id, state=state,
+                    value=value if state == "known" else None,
+                    source="synthetic_fixture" if not session.doc.get("preview_catalog") else "user_report",
+                    confirmed_by_user=state in ("known", "declined"),
+                )
         history = session.doc.get("afa_review", {}).get("history", [])
         for raw_key, raw_val in history:
             if not isinstance(raw_key, str) or raw_key.startswith("afa."):
                 continue
-            field_id = raw_key.split("|")[-1]
+            field_id = raw_key if preserve_scope else raw_key.split("|")[-1]
             if not field_id or field_id.startswith("product."):
                 continue
             if raw_val == "unknown":
@@ -281,8 +349,7 @@ class ControlPlaneV3:
                 )
         return confirmed
 
-    @staticmethod
-    def _extract_product_evidence(session: _ControlPlaneSession) -> tuple[list[dict[str, Any]], list[str]]:
+    def _extract_product_evidence(self, session: _ControlPlaneSession) -> tuple[list[dict[str, Any]], list[str]]:
         evidence: list[dict[str, Any]] = []
         allowed_refs: list[str] = []
         catalog = getattr(session.bridge.engine, "catalog", {})
@@ -291,28 +358,58 @@ class ControlPlaneV3:
             version = str(versions.get(product_id, meta.get("version", "unknown")))
             ref = f"catalog:{product_id}@{version}"
             status = "verified" if meta.get("verified") is True else "unverified"
-            evidence.append(
-                {
-                    "product_id": str(product_id),
-                    "version": version,
-                    "name": str(meta.get("name", product_id)),
-                    "role": str(meta.get("role", "unknown")),
-                    "status": status,
-                    "evidence_ref": ref,
-                }
-            )
-            if status == "verified":
-                allowed_refs.append(ref)
+            roles = meta.get("roles")
+            role_val = roles[0] if isinstance(roles, list) and roles else meta.get("role", "unknown")
+            fallback_record = {
+                "product_id": str(product_id),
+                "version": version,
+                "name": str(meta.get("name", product_id)),
+                "role": str(role_val),
+                "status": status,
+                "evidence_ref": ref,
+            }
+            # Only the versioned usable catalog may provide non-clinical label facts.
+            if (meta.get("kind") == "public_catalog_record"
+                    and meta.get("formula_status") == "usable" and version == meta.get("version")):
+                fallback_record.update({
+                    "brand": meta.get("brand"), "display_category": meta.get("display_category"),
+                    "formula_status": "usable", "verification_scope": "nonclinical_catalog_fields",
+                    "confirmed_facts": {
+                        key: value for key, value in meta.get("facts", {}).items()
+                        if key in {"product.fragrance", "product.alcohol", "product.surfactant_class",
+                                   "product.rinse_required", "product.format"}
+                        and isinstance(value, dict) and value.get("state") == "known"
+                        and value.get("reference") and value.get("derivation", {}).get("validator_passed") is True
+                    },
+                    "status": "verified",
+                })
+                status = "verified"
+            if self.local_catalog is not None:
+                merged, allowed_ref = self.local_catalog.enrich_product_evidence(
+                    str(product_id),
+                    fallback_record,
+                )
+            else:
+                merged = fallback_record
+                allowed_ref = ref if status == "verified" else None
+            evidence.append(merged)
+            if allowed_ref is not None:
+                allowed_refs.append(allowed_ref)
         return evidence, allowed_refs
 
     @staticmethod
-    def _determine_stop_mode(afa_result: dict[str, Any]) -> tuple[SLMMode, str | None]:
+    def _determine_stop_mode(
+        afa_result: dict[str, Any], *, proactive_maintain: bool = False,
+    ) -> tuple[SLMMode, str | None]:
         judgment_status = str(afa_result.get("judgment", {}).get("status", "")).upper()
         decisions = afa_result.get("decisions") or []
         withheld = afa_result.get("withheld") or []
         stop_trigger = str(afa_result.get("stop_trigger") or "")
 
-        if not decisions or judgment_status in {"HOLD", "SAFETY_HOLD", "STOP_HOLD"}:
+        safety = judgment_status in {"SAFETY_HOLD", "STOP_HOLD"} or stop_trigger == "GLOBAL_SAFETY_STOP"
+        if not safety and proactive_maintain:
+            return "solution", None
+        if not decisions or judgment_status in {"HOLD", "SAFETY_HOLD", "STOP_HOLD"} or safety:
             reason = (
                 " / ".join(str(item) for item in withheld)
                 if withheld
@@ -402,11 +499,73 @@ class ControlPlaneV3:
                 trace=trace,
             )
 
+        return await self._finish_turn(session, afa_result, nlu_skipped, turn_start, latency_ms)
+
+    def prepare_daily_session(self, request_id: str):
+        """Read a completed confirmed routine without modifying its session."""
+        session = self._sessions.get(request_id)
+        if (session is None or session.last_afa_result is None
+                or session.last_afa_result.get("question") is not None):
+            raise ValueError("Complete a routine check before requesting a daily preview")
+        return replace(
+            session, doc=deepcopy(session.doc), last_afa_result=deepcopy(session.last_afa_result),
+            last_choices=dict(session.last_choices), last_controls=deepcopy(session.last_controls),
+            last_solution_message=deepcopy(session.last_solution_message),
+            last_solution_status=deepcopy(session.last_solution_status),
+            last_solution_evidence_refs=deepcopy(session.last_solution_evidence_refs),
+        )
+
+    def daily_must_hold(self, session) -> bool:
+        from skin_engine.kb_preview.member_afa import _environment
+
+        result = session.last_afa_result
+        if (result.get("stop_trigger") == "GLOBAL_SAFETY_STOP"
+                or result.get("judgment", {}).get("status") in {"SAFETY_HOLD", "STOP_HOLD"}):
+            return True
+        env = _environment(session.bridge, session.doc)
+        if env["exceptions"] or env["blocked"] or session.doc.get("afa_review", {}).get("memory", {}).get("risks"):
+            return True
+        observations = self._extract_confirmed_observations(session, preserve_scope=True)
+        for key, slot in observations.items():
+            if ((key == "context.discomfort" and slot.value == "current")
+                    or key.endswith("|context.product_discomfort") and slot.value == "exception"
+                    or key.endswith("|moisturizing.comfort") and slot.value in {"persistent_pain", "persistent_stinging"}
+                    or key == "person.clinician_plan" and slot.value == "yes"
+                    or key == "safety" and slot.value in {"persistent", "worsening", "individual"}):
+                return True
+        guards = [slot for key, slot in observations.items() if key.endswith("|context.product_discomfort")]
+        expected = {uid for uid in env["plan_uses"]}
+        guarded_scopes = {key.split("|")[0] for key in observations if key.endswith("|context.product_discomfort")}
+        if (not guards or guarded_scopes != expected
+                or any(slot.state != "known" or slot.value != "ordinary" for slot in guards)):
+            return True
+        if session.doc.get("preview_catalog") and observations.get("preview.skin_state", ObservationSlot(
+            variable_id="preview.skin_state")).state != "known":
+            return True
+        return False
+
+    async def generate_daily(self, session, observations):
+        held = self.daily_must_hold(session)
+        result = deepcopy(session.last_afa_result)
+        if held:
+            result.update(judgment={"status": "SAFETY_HOLD"}, decisions=[],
+                          stop_trigger="GLOBAL_SAFETY_STOP")
+        return await self._finish_turn(
+            session, result, True, perf_counter(), {}, proactive_maintain=not held,
+            external_observations=observations,
+        )
+
+    async def _finish_turn(
+        self, session, afa_result, nlu_skipped, turn_start, latency_ms, *,
+        proactive_maintain=False, external_observations=None,
+    ):
         # Stage 2: Stop Turn -> SLM-KB Decoupled Handoff
         session.last_question_id = None
         session.last_choices = {}
-        slm_mode, hold_reason = self._determine_stop_mode(afa_result)
-        confirmed_observations = self._extract_confirmed_observations(session)
+        slm_mode, hold_reason = self._determine_stop_mode(afa_result, proactive_maintain=proactive_maintain)
+        confirmed_observations = self._extract_confirmed_observations(
+            session, preserve_scope=external_observations is not None)
+        confirmed_observations.update(external_observations or {})
         product_evidence, allowed_refs = self._extract_product_evidence(session)
 
         slm_request = SLMRequest(
@@ -420,7 +579,20 @@ class ControlPlaneV3:
 
         # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY; Tier 1 + Tier 2)
         rag_chunk_refs: list[str] = []
-        if slm_mode == "solution" and self.retriever is not None:
+        rag_failure: str | None = None
+        if slm_mode == "solution" and self.remote_rag is not None:
+            rag_start = perf_counter()
+            try:
+                prepared = await self.remote_rag.prepare(slm_request, top_k=self.top_k)
+                if prepared.request is None:
+                    rag_failure = "invalid_response"
+                else:
+                    slm_request = prepared.request
+                    rag_chunk_refs = [c.evidence_ref for c in prepared.retrieval.chunks]
+            except RAGUnavailable as error:
+                rag_failure = str(error)
+            latency_ms["rag_ms"] = round((perf_counter() - rag_start) * 1000.0, 3)
+        elif slm_mode == "solution" and self.retriever is not None:
             rag_start = perf_counter()
             prepared = prepare_rag_input(
                 slm_request,
@@ -436,7 +608,7 @@ class ControlPlaneV3:
                 latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
                 miss_reason = "선택한 Tier 2 문헌 범위에서 질문에 해당하는 확인 가능한 근거를 찾지 못했습니다."
                 trace = TurnTrace(
-                    request_id=request.request_id,
+                    request_id=session.request_id,
                     turn_index=session.turn_index,
                     nlu_skipped_fast_path=nlu_skipped,
                     afa_decision=AFAStepDecision(
@@ -451,7 +623,7 @@ class ControlPlaneV3:
                     latency_ms=latency_ms,
                 )
                 return RuntimeTurnResponseV3(
-                    request_id=request.request_id,
+                    request_id=session.request_id,
                     status="held",
                     message=(
                         "### 개별 권고 보류 안내\n"
@@ -470,7 +642,15 @@ class ControlPlaneV3:
 
         # Stage 3: OpenAI-Compat SLM Generation (with 15s Timeout Fallback)
         slm_start = perf_counter()
-        raw_response = await self.slm_client.generate(slm_request)
+        if rag_failure is not None:
+            # Never silently switch to local HashFallback or invoke the SLM
+            # with missing/stale remote evidence after a retrieval failure.
+            raw_response = RuleBaselineFallback().build(slm_request, reason=rag_failure)
+        else:
+            active_slm_client = self.slm_client
+            if external_observations is not None:
+                active_slm_client = self.daily_slm_client or self.slm_client
+            raw_response = await active_slm_client.generate(slm_request)
         latency_ms["slm_ms"] = round((perf_counter() - slm_start) * 1000.0, 3)
 
         # Stage 4: Hard Safety Guardrail
@@ -482,7 +662,7 @@ class ControlPlaneV3:
         latency_ms["total_ms"] = round((perf_counter() - turn_start) * 1000.0, 3)
         stop_reason = "sufficient" if slm_mode == "solution" else "insufficient"
         trace = TurnTrace(
-            request_id=request.request_id,
+            request_id=session.request_id,
             turn_index=session.turn_index,
             nlu_skipped_fast_path=nlu_skipped,
             afa_decision=AFAStepDecision(
@@ -497,8 +677,8 @@ class ControlPlaneV3:
             latency_ms=latency_ms,
         )
 
-        return RuntimeTurnResponseV3(
-            request_id=request.request_id,
+        response = RuntimeTurnResponseV3(
+            request_id=session.request_id,
             status="held" if slm_mode == "hold" else "completed",
             message=final_response.content,
             questions=[],
@@ -508,6 +688,12 @@ class ControlPlaneV3:
             saved=False,
             trace=trace,
         )
+        if external_observations is None:
+            # Daily briefing generation must never replace the consultation result.
+            session.last_solution_message = final_response.content
+            session.last_solution_status = response.status
+            session.last_solution_evidence_refs = list(final_response.cited_evidence_refs)
+        return response
 
     def handle_turn_sync(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
         """Synchronous convenience wrapper for Thin CLI usage."""

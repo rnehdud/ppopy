@@ -126,7 +126,8 @@ def test_cli_accepts_wrappers_and_redacts_raw_content(tmp_path, wrapper):
     source_path.write_text(json.dumps({wrapper: source} if wrapper else source))
     target_path.write_text(json.dumps({'skin_state': target}))
     run = subprocess.run([sys.executable, '-m', 'poc.jev.mapping_review.review',
-                          str(source_path), str(target_path)], capture_output=True, text=True)
+                          str(source_path), str(target_path)], capture_output=True, text=True,
+                         cwd=Path(__file__).resolve().parents[1])
     assert run.returncode == 0, run.stderr
     assert 'PRIVATE-SENTINEL' not in run.stdout
     assert json.loads(run.stdout)['source_schema_version'] == 'relations-0.5'

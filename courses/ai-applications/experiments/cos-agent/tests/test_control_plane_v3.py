@@ -229,6 +229,10 @@ def test_invalid_choice_selection_raises_without_corrupting_session():
         "virtual_user_01_cleansing_sun.json",
         "virtual_user_02_moisturizing_dry.json",
         "virtual_user_03_recent_breakout_hold.json",
+        "user_01_daily_cleansing_sun.json",
+        "user_02_dry_two_step_moisturizer.json",
+        "user_03_waterproof_sun_cleansing_water.json",
+        "user_04_recent_breakout_conflict_hold.json",
     ],
 )
 def test_virtual_user_fixtures_run_end_to_end(fixture_name: str):
