@@ -25,7 +25,8 @@ ERROR_CODES = frozenset(('session_required', 'member_session_required', 'invalid
                         'invalid_contract', 'invalid_request', 'temporarily_unavailable',
                         'service_unavailable', 'public_work_paused', 'session_database_resuming',
                         'revision_conflict', 'invalid_kb_input', 'member_required',
-                        'invalid_portfolio', 'auth_database_resuming'))
+                        'invalid_portfolio', 'auth_database_resuming',
+                        'invalid_kb_choice', 'review_changed'))
 
 
 class ApiError(ValueError):
@@ -96,6 +97,33 @@ def prepared_export(path):
 def private_export(path,value):
     """POSIX atomic no-overwrite export. No Windows permission claim."""
     with prepared_export(path) as write:write(value)
+
+
+def correct_answer(client, payload):
+    """Correct only a currently revisable answer, using the server's current turn.
+
+    Read first, but keep the caller's explicit step: never silently upgrade a
+    stale edit. The server still arbitrates races between this read and write.
+    Answers stay in a JSON file rather than shell-history arguments.
+    """
+    if (type(payload) is not dict or set(payload) != {'operation_ref', 'step', 'path', 'value'}
+            or not isinstance(payload['operation_ref'], str)
+            or not re.fullmatch(r'sha256:[a-f0-9]{64}', payload['operation_ref'])
+            or type(payload['step']) is not int or not 0 <= payload['step'] < 2**31-1
+            or not isinstance(payload['path'], str) or not isinstance(payload['value'], str)):
+        raise ValueError('Exact correction fields required')
+    current = client.call('read', {'command': 'session', 'operation_ref': payload['operation_ref']})
+    if (not isinstance(current, dict) or current.get('status') != 'ready'
+            or current.get('operation_ref') != payload['operation_ref']
+            or type(current.get('step')) is not int or current['step'] != payload['step']):
+        raise ApiError(None, 'correction_not_sent_read_current_review')
+    controls = current.get('answer_controls')
+    matches = ([q for q in controls if isinstance(q, dict) and q.get('path') == payload['path']]
+               if isinstance(controls, list) else [])
+    if (len(matches) != 1 or not isinstance(matches[0].get('options'), list)
+            or payload['value'] not in matches[0]['options']):
+        raise ApiError(None, 'correction_not_sent_select_current_answer_control')
+    return client.call('intake', {'command': 'answer', **payload})
 
 
 class Client:
@@ -185,11 +213,13 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     login = commands.add_parser('login', help='Use the system browser, then keep the session in the OS credential vault')
     login.add_argument('--profile', type=Path, help='Reviewed deployment login profile; default is disabled')
-    for command in ('session', 'whoami', 'portfolio', 'history', 'logout'):
+    for command in ('session', 'whoami', 'portfolio', 'history', 'logout', 'draft', 'active', 'summaries'):
         commands.add_parser(command)
     show = commands.add_parser('show')
     show.add_argument('operation_ref')
-    for command in ('read', 'intake', 'save-portfolio'):
+    resume = commands.add_parser('resume', help='Read the current server turn; never replays a pending answer')
+    resume.add_argument('operation_ref')
+    for command in ('read', 'intake', 'save-portfolio', 'correct-answer'):
         sub = commands.add_parser(command)
         sub.add_argument('--json', type=Path, required=True, help='Exact app API payload; no fabricated answers')
     api = commands.add_parser('api', help='Call a named, versioned app API; no arbitrary routes')
@@ -225,12 +255,14 @@ def main(argv=None):
             vault = SessionVault(args.url)
             token = vault.load()
         client = Client(args.url, token)
-        if args.command == 'history':
-            result = client.call('read', {'command': 'list'})
-        elif args.command == 'show':
+        if args.command in ('history', 'draft', 'active', 'summaries'):
+            command = {'history': 'list', 'summaries': 'list_summaries'}.get(args.command, args.command)
+            result = client.call('read', {'command': command})
+        elif args.command in ('show', 'resume'):
             if not re.fullmatch(r'sha256:[a-f0-9]{64}', args.operation_ref):
                 raise ValueError('Use the operation_ref returned by history')
-            result = client.call('read', {'command': 'read', 'operation_ref': args.operation_ref})
+            result = client.call('read', {'command': 'read' if args.command == 'show' else 'session',
+                                          'operation_ref': args.operation_ref})
         else:
             payload = None
             if getattr(args, 'json', None) is not None:
@@ -240,9 +272,12 @@ def main(argv=None):
                     raise ValueError('Input JSON exceeds the configured limit')
                 payload = parse_json(raw)
             action = args.action if args.command == 'api' else args.command
-            if POLICY['routes'][action]['method'] in ('POST', 'PUT') and payload is None:
+            if action == 'correct-answer':
+                result = correct_answer(client, payload)
+            elif POLICY['routes'][action]['method'] in ('POST', 'PUT') and payload is None:
                 raise ValueError('An explicit JSON request is required')
-            result = client.call(action, payload)
+            else:
+                result = client.call(action, payload)
         api_response_received=True
         if (args.command=='logout' or args.command=='api' and args.action=='logout') and vault:
             vault.clear()

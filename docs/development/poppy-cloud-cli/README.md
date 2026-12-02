@@ -2,6 +2,8 @@
 
 건일의 `docs/aws-cli-backend-handoff` / `06b03e0` 요구사항에 대응하는 작업이다. 기존 `tools/slm_dev.py`의 가상 계정·SQLite 모드는 그대로다. 새 CLI는 HTTPS 사용자 API에 요청하며 IAM/SSH/DB 비밀번호를 사용하지 않는다.
 
+2026-12-03 01:30 후속 요청에 따라 **PC CLI의 실제 사용자 API 기능을 Pi·미러와 독립적으로 우선 진행**한다. 가입·제품 변경·문진 정정/재개·명시적 저장·재조회와 미지원 항목은 [작업별 실행 안내](WORKFLOWS.md)를 따른다.
+
 **아직 완료 배포가 아니다.** 기본 PC 로그인 프로필은 OFF이며, AWS CLI 전용 로그인·본인 확인 경로는 서버 배포 전이다. 로컬 HTTP, 합성 Google 서명, 별도 PostgreSQL 시험을 실제 Google/AWS 로그인 성공으로 계산하지 않는다. Windows 실기기·라즈베리파이 설치도 아직 검증하지 않았다.
 
 미러 화면·기기 연결 프로그램은 [스마트미러 실행 문서](MIRROR.md)를 따른다. 합성 QR/결과 화면을 지금 확인할 수 있지만 실제 미러 연결은 서버·앱 검증 후 활성화한다.
@@ -35,6 +37,9 @@ python -m tools.poppy_cloud --url $PoppyApi api search-catalog --json search.jso
 python -m tools.poppy_cloud --url $PoppyApi save-portfolio --json portfolio-save.json
 python -m tools.poppy_cloud --url $PoppyApi read --json read.json
 python -m tools.poppy_cloud --url $PoppyApi intake --json answer.json
+python -m tools.poppy_cloud --url $PoppyApi active
+python -m tools.poppy_cloud --url $PoppyApi resume "sha256:서버가-반환한-64자리값"
+python -m tools.poppy_cloud --url $PoppyApi correct-answer --json correction.json
 python -m tools.poppy_cloud --url $PoppyApi show "sha256:서버가-반환한-64자리값"
 ```
 

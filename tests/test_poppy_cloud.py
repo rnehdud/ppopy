@@ -6,10 +6,11 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-from tools.poppy_cloud import ApiError, Client, NoRedirect, POLICY, main, private_export
+from tools.poppy_cloud import ApiError, Client, NoRedirect, POLICY, main, private_export, correct_answer
 
 
 TOKEN = 'synthetic_' + 't' * 34
+OPERATION = 'sha256:' + 'a' * 64
 
 
 class Response(io.BytesIO):
@@ -133,6 +134,79 @@ def test_stale_revision_is_reported_without_retry_or_overwrite():
         Client('https://api.example.test',TOKEN,opener=transport).call('save-portfolio',{'expected_revision':1,'portfolio':{}})
     assert caught.value.status==409 and caught.value.code=='revision_conflict'
     assert len(transport.calls)==1
+
+
+def correction_fixture():
+    payload = {'operation_ref': OPERATION, 'step': 3, 'path': 'synthetic.answer', 'value': 'skip'}
+    current = {'operation_ref': OPERATION, 'step': 3, 'status': 'ready',
+               'answer_controls': [{'path': 'synthetic.answer', 'options': ['yes', 'no', 'skip']}]}
+    return payload, current
+
+
+def test_correction_uses_current_answer_control_and_preserves_step():
+    payload, current = correction_fixture()
+    transport = Transport(Response(current), Response({'status': 'ready', 'step': 4}))
+    assert correct_answer(Client('https://api.example.test', TOKEN, opener=transport), payload)['step'] == 4
+    assert [json.loads(r.data)['command'] for r, _ in transport.calls] == ['session', 'answer']
+    assert json.loads(transport.calls[1][0].data) == {**payload, 'command': 'answer', 'version': POLICY['kb_version']}
+
+
+@pytest.mark.parametrize('case', ['stale', 'completed', 'pending', 'other_review', 'not_revisable', 'invalid_choice', 'duplicate_control'])
+def test_invalid_correction_reads_but_never_writes(case):
+    payload, current = correction_fixture()
+    if case == 'stale': current['step'] = 4
+    elif case == 'completed': current['status'] = 'completed'
+    elif case == 'pending': current['status'] = 'selection_pending'
+    elif case == 'other_review': current['operation_ref'] = 'sha256:' + 'b' * 64
+    elif case == 'not_revisable':
+        current['display'] = {'questions': current['answer_controls']}
+        current['answer_controls'] = []
+    elif case == 'invalid_choice': payload['value'] = 'invented'
+    else: current['answer_controls'] *= 2
+    transport = Transport(Response(current))
+    with pytest.raises(ApiError, match='correction_not_sent'):
+        correct_answer(Client('https://api.example.test', TOKEN, opener=transport), payload)
+    assert len(transport.calls) == 1 and transport.calls[0][0].full_url.endswith('/kb/read')
+
+
+@pytest.mark.parametrize('failure', ['race', 'timeout'])
+def test_correction_write_failure_is_not_replayed(failure):
+    payload, current = correction_fixture()
+    response = Response({'code': 'review_changed'})
+    error = (HTTPError('https://api.example.test', 409, 'Conflict', response.headers, response)
+             if failure == 'race' else TimeoutError('private input'))
+    transport = Transport(Response(current), error)
+    with pytest.raises(ApiError) as caught:
+        correct_answer(Client('https://api.example.test', TOKEN, opener=transport), payload)
+    assert len(transport.calls) == 2
+    assert caught.value.code == 'review_changed' if failure == 'race' else 'outcome_unconfirmed' in caught.value.code
+
+
+@pytest.mark.parametrize('command,wire', [('draft','draft'), ('active','active'), ('summaries','list_summaries'), ('resume','session')])
+def test_review_navigation_only_reads(monkeypatch, capsys, command, wire):
+    import tools.poppy_cloud as module
+    transport = Transport(Response({'status':'synthetic'}))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN', TOKEN)
+    monkeypatch.setattr(module, 'build_opener', lambda *args: transport)
+    args = ['--url','https://api.example.test','--token-env','SYNTHETIC_POPPY_TOKEN',command]
+    if command == 'resume': args.append(OPERATION)
+    assert main(args) == 0
+    assert len(transport.calls) == 1 and transport.calls[0][0].full_url.endswith('/kb/read')
+    assert json.loads(transport.calls[0][0].data)['command'] == wire
+    assert TOKEN not in capsys.readouterr().out
+
+
+def test_correct_answer_cli_reads_private_file_without_printing_input(monkeypatch, tmp_path, capsys):
+    import tools.poppy_cloud as module
+    payload, current = correction_fixture()
+    source = tmp_path/'correction.json'; source.write_text(json.dumps(payload))
+    transport = Transport(Response(current), Response({'status':'ready','step':4}))
+    monkeypatch.setenv('SYNTHETIC_POPPY_TOKEN', TOKEN)
+    monkeypatch.setattr(module, 'build_opener', lambda *args: transport)
+    assert main(['--url','https://api.example.test','--token-env','SYNTHETIC_POPPY_TOKEN',
+                 'correct-answer','--json',str(source)]) == 0
+    output = capsys.readouterr()
+    assert 'synthetic.answer' not in output.out and TOKEN not in output.out and not output.err
 
 
 def test_catalog_and_external_search_routes_are_distinct():
