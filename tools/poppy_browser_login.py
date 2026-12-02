@@ -23,6 +23,13 @@ from tools.poppy_credentials import validate_session_receipt
 PROFILE=Path(__file__).resolve().parents[1]/'skin_engine/config/poppy_browser_login.json'
 
 
+def deployment_origin(origin,p):
+    base=Client(origin,'x'*43).base
+    if p.get('api_origin') is not None and p['api_origin']!=base:
+        raise ApiError(None,'login_profile_api_origin_mismatch_no_browser_or_api_request')
+    return base
+
+
 class LoginHTTPServer(HTTPServer):
     """Never share the OAuth callback port with another local application."""
     allow_reuse_address=False
@@ -84,7 +91,7 @@ callback:async r=>{if(!r.code){button.disabled=false;text('status','연결을 �
 
 
 def exchange(origin,p,payload,*,opener=None):
-    base=Client(origin,'x'*43).base
+    base=deployment_origin(origin,p)
     http=opener or build_opener(ProxyHandler({}),NoRedirect())
     def post(path,body,token=None):
         headers={'Content-Type':'application/json','Accept':'application/json','Cache-Control':'no-store'}
@@ -132,7 +139,7 @@ def store_login_session(origin,receipt,save_session,revoke_session=revoke_new_se
 
 def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.open,exchange_fn=exchange,
           revoke_session=revoke_new_session):
-    p=profile(profile_path);Client(origin,'x'*43)
+    p=profile(profile_path);deployment_origin(origin,p)
     state=secrets.token_urlsafe(32);deadline=time.monotonic()+p['timeout_seconds']
     result={'attempted':False,'complete':False,'failure':None}
     class Handler(BaseHTTPRequestHandler):

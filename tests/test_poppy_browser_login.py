@@ -192,3 +192,16 @@ def test_cli_displays_safe_port_conflict_diagnostic(monkeypatch,tmp_path,capsys)
     assert '127.0.0.1:8765' in output.err
     assert 'No browser was opened and no API request was sent' in output.err
     assert 'private system diagnostic' not in output.err and not output.out and calls==[]
+
+
+def test_deployment_profile_rejects_other_api_before_browser_or_exchange(tmp_path):
+    p={**candidate(),'api_origin':'https://api.example.test'}
+    file=tmp_path/'profile.json';file.write_text(json.dumps(p));calls=[]
+    with pytest.raises(ApiError,match='login_profile_api_origin_mismatch'):
+        login('https://other.example.test',profile_path=file,
+              save_session=lambda *a:calls.append('save'),open_browser=lambda *a:calls.append('browser'),
+              exchange_fn=lambda *a:calls.append('exchange'))
+    transport=Transport()
+    with pytest.raises(ApiError,match='login_profile_api_origin_mismatch'):
+        exchange('https://other.example.test',p,{},opener=transport)
+    assert calls==[] and transport.calls==[]
