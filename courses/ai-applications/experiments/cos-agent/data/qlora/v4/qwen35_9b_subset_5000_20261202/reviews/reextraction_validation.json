@@ -1,0 +1,112 @@
+{
+  "dataset_manifest_sha256": "2ab7d703338c92518ec09b08b0ccdef7cf5d489c5561f5d13e45a6235d94cdea",
+  "build_seed": 20261202,
+  "source_rows": 42413,
+  "filter_stats": {
+    "total_scanned": 42413,
+    "drop_solution_over_refusal": 2435,
+    "eligible_solution": 21291,
+    "drop_semantic_pattern_rows": 12667,
+    "pattern_asserted_actual_pair_order": 1702,
+    "pattern_unsupported_timing_expansion": 7332,
+    "pattern_foreign_product_brand": 416,
+    "pattern_unreported_tools": 3550,
+    "drop_solution_no_citation": 402,
+    "eligible_hold": 3837,
+    "pattern_stage_confusion": 1342,
+    "pattern_erased_known_skin_state": 65,
+    "pattern_hold_safety_weakening": 485,
+    "drop_too_long": 1591,
+    "drop_critic_fail_id": 190
+  },
+  "excluded_fail_ids": 190,
+  "split_counts": {
+    "train": {
+      "total": 4500,
+      "solution": 3600,
+      "hold": 900,
+      "unique_cases": 877,
+      "source_case_ge48_rows": 2031
+    },
+    "val": {
+      "total": 500,
+      "solution": 400,
+      "hold": 100,
+      "unique_cases": 97,
+      "source_case_ge48_rows": 232
+    }
+  },
+  "automatic_gate_errors": {},
+  "duplicate_answers": 0,
+  "case_overlap": [],
+  "hold_lexical_candidates_not_confirmed_failures": {
+    "expert": 997,
+    "action": 4
+  },
+  "regression_tests": {
+    "passed": 19,
+    "command": "uv run --project courses/ai-applications/experiments/cos-agent pytest -q courses/ai-applications/experiments/cos-agent/tests/test_qlora_v4_subset_builder.py"
+  },
+  "source_manifest": {
+    "checked": 27,
+    "failed": []
+  },
+  "cached_tokenizer": {
+    "model": "Qwen/Qwen3.5-9B",
+    "method": "local cached tokenizers and Jinja2, not live Transformers GPU validation",
+    "max_total_tokens": 6457,
+    "over_8192": 0,
+    "prompt_prefix_mismatches": 0,
+    "split_reports": {
+      "train-part-01.jsonl": {
+        "count": 2250,
+        "min": 1806,
+        "p50": 3596.0,
+        "p95": 5632,
+        "p99": 6139,
+        "max": 6457,
+        "gt2048": 2240,
+        "gt4096": 468,
+        "gt8192": 0,
+        "prompt_prefix_mismatches": 0,
+        "mismatch_examples": []
+      },
+      "train-part-02.jsonl": {
+        "count": 2250,
+        "min": 1740,
+        "p50": 3605.0,
+        "p95": 5551,
+        "p99": 6105,
+        "max": 6402,
+        "gt2048": 2242,
+        "gt4096": 457,
+        "gt8192": 0,
+        "prompt_prefix_mismatches": 0,
+        "mismatch_examples": []
+      },
+      "val.jsonl": {
+        "count": 500,
+        "min": 1856,
+        "p50": 3569.5,
+        "p95": 5181,
+        "p99": 6029,
+        "max": 6164,
+        "gt2048": 497,
+        "gt4096": 71,
+        "gt8192": 0,
+        "prompt_prefix_mismatches": 0,
+        "mismatch_examples": []
+      }
+    }
+  },
+  "human_review": "unreviewed",
+  "full_semantic_review_complete": false,
+  "historical_reviews_apply_to_new_subset": false,
+  "training_executed": false,
+  "hold_lexical_action_candidates_manual_check": {
+    "single48-202612030850-0023": "History is explicitly not used as approval; no skincare instruction.",
+    "single48-202612030869-0003": "Past records are explicitly not used as approval; no skincare instruction.",
+    "single48-202612030478-0012": "Explicitly negates recommendation and requests expert review.",
+    "single48-202612030288-0003": "Describes a user report then explicitly declines individualized timing/product changes."
+  }
+}
