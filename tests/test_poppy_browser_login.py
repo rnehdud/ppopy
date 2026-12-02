@@ -1,5 +1,6 @@
 import json
 import threading
+import socket
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -8,6 +9,28 @@ import pytest
 from tools.poppy_browser_login import login,page,profile,exchange,store_login_session,revoke_new_session,PROFILE
 from tools.poppy_cloud import ApiError
 from test_poppy_cloud import Transport,Response
+
+
+@pytest.fixture
+def isolated_callback(monkeypatch):
+    """Use a free transport port, retaining the exact approved Host/Origin checks."""
+    import tools.poppy_browser_login as module
+    real_server=module.LoginHTTPServer
+    real_urlopen=urlopen
+    assigned={}
+    def server(address,handler):
+        instance=real_server(('127.0.0.1',0),handler)
+        assigned['port']=instance.server_address[1]
+        return instance
+    def local_request(request,**kwargs):
+        assert urlsplit(request.full_url).netloc=='127.0.0.1:8765'
+        headers=dict(request.header_items())
+        headers['Host']='127.0.0.1:8765'
+        translated=Request('http://127.0.0.1:'+str(assigned['port'])+urlsplit(request.full_url).path,
+                           data=request.data,headers=headers,method=request.method)
+        return real_urlopen(translated,**kwargs)
+    monkeypatch.setattr(module,'LoginHTTPServer',server)
+    monkeypatch.setattr(__import__(__name__,fromlist=['urlopen']),'urlopen',local_request)
 
 def candidate():
     return {**json.loads(PROFILE.read_text()),'enabled':True,'notice_profile':{
@@ -37,7 +60,7 @@ def test_exchange_uses_existing_notice_gate_then_separate_cli_route():
     assert second.full_url.endswith('/auth/cli/google') and second.get_header('Authorization')=='Bearer '+'p'*43
     assert json.loads(second.data)=={k:body[k] for k in ('id_token','authorization_code')}
 
-def test_live_loopback_rejects_other_origin_wrong_state_and_accepts_once(tmp_path):
+def test_live_loopback_rejects_other_origin_wrong_state_and_accepts_once(tmp_path,isolated_callback):
     p=candidate();file=tmp_path/'profile.json';file.write_text(json.dumps(p))
     writes=[];exchanges=[];errors=[];threads=[]
     def exchange_fn(origin,config,body):
@@ -105,7 +128,7 @@ def test_cleanup_uses_existing_server_logout_once(monkeypatch):
 
 
 @pytest.mark.parametrize('confirmed',[True,False])
-def test_loopback_does_not_report_login_success_after_vault_failure(tmp_path,confirmed):
+def test_loopback_does_not_report_login_success_after_vault_failure(tmp_path,confirmed,isolated_callback):
     p=candidate();file=tmp_path/'profile.json';file.write_text(json.dumps(p));threads=[];errors=[];calls=[]
     def browser(url):
         def send():
@@ -130,3 +153,25 @@ def test_loopback_does_not_report_login_success_after_vault_failure(tmp_path,con
         login('https://api.example.test',profile_path=file,save_session=save,open_browser=browser,exchange_fn=exchange_fn,revoke_session=revoke)
     for thread in threads:thread.join(timeout=10)
     assert not errors and calls==['exchange','revoke']
+
+
+def test_occupied_callback_fails_before_browser_or_exchange(monkeypatch,tmp_path):
+    import tools.poppy_browser_login as module
+    file=tmp_path/'profile.json';file.write_text(json.dumps(candidate()))
+    calls=[]
+    def occupied(*args):raise OSError('private system diagnostic')
+    monkeypatch.setattr(module,'LoginHTTPServer',occupied)
+    with pytest.raises(ValueError,match='No browser was opened and no API request was sent') as caught:
+        login('https://api.example.test',profile_path=file,save_session=lambda *args:calls.append('save'),
+              open_browser=lambda *args:calls.append('browser'),exchange_fn=lambda *args:calls.append('exchange'))
+    assert calls==[] and 'private system diagnostic' not in str(caught.value)
+
+
+def test_callback_server_rejects_second_listener():
+    from http.server import BaseHTTPRequestHandler
+    from tools.poppy_browser_login import LoginHTTPServer
+    with LoginHTTPServer(('127.0.0.1',0),BaseHTTPRequestHandler) as first:
+        with pytest.raises(OSError):
+            with LoginHTTPServer(first.server_address,BaseHTTPRequestHandler):pass
+        if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
+            assert first.socket.getsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE)==1

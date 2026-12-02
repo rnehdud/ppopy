@@ -7,7 +7,9 @@ OS vault. This module ships disabled until an exact deployment profile exists.
 """
 import hmac
 import json
+import os
 import secrets
+import socket
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
@@ -19,6 +21,17 @@ from tools.poppy_cloud import Client,NoRedirect,parse_json,ApiError
 from tools.poppy_credentials import validate_session_receipt
 
 PROFILE=Path(__file__).resolve().parents[1]/'skin_engine/config/poppy_browser_login.json'
+
+
+class LoginHTTPServer(HTTPServer):
+    """Never share the OAuth callback port with another local application."""
+    allow_reuse_address=False
+    allow_reuse_port=False
+
+    def server_bind(self):
+        if os.name=='nt':
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
 
 
 def profile(path=PROFILE):
@@ -161,7 +174,13 @@ def login(origin,*,profile_path=PROFILE,save_session,open_browser=webbrowser.ope
             except Exception as error:
                 if isinstance(error,ApiError):result['failure']=error.code
                 self.respond(400,b'Login failed or unconfirmed; start a new login.')
-    with HTTPServer(('127.0.0.1',8765),Handler) as server:
+    try:
+        callback_server=LoginHTTPServer(('127.0.0.1',8765),Handler)
+    except OSError:
+        raise ValueError('PC login callback unavailable at 127.0.0.1:8765. '
+                         'Close the application using that port and retry. '
+                         'No browser was opened and no API request was sent.') from None
+    with callback_server as server:
         server.timeout=1
         if not open_browser(p['browser_origin']+'/#'+state):raise ValueError('Open browser failed')
         while not result['attempted'] and time.monotonic()<deadline:server.handle_request()
