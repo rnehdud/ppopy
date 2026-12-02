@@ -1,0 +1,80 @@
+{
+  "dataset_name": "qwen35_9b_subset_5000_20261202",
+  "source_dir": "data/qlora/v4/luna_strict_passing_20261202/slm_messages_json",
+  "schema_version": "authenticated-user-context-v3",
+  "seed": 20261202,
+  "max_chars": 14000,
+  "filter_stats": {
+    "total_scanned": 42413,
+    "drop_solution_over_refusal": 2435,
+    "eligible_solution": 33554,
+    "drop_solution_no_citation": 402,
+    "eligible_hold": 4431,
+    "drop_too_long": 1591
+  },
+  "train_val_case_overlap": 0,
+  "splits": {
+    "train": {
+      "total": 4500,
+      "solution": 3600,
+      "hold": 900,
+      "hold_ratio": 0.2,
+      "unique_cases": 880,
+      "full_pass_case_rows": 2162,
+      "with_previous_reports": 3936,
+      "solution_with_previous_reports": 3060,
+      "char_len_min": 3247,
+      "char_len_avg": 8512.5,
+      "char_len_p95": 12898,
+      "char_len_max": 13995,
+      "files": [
+        {
+          "file": "train-part-01.jsonl",
+          "rows": 2250,
+          "size_bytes": 26499828,
+          "sha256": "02426083653ebe759d65646f70d20ab362fc1d91e883cad630100890cbd35056"
+        },
+        {
+          "file": "train-part-02.jsonl",
+          "rows": 2250,
+          "size_bytes": 26725745,
+          "sha256": "d751b0b4088f334ec350971080cf12d728a12b26dd7b4503b0d77feb227b6b03"
+        }
+      ],
+      "size_bytes": 53225573
+    },
+    "val": {
+      "total": 500,
+      "solution": 400,
+      "hold": 100,
+      "hold_ratio": 0.2,
+      "unique_cases": 97,
+      "full_pass_case_rows": 244,
+      "with_previous_reports": 437,
+      "solution_with_previous_reports": 340,
+      "char_len_min": 4245,
+      "char_len_avg": 8659.5,
+      "char_len_p95": 12912,
+      "char_len_max": 13932,
+      "files": [
+        {
+          "file": "val.jsonl",
+          "rows": 500,
+          "size_bytes": 5995860,
+          "sha256": "b37fc485ed2001fa1645c73e5fdce670cde57bfab4bf8fdaa75be9cb43b172cb"
+        }
+      ],
+      "size_bytes": 5995860
+    }
+  },
+  "invariants": {
+    "utf8_no_bom": true,
+    "weather_leak_count": 0,
+    "kb_judgments_leak_count": 0,
+    "disallowed_citation_count": 0,
+    "solution_missing_citation_count": 0,
+    "hold_citation_count": 0
+  },
+  "human_review": "unreviewed",
+  "training_ready": false
+}
