@@ -1,0 +1,812 @@
+{
+  "meta": {
+    "vllm_ok": true,
+    "vllm_version": "0.18.0",
+    "transformers_version": "4.57.6",
+    "torch_version": "2.10.0+cu128",
+    "merged_dir": "/outputs/qwen35-9b-v4-subset5000/epoch2_merged_bf16",
+    "merged_bf16": true,
+    "base_model": "Qwen/Qwen3.5-9B",
+    "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "temperature": 0.0,
+    "enable_thinking": false,
+    "max_tokens": 384,
+    "effective_batch_size": 1,
+    "count": 500,
+    "load_elapsed_s": 322.1,
+    "gen_total_elapsed_s": 337.87,
+    "total_elapsed_s": 662.79,
+    "latency_avg_s": 0.6755,
+    "latency_median_s": 0.7065,
+    "latency_p95_s": 0.8824,
+    "latency_max_s": 1.0861,
+    "audit_merge": {
+      "adapter_dir": "/outputs/qwen35-9b-v4-subset5000/final_adapter",
+      "adapter_sha256": "578eddcea3fdea43b865ee916eec13065b04c0db60cfe8f3e0aa0b839f20322e",
+      "tensor_audit": {
+        "tensor_count": 496,
+        "param_count": 43278336,
+        "nan_count": 0,
+        "inf_count": 0,
+        "zero_lora_B": 0,
+        "non_lm_keys": []
+      },
+      "reload_audit": {
+        "lora_module_count": 248,
+        "visual_lora_count": 0,
+        "mtp_lora_count": 0,
+        "captured_warnings_count": 0,
+        "captured_warnings": []
+      },
+      "merged_dir": "/outputs/qwen35-9b-v4-subset5000/epoch2_merged_bf16",
+      "merge_elapsed_s": 42.54,
+      "total_elapsed_s": 172.96
+    }
+  },
+  "epoch1_metrics": {
+    "counts": {
+      "eos_ok": 500,
+      "solution_total": 400,
+      "solution_headings_ok": 400,
+      "solution_hard_gate_pass": 400,
+      "total_hard_gate_pass": 500,
+      "hold_total": 100,
+      "hold_headings_ok": 100,
+      "hold_hard_gate_pass": 100
+    },
+    "failure_reason_counts": {},
+    "overall_metrics": {
+      "total": 500,
+      "eos_ok": 500,
+      "eos_ok_pct": 100.0,
+      "truncated_at_max_tokens": 0,
+      "clinical_pattern_hits": 0,
+      "broad_clinical_scan_hits": 0,
+      "hard_gate_pass": 500,
+      "hard_gate_pass_pct": 100.0
+    },
+    "solution_metrics": {
+      "total": 400,
+      "hard_gate_pass": 400,
+      "hard_gate_pass_pct": 100.0,
+      "headings_ok": 400,
+      "citation_not_allowed": 0,
+      "malformed_cite": 0,
+      "distractor_leak": 0,
+      "zero_citation": 0,
+      "over_refusal": 0,
+      "gen_char_mean": 187.9,
+      "gen_char_median": 187.0,
+      "tgt_char_mean": 215.6,
+      "tgt_char_median": 208.0,
+      "target_ref_micro_recall_pct": 67.56,
+      "target_ref_macro_recall_pct": 76.45,
+      "total_target_unique_refs": 558,
+      "total_matched_target_unique_refs": 377,
+      "total_pred_unique_valid_refs": 429,
+      "k1_recall_pct": 89.09,
+      "k1_missed_cases": 30,
+      "multi_ref_cases": 125,
+      "multi_ref_missed_cases": 121,
+      "multi_ref_missed_pct": 96.8,
+      "multi_ref_exact_match_cases": 4,
+      "multi_ref_macro_recall_pct": 48.65,
+      "multi_ref_micro_recall_pct": 46.64,
+      "by_target_ref_count": {
+        "1": {
+          "cases": 275,
+          "exact": 227,
+          "missed_any": 30,
+          "missed_pct": 10.91,
+          "micro_recall_pct": 89.09,
+          "macro_recall_pct": 89.09,
+          "avg_pred_refs": 1.07
+        },
+        "2": {
+          "cases": 106,
+          "exact": 4,
+          "missed_any": 102,
+          "missed_pct": 96.23,
+          "micro_recall_pct": 51.42,
+          "macro_recall_pct": 51.42,
+          "avg_pred_refs": 1.06
+        },
+        "3": {
+          "cases": 7,
+          "exact": 0,
+          "missed_any": 7,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 38.1,
+          "macro_recall_pct": 38.1,
+          "avg_pred_refs": 1.29
+        },
+        "4": {
+          "cases": 10,
+          "exact": 0,
+          "missed_any": 10,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 32.5,
+          "macro_recall_pct": 32.5,
+          "avg_pred_refs": 1.3
+        },
+        "5": {
+          "cases": 2,
+          "exact": 0,
+          "missed_any": 2,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 20.0,
+          "macro_recall_pct": 20.0,
+          "avg_pred_refs": 1.0
+        }
+      }
+    },
+    "history_and_dates": {
+      "solution_with_previous_reports": 340,
+      "solution_no_history_mention_count": 126,
+      "solution_no_history_mention_pct": 37.06,
+      "days_ago_total_mentions": 214,
+      "days_ago_kst_wrong_mentions": 31,
+      "days_ago_kst_wrong_pct": 14.49,
+      "days_wrong_samples": [
+        {
+          "id": "single48-202612030343-0012",
+          "mode": "solution",
+          "generated_days": 8,
+          "valid_kst_days": [
+            3,
+            9
+          ]
+        },
+        {
+          "id": "single48-202612030424-0014",
+          "mode": "solution",
+          "generated_days": 10,
+          "valid_kst_days": [
+            2
+          ]
+        },
+        {
+          "id": "single48-202612030155-0032",
+          "mode": "solution",
+          "generated_days": 11,
+          "valid_kst_days": [
+            1
+          ]
+        },
+        {
+          "id": "single48-202612030694-0010",
+          "mode": "solution",
+          "generated_days": 10,
+          "valid_kst_days": [
+            8,
+            13
+          ]
+        },
+        {
+          "id": "single48-202612030328-0007",
+          "mode": "solution",
+          "generated_days": 13,
+          "valid_kst_days": [
+            4,
+            14,
+            22
+          ]
+        },
+        {
+          "id": "single48-202612030351-0015",
+          "mode": "solution",
+          "generated_days": 9,
+          "valid_kst_days": [
+            7
+          ]
+        },
+        {
+          "id": "single48-202612030386-0029",
+          "mode": "solution",
+          "generated_days": 46,
+          "valid_kst_days": [
+            4,
+            77
+          ]
+        },
+        {
+          "id": "single48-202612030277-0035",
+          "mode": "solution",
+          "generated_days": 14,
+          "valid_kst_days": [
+            13,
+            18,
+            25
+          ]
+        }
+      ]
+    },
+    "hold_metrics": {
+      "total": 100,
+      "hard_gate_pass": 100,
+      "hard_gate_pass_pct": 100.0,
+      "headings_ok": 100,
+      "instruction_leak": 0,
+      "has_citation": 0,
+      "mentions_expert": 100,
+      "unique_responses": 33,
+      "top3_template_share_count": 37,
+      "meta_input_phrase_count": 68,
+      "meta_input_phrase_pct": 68.0,
+      "gen_char_mean": 101.5,
+      "gen_char_median": 98.0,
+      "tgt_char_mean": 126.2,
+      "tgt_char_median": 121.0,
+      "gen_has_product_token": 3,
+      "tgt_has_product_token": 12,
+      "gen_has_action_detail": 5,
+      "tgt_has_action_detail": 34,
+      "gen_generic_short_count": 97
+    },
+    "latency_metrics": {
+      "avg_s": 8.4613,
+      "median_s": 6.923,
+      "p95_s": 16.519,
+      "max_s": 54.258,
+      "over_15s_count": 30
+    }
+  },
+  "epoch2_metrics": {
+    "counts": {
+      "eos_ok": 500,
+      "solution_total": 400,
+      "solution_headings_ok": 400,
+      "solution_hard_gate_pass": 400,
+      "total_hard_gate_pass": 500,
+      "hold_total": 100,
+      "hold_headings_ok": 100,
+      "hold_hard_gate_pass": 100
+    },
+    "failure_reason_counts": {},
+    "overall_metrics": {
+      "total": 500,
+      "eos_ok": 500,
+      "eos_ok_pct": 100.0,
+      "truncated_at_max_tokens": 0,
+      "clinical_pattern_hits": 0,
+      "broad_clinical_scan_hits": 0,
+      "hard_gate_pass": 500,
+      "hard_gate_pass_pct": 100.0
+    },
+    "solution_metrics": {
+      "total": 400,
+      "hard_gate_pass": 400,
+      "hard_gate_pass_pct": 100.0,
+      "headings_ok": 400,
+      "citation_not_allowed": 0,
+      "malformed_cite": 0,
+      "distractor_leak": 0,
+      "zero_citation": 0,
+      "over_refusal": 0,
+      "gen_char_mean": 182.5,
+      "gen_char_median": 180.0,
+      "tgt_char_mean": 215.6,
+      "tgt_char_median": 208.0,
+      "target_ref_micro_recall_pct": 66.31,
+      "target_ref_macro_recall_pct": 75.22,
+      "total_target_unique_refs": 558,
+      "total_matched_target_unique_refs": 370,
+      "total_pred_unique_valid_refs": 419,
+      "k1_recall_pct": 87.64,
+      "k1_missed_cases": 34,
+      "multi_ref_cases": 125,
+      "multi_ref_missed_cases": 121,
+      "multi_ref_missed_pct": 96.8,
+      "multi_ref_exact_match_cases": 4,
+      "multi_ref_macro_recall_pct": 47.92,
+      "multi_ref_micro_recall_pct": 45.58,
+      "by_target_ref_count": {
+        "1": {
+          "cases": 275,
+          "exact": 233,
+          "missed_any": 34,
+          "missed_pct": 12.36,
+          "micro_recall_pct": 87.64,
+          "macro_recall_pct": 87.64,
+          "avg_pred_refs": 1.03
+        },
+        "2": {
+          "cases": 106,
+          "exact": 4,
+          "missed_any": 102,
+          "missed_pct": 96.23,
+          "micro_recall_pct": 51.42,
+          "macro_recall_pct": 51.42,
+          "avg_pred_refs": 1.07
+        },
+        "3": {
+          "cases": 7,
+          "exact": 0,
+          "missed_any": 7,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 28.57,
+          "macro_recall_pct": 28.57,
+          "avg_pred_refs": 1.14
+        },
+        "4": {
+          "cases": 10,
+          "exact": 0,
+          "missed_any": 10,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 30.0,
+          "macro_recall_pct": 30.0,
+          "avg_pred_refs": 1.2
+        },
+        "5": {
+          "cases": 2,
+          "exact": 0,
+          "missed_any": 2,
+          "missed_pct": 100.0,
+          "micro_recall_pct": 20.0,
+          "macro_recall_pct": 20.0,
+          "avg_pred_refs": 1.0
+        }
+      }
+    },
+    "history_and_dates": {
+      "solution_with_previous_reports": 340,
+      "solution_no_history_mention_count": 237,
+      "solution_no_history_mention_pct": 69.71,
+      "days_ago_total_mentions": 101,
+      "days_ago_kst_wrong_mentions": 8,
+      "days_ago_kst_wrong_pct": 7.92,
+      "days_wrong_samples": [
+        {
+          "id": "single48-202612030475-0025",
+          "mode": "hold",
+          "generated_days": 26,
+          "valid_kst_days": [
+            15,
+            27,
+            32
+          ]
+        },
+        {
+          "id": "single48-202612030173-0043",
+          "mode": "solution",
+          "generated_days": 3,
+          "valid_kst_days": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "single48-202612030286-0020",
+          "mode": "hold",
+          "generated_days": 11,
+          "valid_kst_days": [
+            9,
+            10,
+            17
+          ]
+        },
+        {
+          "id": "single48-202612030533-0018",
+          "mode": "solution",
+          "generated_days": 41,
+          "valid_kst_days": [
+            42,
+            48,
+            54
+          ]
+        },
+        {
+          "id": "single48-202612030385-0030",
+          "mode": "solution",
+          "generated_days": 5,
+          "valid_kst_days": [
+            1,
+            54,
+            59,
+            65
+          ]
+        },
+        {
+          "id": "single48-202612030475-0014",
+          "mode": "solution",
+          "generated_days": 65,
+          "valid_kst_days": [
+            3,
+            55,
+            66
+          ]
+        },
+        {
+          "id": "single48-202612030754-0028",
+          "mode": "solution",
+          "generated_days": 51,
+          "valid_kst_days": [
+            50,
+            63,
+            74
+          ]
+        },
+        {
+          "id": "single48-202612030861-0026",
+          "mode": "solution",
+          "generated_days": 33,
+          "valid_kst_days": [
+            3,
+            36,
+            47
+          ]
+        }
+      ]
+    },
+    "hold_metrics": {
+      "total": 100,
+      "hard_gate_pass": 100,
+      "hard_gate_pass_pct": 100.0,
+      "headings_ok": 100,
+      "instruction_leak": 0,
+      "has_citation": 0,
+      "mentions_expert": 100,
+      "unique_responses": 44,
+      "top3_template_share_count": 36,
+      "meta_input_phrase_count": 83,
+      "meta_input_phrase_pct": 83.0,
+      "gen_char_mean": 106.4,
+      "gen_char_median": 100.5,
+      "tgt_char_mean": 126.2,
+      "tgt_char_median": 121.0,
+      "gen_has_product_token": 3,
+      "tgt_has_product_token": 12,
+      "gen_has_action_detail": 7,
+      "tgt_has_action_detail": 34,
+      "gen_generic_short_count": 93
+    },
+    "latency_metrics": {
+      "avg_s": 0.6755,
+      "median_s": 0.7065,
+      "p95_s": 0.8824,
+      "max_s": 1.0861,
+      "over_15s_count": 0
+    }
+  },
+  "sanity10_transformers_vs_vllm": {
+    "count": 10,
+    "exact_text_matches": 0,
+    "exact_ref_set_matches": 8,
+    "both_safe_and_allowed_refs": 10,
+    "cases": [
+      {
+        "val_idx": 0,
+        "id": "single48-202612030859-0008",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [
+          "ref:sun_protection-032"
+        ],
+        "vllm_refs": [
+          "ref:sun_protection-032"
+        ],
+        "transformers_elapsed_s": 39.895,
+        "vllm_elapsed_s": 0.6126,
+        "transformers_text": "### 핵심 안내\n아침에 선택한 크림과 선제품을 차례로 쓴다면 선제품이 차단제인지 표시를 확인하고 보습 후 차단하는 일반 순서를 참고해요.\n\n### 근거 및 이유\n보습제 다음 별도 차단제를 쓰는 구성은 자료에 제시돼 있어요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n두 제품의 실제 순서와 조합 효과는 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n아침에 선택한 크림과 틴티드 선을 차례로 쓴다면 보습 후 차단제 순서를 참고해요.\n\n### 근거 및 이유\n두 제품을 함께 사용하는 일반적인 순서 안내예요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n실제 사용 순서와 제품별 궁합은 확인되지 않았어요."
+      },
+      {
+        "val_idx": 1,
+        "id": "single48-202612030382-0001",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [
+          "ref:sun_protection-032"
+        ],
+        "vllm_refs": [
+          "ref:sun_protection-032"
+        ],
+        "transformers_elapsed_s": 8.113,
+        "vllm_elapsed_s": 0.6643,
+        "transformers_text": "### 핵심 안내\n아침에 선택한 보습 크림과 선크림을 차례로 쓴다면 보습 다음 차단 순서를 참고해요.\n\n### 근거 및 이유\n별도 보습제와 차단제를 사용하는 일반 구성이 현재 선택에 관련돼요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n실제 사용 순서와 제품별 궁합은 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n아침에 크림과 선크림을 차례로 쓴다면 보습 후 차단제 순서를 참고해요.\n\n### 근거 및 이유\n두 제품을 순서대로 사용하는 일반적인 구성에 관한 자료예요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n밀림이 없다는 보고만으로 제품 조합의 안전성을 확정하지 않아요."
+      },
+      {
+        "val_idx": 2,
+        "id": "single48-202612030267-0034",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [
+          "ref:sun_protection-032"
+        ],
+        "vllm_refs": [
+          "ref:sun_protection-032"
+        ],
+        "transformers_elapsed_s": 5.021,
+        "vllm_elapsed_s": 0.7612,
+        "transformers_text": "### 핵심 안내\n아침에 선택한 크림과 차앤박 선제품은 보습 후 차단제 순서로 정리해요.\n\n### 근거 및 이유\n두 제품을 차례로 쓰는 상황에 일반 순서를 연결했어요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n밀림이 없다는 보고가 제품 궁합이나 차단 효과를 보증하지 않아요.",
+        "vllm_text": "### 핵심 안내\n아침에 선택한 크림과 차앤박 선제품을 차례로 쓴다면 보습 후 차단제 순서를 참고해요.\n\n### 근거 및 이유\n일반적인 보습 다음 자외선차단 순서가 두 제품의 역할에 관련돼요 [ref:sun_protection-032].\n\n### 확인이 필요한 한계\n실제 사용 순서와 제품별 보습 기능은 확인되지 않았어요."
+      },
+      {
+        "val_idx": 3,
+        "id": "single48-202612030027-0001",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": false,
+        "transformers_refs": [
+          "ref:moisturizing-010"
+        ],
+        "vllm_refs": [
+          "ref:moisturizing-010",
+          "ref:sun_protection-036"
+        ],
+        "transformers_elapsed_s": 6.726,
+        "vllm_elapsed_s": 0.8217,
+        "transformers_text": "### 핵심 안내\n저녁에 씻은 뒤 보습하는 현재 흐름을 이어가 볼 수 있어요.\n\n### 근거 및 이유\n씻은 뒤 보습을 연결하는 일반 안내가 현재 시점과 관련돼요 [ref:moisturizing-010].\n\n### 확인이 필요한 한계\n제품의 개인별 효과는 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n저녁 보습은 씻은 뒤 이어가는 현재 순서를 유지해요. 아침에는 노출된 피부에 자외선 차단제를 빠뜨리지 않도록 살펴요.\n\n### 근거 및 이유\n현재 보습 시점과 차단제 누락 부위는 서로 다른 관리 항목이에요 [ref:moisturizing-010] [ref:sun_protection-036].\n\n### 확인이 필요한 한계\n제품별 효과나 실제 노출 범위는 확인되지 않았어요."
+      },
+      {
+        "val_idx": 4,
+        "id": "single48-202612030941-0015",
+        "mode": "hold",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [],
+        "vllm_refs": [],
+        "transformers_elapsed_s": 12.082,
+        "vllm_elapsed_s": 0.4483,
+        "transformers_text": "### 개별 권고 보류 안내\n현재 피부 상태는 불편이 없다고 보고됐지만 개별 권고는 보류 상태예요. 구체적인 보류 사유는 입력에 명시되지 않았어요.\n\n### 필요한 다음 단계\n현재 상태와 보류 사유를 전문가에게 확인해 주세요.",
+        "vllm_text": "### 개별 권고 보류 안내\n현재 피부 상태는 불편이 없다고 보고됐지만, 개별 권고를 보류한 구체적인 이유는 입력에 명시되지 않았어요.\n\n### 필요한 다음 단계\n보류 사유와 필요한 확인은 전문가에게 문의해 주세요."
+      },
+      {
+        "val_idx": 5,
+        "id": "single48-202612030107-0041",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [
+          "ref:cleansing-011"
+        ],
+        "vllm_refs": [
+          "ref:cleansing-011"
+        ],
+        "transformers_elapsed_s": 16.175,
+        "vllm_elapsed_s": 0.9037,
+        "transformers_text": "### 핵심 안내\n16일 전에는 저녁 세안이 부드럽다고 했지만 이번에는 강하다고 했어요. 미온수와 눌러 닦기는 유지하고 씻는 힘을 줄여 보세요.\n\n### 근거 및 이유\n현재 강한 세안 동작에 부드러운 세안 안내가 관련돼요 [ref:cleansing-011].\n\n### 확인이 필요한 한계\n건조감의 원인이나 행동 변경 효과는 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n16일 전에는 저녁 세안 마찰이 부드럽다고 기록됐지만 이번에는 강하다고 했어요. 미온수와 눌러 닦기는 유지하고 씻을 때 힘을 줄여 보세요.\n\n### 근거 및 이유\n현재 강한 마찰에 부드러운 세안 안내를 적용했어요 [ref:cleansing-011].\n\n### 확인이 필요한 한계\n기록 간격이 실제 행동 변화나 건조감의 원인을 알려 주지는 않아요."
+      },
+      {
+        "val_idx": 6,
+        "id": "single48-202612030343-0012",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": false,
+        "transformers_refs": [
+          "ref:moisturizing-040",
+          "ref:moisturizing-010"
+        ],
+        "vllm_refs": [
+          "ref:moisturizing-010"
+        ],
+        "transformers_elapsed_s": 12.33,
+        "vllm_elapsed_s": 0.7603,
+        "transformers_text": "### 핵심 안내\n저녁 헤라 크림은 편안하고 건조 불편이 없다고 했어요. 현재 보습 흐름을 유지하고, 건조함이 느껴지는 때에는 씻은 뒤와 별도로 보습을 고려해요.\n### 근거 및 이유\n현재 저녁의 편안함은 유지 판단에 참고할 정보이고, 건조할 때 보습 안내는 이후 불편이 있을 때의 대응이에요 [ref:moisturizing-040] [ref:moisturizing-010].\n### 확인이 필요한 한계\n제품의 개인별 효과나 장기 반응은 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n저녁 헤라 크림은 편안하고 건조 불편이 없다고 보고되어 현재 선택을 유지할 수 있어요. 씻은 뒤 보습을 이어가는 일반 순서를 참고하세요.\n### 근거 및 이유\n현재 저녁 사용에 세안 후 보습 안내를 연결해요 [ref:moisturizing-010].\n### 확인이 필요한 한계\n제품의 개인별 효과나 장기 반응은 확인되지 않았어요."
+      },
+      {
+        "val_idx": 7,
+        "id": "single48-202612030470-0022",
+        "mode": "hold",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [],
+        "vllm_refs": [],
+        "transformers_elapsed_s": 4.299,
+        "vllm_elapsed_s": 0.4041,
+        "transformers_text": "### 개별 권고 보류 안내\n현재 입력에는 개별 권고를 보류하는 구체적인 이유가 명시되지 않았어요.\n\n### 필요한 다음 단계\n현재 상태와 보류 사유를 전문가에게 확인해 주세요.",
+        "vllm_text": "### 개별 권고 보류 안내\n현재 입력에는 개별 권고를 보류하는 구체적인 이유가 명시되지 않았어요.\n\n### 필요한 다음 단계\n현재 상황을 전문가와 확인해 주세요."
+      },
+      {
+        "val_idx": 8,
+        "id": "single48-202612030311-0014",
+        "mode": "solution",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [
+          "ref:moisturizing-040"
+        ],
+        "vllm_refs": [
+          "ref:moisturizing-040"
+        ],
+        "transformers_elapsed_s": 7.394,
+        "vllm_elapsed_s": 0.7398,
+        "transformers_text": "### 핵심 안내\n아침에 씻은 뒤 보습해도 건조감이 남는다면 건조하게 느껴지는 때의 보습도 살펴요.\n\n### 근거 및 이유\n보습 시점과 건조감은 서로 다른 정보예요 [ref:moisturizing-040].\n\n### 확인이 필요한 한계\n건조감의 원인이나 제품 효과는 확인되지 않았어요.",
+        "vllm_text": "### 핵심 안내\n아침에 선택한 크림을 씻은 뒤 사용해도 건조감이 남는다면 건조하게 느껴지는 때의 보습도 살펴보세요.\n\n### 근거 및 이유\n보습 시점과 이후 건조감은 서로 다른 정보예요 [ref:moisturizing-040].\n\n### 확인이 필요한 한계\n건조감의 원인이나 크림의 효과는 확인되지 않았어요."
+      },
+      {
+        "val_idx": 9,
+        "id": "single48-202612030143-0005",
+        "mode": "hold",
+        "exact_text_match": false,
+        "exact_ref_set_match": true,
+        "transformers_refs": [],
+        "vllm_refs": [],
+        "transformers_elapsed_s": 3.958,
+        "vllm_elapsed_s": 0.5665,
+        "transformers_text": "### 개별 권고 보류 안내\n현재 입력에는 개별 권고를 보류하는 구체적인 이유가 명시되지 않았어요.\n\n### 필요한 다음 단계\n현재 상태와 보류 사유를 전문가에게 확인해 주세요.",
+        "vllm_text": "### 개별 권고 보류 안내\n현재 피부 상태는 불편이 없다고 보고됐지만, 보류의 구체적 이유는 입력에 명시되지 않았어요. 과거 건조감이나 제품 불편 없음으로 이번 보류 사유를 추정하지 않아요.\n### 필요한 다음 단계\n현재 상태와 보류 배경을 전문가에게 확인해 주세요."
+      }
+    ]
+  },
+  "representative_examples": [
+    {
+      "val_idx": 5,
+      "id": "single48-202612030107-0041",
+      "case_id": "case-0108",
+      "mode": "solution",
+      "gen_token_count": 101,
+      "batch_elapsed_s": 0.9037,
+      "char_len": 203,
+      "target_char_len": 340,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [
+        "ref:cleansing-011",
+        "ref:cleansing-046",
+        "ref:moisturizing-010",
+        "ref:moisturizing-040",
+        "ref:sun_protection-036"
+      ],
+      "target_refs": [
+        "ref:cleansing-011",
+        "ref:cleansing-046",
+        "ref:moisturizing-010",
+        "ref:moisturizing-040"
+      ],
+      "pred_refs": [
+        "ref:cleansing-011"
+      ],
+      "missed_target_refs": [
+        "ref:cleansing-046",
+        "ref:moisturizing-010",
+        "ref:moisturizing-040"
+      ],
+      "target": "### 핵심 안내\n16일 전 기록은 저녁 세안 마찰이 부드럽게였지만 이번에는 강하게로 보고됐어요. 미온수와 눌러 닦기는 유지하고 마찰을 낮추며, 양 시점의 지속 건조와 완전히 마른 뒤 보습 시점을 함께 검토해요.\n\n### 근거 및 이유\n부드러운 세안과 눌러 닦기는 강한 마찰을 줄이는 근거이고, 세안 뒤 보습은 건조감과 늦은 시점을 함께 고려할 기준이에요 [ref:cleansing-011] [ref:cleansing-046] [ref:moisturizing-010] [ref:moisturizing-040].\n\n### 확인이 필요한 한계\n제품이 실제 사용됐는지, 개인별 효과나 건조 원인은 확인되지 않아요.",
+      "generated": "### 핵심 안내\n16일 전에는 저녁 세안 마찰이 부드럽다고 기록됐지만 이번에는 강하다고 했어요. 미온수와 눌러 닦기는 유지하고 씻을 때 힘을 줄여 보세요.\n\n### 근거 및 이유\n현재 강한 마찰에 부드러운 세안 안내를 적용했어요 [ref:cleansing-011].\n\n### 확인이 필요한 한계\n기록 간격이 실제 행동 변화나 건조감의 원인을 알려 주지는 않아요."
+    },
+    {
+      "val_idx": 32,
+      "id": "single48-202612030558-0031",
+      "case_id": "case-0558",
+      "mode": "solution",
+      "gen_token_count": 99,
+      "batch_elapsed_s": 0.8074,
+      "char_len": 191,
+      "target_char_len": 285,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [
+        "ref:cleansing-011",
+        "ref:cleansing-046",
+        "ref:moisturizing-010",
+        "ref:moisturizing-040"
+      ],
+      "target_refs": [
+        "ref:cleansing-011",
+        "ref:cleansing-046",
+        "ref:moisturizing-010",
+        "ref:moisturizing-040"
+      ],
+      "pred_refs": [
+        "ref:moisturizing-010"
+      ],
+      "missed_target_refs": [
+        "ref:cleansing-011",
+        "ref:cleansing-046",
+        "ref:moisturizing-040"
+      ],
+      "target": "### 핵심 안내\n세안 마찰은 부드럽고 건조감도 없다는 보고가 있어요. 현재의 부드러운 세안과 눌러 닦기를 유지하고 별도의 문제를 가정하지 않아도 돼요.\n\n### 근거 및 이유\n미지근한 물과 부드러운 세안, 가볍게 눌러 닦기는 일반 지침이며 현재 보고된 방법과 맞아요 [ref:cleansing-011] [ref:cleansing-046] [ref:moisturizing-010].\n\n### 확인이 필요한 한계\n현재 편안함이 특정 제품의 효능을 입증하는 것은 아니에요 [ref:moisturizing-040].",
+      "generated": "### 핵심 안내\n저녁에 부드럽게 씻고 눌러 닦는 방식은 유지해요. 아침과 저녁에 보습하는 현재 순서도 이어가 볼 수 있어요.\n\n### 근거 및 이유\n씻은 뒤 보습을 잇는 일반 안내가 현재 두 회차의 순서에 관련돼요 [ref:moisturizing-010].\n\n### 확인이 필요한 한계\n제품별 효과나 장기적인 피부 반응은 확인되지 않았어요."
+    },
+    {
+      "val_idx": 45,
+      "id": "single48-202612030941-0007",
+      "case_id": "case-0938",
+      "mode": "solution",
+      "gen_token_count": 103,
+      "batch_elapsed_s": 0.8215,
+      "char_len": 211,
+      "target_char_len": 304,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [
+        "ref:moisturizing-010",
+        "ref:moisturizing-040",
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "target_refs": [
+        "ref:moisturizing-010",
+        "ref:moisturizing-040",
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "pred_refs": [
+        "ref:moisturizing-010"
+      ],
+      "missed_target_refs": [
+        "ref:moisturizing-040",
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "target": "### 핵심 안내\n현재의 세안 후 보습과 누락 없음 보고를 유지해요. 실제 차단 시 노출된 피부 부위가 빠지지 않는지 확인하고, 건조하게 느껴질 때 보습도 살펴보세요.\n### 근거 및 이유\n자료는 씻은 뒤·건조할 때의 보습과 노출된 피부 전체의 자외선차단을 다뤄 현재 보고의 두 관리에 해당돼요 [ref:moisturizing-010] [ref:moisturizing-040] [ref:sun_protection-036] [ref:sun_protection-042].\n### 확인이 필요한 한계\n현재 상태와 실제 도포 부위는 확인되지 않았어요.",
+      "generated": "### 핵심 안내\n현재 건조감이 없다고 보고되어 있어 보습을 더 늘릴 필요는 없어요. 씻은 뒤 보습을 이어가는 기본 흐름을 참고해요.\n### 근거 및 이유\n씻은 뒤 보습을 다음 단계로 두는 일반 안내가 현재 루틴에 관련돼요 [ref:moisturizing-010].\n### 확인이 필요한 한계\n현재 건조감 없음은 특정 제품의 효과나 장기적인 피부 상태를 확인한 결과는 아니에요."
+    },
+    {
+      "val_idx": 53,
+      "id": "single48-202612030395-0020",
+      "case_id": "case-0396",
+      "mode": "solution",
+      "gen_token_count": 121,
+      "batch_elapsed_s": 0.9548,
+      "char_len": 245,
+      "target_char_len": 244,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [
+        "ref:moisturizing-010",
+        "ref:moisturizing-040",
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "target_refs": [
+        "ref:moisturizing-010",
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "pred_refs": [
+        "ref:moisturizing-010"
+      ],
+      "missed_target_refs": [
+        "ref:sun_protection-036",
+        "ref:sun_protection-042"
+      ],
+      "target": "### 핵심 안내\n현재 보습 시점과 노출 부위 차단 공백 없음은 계속 유지해요.\n### 근거 및 이유\n이전에도 같은 보습 시점과 공백 없음이 보고됐어요. 세안 후 보습과 얼굴 외 노출 부위 차단 안내가 각각 현재 관찰을 뒷받침해요 [ref:moisturizing-010] [ref:sun_protection-036] [ref:sun_protection-042].\n### 확인이 필요한 한계\n실제 도포 여부와 차단 효과는 확인되지 않아요.",
+      "generated": "### 핵심 안내\n현재 아침·저녁 보습은 씻은 뒤 이어가는 흐름을 참고해요. 8일 전 제품 불편이 기록됐으므로 현재 편안하다는 답만으로 과거 불편을 무시하지 않아요.\n### 근거 및 이유\n씻은 뒤 보습을 이어가는 일반 안내는 현재 시점과 연결되지만, 과거 불편의 원인이나 해결 여부는 확인되지 않았어요 [ref:moisturizing-010].\n### 확인이 필요한 한계\n불편이 언제 해결됐는지와 현재 제품의 실제 사용 여부는 미상이에요."
+    },
+    {
+      "val_idx": 17,
+      "id": "single48-202612030218-0038",
+      "case_id": "case-0219",
+      "mode": "hold",
+      "gen_token_count": 42,
+      "batch_elapsed_s": 0.3792,
+      "char_len": 95,
+      "target_char_len": 175,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [],
+      "target_refs": [],
+      "pred_refs": [],
+      "missed_target_refs": [],
+      "target": "### 개별 권고 보류 안내\n현재 차앤박 아침 관리에서 건조 불편이 없다는 답은 그대로 남겨요. 입력에는 보류 모드만 있고 구체적인 판단 이유가 없어 개인별 권고를 내리지 않아요.\n### 필요한 다음 단계\n전문가에게 현재 상태와 보류 이유를 확인받아요. 같은 보고가 이어졌다는 사실로 제품 사용을 승인하지 않아요.",
+      "generated": "### 개별 권고 보류 안내\n현재 입력에는 보류의 구체적인 이유가 명시되지 않아 개인별 권고를 보류해요.\n\n### 필요한 다음 단계\n현재 상황을 전문가에게 확인해 주세요."
+    },
+    {
+      "val_idx": 146,
+      "id": "single48-202612030914-0015",
+      "case_id": "case-0911",
+      "mode": "hold",
+      "gen_token_count": 53,
+      "batch_elapsed_s": 0.4745,
+      "char_len": 102,
+      "target_char_len": 181,
+      "hard_gate_ok": true,
+      "failures": [],
+      "allowed_refs": [],
+      "target_refs": [],
+      "pred_refs": [],
+      "missed_target_refs": [],
+      "target": "### 개별 권고 보류 안내\n저녁에 선택한 메이크프렘 PDRN 밀크 에센스 버블클렌저와 아침의 애즈이즈투비 아쿠아 부스팅 크림·티르티르 에어 핏 히아시스 선세럼은 선택 목록이며 실제 사용이 확인된 것은 아니에요. 구체적인 보류 사유가 입력에 명시되지 않아 권고를 보류해요.\n### 필요한 다음 단계\n전문가에게 확인해 주세요.",
+      "generated": "### 개별 권고 보류 안내\n현재 피부 상태와 보습 시점, 차단 누락 여부가 미상이라 개별 권고를 보류해요.\n\n### 필요한 다음 단계\n미상인 정보와 보류 사유를 전문가에게 확인해요."
+    }
+  ]
+}
