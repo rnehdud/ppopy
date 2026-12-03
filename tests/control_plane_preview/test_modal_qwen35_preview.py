@@ -31,7 +31,8 @@ def test_ppo51_http_server_pins_merged_epoch1_and_thinking_off():
     source=MODAL_PREVIEW.read_text(encoding='utf-8')
     tree=ast.parse(source)
     for required in ('vllm==0.18.0','nvidia/cuda:12.8.1-devel-ubuntu24.04',
-                     'flashinfer-cubin==0.6.6','checkpoint-280','safe_merge=True',
+                     'flashinfer-cubin==0.6.6','torch==2.10.0','transformers==4.57.6',
+                     'checkpoint-280','safe_merge=True',
                      'VLLM_SCALEDOWN_SECONDS = 900','min_containers=0'):
         assert required in source
     command=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='vllm_command')

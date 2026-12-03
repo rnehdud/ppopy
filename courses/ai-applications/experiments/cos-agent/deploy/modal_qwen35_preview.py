@@ -26,7 +26,8 @@ VLLM_SCALEDOWN_SECONDS = 900
 vllm_image = (
     modal.Image.from_registry('nvidia/cuda:12.8.1-devel-ubuntu24.04', add_python='3.12')
     .entrypoint([])
-    .pip_install('vllm==0.18.0', 'flashinfer-cubin==0.6.6', 'peft==0.22.0')
+    .pip_install('vllm==0.18.0', 'flashinfer-cubin==0.6.6', 'peft==0.22.0',
+                 'torch==2.10.0', 'transformers==4.57.6')
     .env({'HF_HOME':'/hf-cache','TOKENIZERS_PARALLELISM':'false'})
 )
 
