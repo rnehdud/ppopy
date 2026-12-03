@@ -33,3 +33,7 @@ The app handles product photos/screenshots, product confirmation, questions, edi
 The broader application uses React/TypeScript/Vite, Capacitor/iOS, Python and AWS/PostgreSQL services. Those deployable application sources are not bundled in this public course repository. The imported [local preview](../../skin_engine/kb_preview/README.md) uses Python and JSON without cloud access; its [KB](../../KB/README.md) remains an inactive development snapshot.
 
 Real account authentication, cloud storage, timing/delivery integration and the physical mirror are integration targets in the submissions. For executed snapshot checks and the five open original acceptance mismatches, see [verification](../../docs/verification.md). Synthetic preview tests do not establish working mirror integration or production approval. Team roles remain those listed in the root README.
+
+## 앱·실물 미러 사진 기록 (2026-12-04)
+
+[QR 승인, 저장 안내 표시, 루틴 승인 및 재실행 화면52개](../../docs/media/2026-12-03-04-app-mirror/README.md). 사용자 요청으로 공유한 실제 화면과 실물 사진이며, 가상 일정과 개발 중 오류 화면을 구분해 기록했다.
