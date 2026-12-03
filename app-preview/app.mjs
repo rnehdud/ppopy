@@ -405,6 +405,8 @@ async function refreshHealth(){
     if(!response.ok)throw Error('health');
     const h=readHealth(await response.json());
     badge.textContent=`${h.backend} · Tier 1 ${h.rag?'연결':'미설정'} · Tier 2 ${h.tier2?'연결':'미설정'} · SLM ${h.slm?'설정됨':'규칙 대체'}`;
+    if(h.model)badge.textContent+=` · ${h.model}`;
+    if(h.dailyModel && h.dailyModel!==h.model)badge.textContent+=` · Daily: ${h.dailyModel}`;
   } catch {badge.textContent='백엔드 연결 확인 필요';}
 }
 let mirrorMode=false,mirrorTimer=null,mirrorExpiryTimer=null,mirrorRequest=0;

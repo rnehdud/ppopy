@@ -71,6 +71,10 @@ def build_hub_from_env() -> ControlPlaneV3:
             base_url=base_url,
             model=model,
             api_key=api_key,
+            daily_base_url=os.environ.get('PPOPY_DAILY_SLM_BASE_URL','').strip() or None,
+            daily_model=os.environ.get('PPOPY_DAILY_SLM_MODEL','ppopy-qwen35-9b-base').strip(),
+            daily_api_key=os.environ.get('PPOPY_DAILY_SLM_API_KEY','').strip() or None,
+            max_tokens=int(os.environ.get('PPOPY_SLM_MAX_TOKENS','512')),
             fixture_path=fixture_path,
             local_catalog_path=local_catalog_path,
         )
@@ -108,6 +112,9 @@ def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
             "production_enabled": False,
             "persistence": "none",
             "slm_configured": slm_configured,
+            "slm_model": getattr(runtime_hub.slm_client,'_model',None),
+            "daily_slm_model": getattr(runtime_hub.daily_slm_client,'_model',None),
+            "slm_max_tokens": getattr(runtime_hub.slm_client,'_max_tokens',None),
             "rag_configured": runtime_hub.retriever is not None or runtime_hub.remote_rag is not None,
             "rag_tier2_configured": (
                 runtime_hub.retriever is not None

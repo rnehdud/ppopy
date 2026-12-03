@@ -20,6 +20,7 @@ import asyncio
 from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -122,6 +123,7 @@ class _ControlPlaneSession:
     user_context: dict[str, Any] | None = None
     ios_projection: dict[str, Any] | None = None
     ios_pending_answers: dict[str, str] = field(default_factory=dict)
+    context_as_of: str = field(default_factory=lambda:datetime.now(timezone.utc).isoformat())
 
 
 class ControlPlaneV3:
@@ -197,6 +199,10 @@ class ControlPlaneV3:
         base_url: str,
         model: str,
         api_key: str | None = None,
+        daily_base_url: str | None = None,
+        daily_model: str = 'ppopy-qwen35-9b-base',
+        daily_api_key: str | None = None,
+        max_tokens: int = 512,
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
         local_catalog_path: Path | None = None,
@@ -204,11 +210,16 @@ class ControlPlaneV3:
         top_k: int = 5,
     ) -> ControlPlaneV3:
         """Convenience factory wired to an OpenAI-Compatible vLLM/Ollama/Modal SLM server."""
-        client = OpenAICompatSLMClient(base_url=base_url, model=model, api_key=api_key)
+        client = OpenAICompatSLMClient(base_url=base_url, model=model, api_key=api_key,
+                                       max_tokens=max_tokens)
+        daily = OpenAICompatSLMClient(base_url=daily_base_url or base_url, model=daily_model,
+            api_key=daily_api_key if daily_api_key is not None else api_key,max_tokens=max_tokens,
+            daily_mode=True)
         return cls(
             fixture_path=fixture_path,
             retriever=retriever,
             slm_client=client,
+            daily_slm_client=daily,
             local_catalog_path=local_catalog_path,
             local_catalog=local_catalog,
             top_k=top_k,
@@ -670,8 +681,7 @@ class ControlPlaneV3:
                  r.get('value') in ('unknown','skipped','declined','conflicting'))}
         return await self.handle_turn(RuntimeTurnRequestV3(request_id=request_id))
 
-    @staticmethod
-    def _session_user_context(session):
+    def _session_user_context(self, session):
         from .ios_bridge import strip_decisions
         from .slm.prompt_builder import enrich_user_context_with_days_ago
 
@@ -679,9 +689,29 @@ class ControlPlaneV3:
         if context is None and session.doc.get('context_as_of'):
             context = {key: session.doc[key] for key in ('context_as_of', 'previous_reports')
                        if key in session.doc}
+        labels={c['path']:dict(c.get('labels') or {}) for c in session.last_controls if c.get('path')}
         if not isinstance(context, dict):
-            return None
-        return enrich_user_context_with_days_ago(strip_decisions(context))[0]
+            observations=self._extract_confirmed_observations(session,preserve_scope=True)
+            catalog=getattr(session.bridge.engine,'catalog',{})
+            context={
+                'schema_version':'authenticated-user-context-v3',
+                'context_as_of':session.context_as_of, 'data_kind':'synthetic_test',
+                'selected_routine':[{**row,'row_id':row['id'],
+                    'product_version':session.doc.get('product_versions',{}).get(row['product_id'],
+                        catalog.get(row['product_id'],{}).get('version','unknown'))}
+                    for row in session.doc.get('rows',[])],
+                'current_reports':[{'fact_id':key,'field':key.rsplit('|',1)[-1],
+                    'state':slot.state,'value':slot.value,'source':slot.source,
+                    'recorded_at':None} for key,slot in observations.items()
+                    if not (key.rsplit('|', 1)[-1].startswith('context.')
+                            and slot.value is None and not slot.confirmed_by_user
+                            and session.doc.get('context', {}).get(key.split('.')[-1]) is None
+                            and slot.state not in ('declined', 'skipped'))],
+                'previous_reports':[],
+            }
+        result=enrich_user_context_with_days_ago(strip_decisions(context))[0]
+        result['_report_labels']=labels
+        return result
 
     async def _finish_turn(
         self, session, afa_result, nlu_skipped, turn_start, latency_ms, *,
@@ -692,14 +722,27 @@ class ControlPlaneV3:
         session.last_choices = {}
         slm_mode, hold_reason = self._determine_stop_mode(afa_result, proactive_maintain=proactive_maintain)
         confirmed_observations = self._extract_confirmed_observations(
-            session, preserve_scope=external_observations is not None)
+            session, preserve_scope=True)
         confirmed_observations.update(external_observations or {})
         product_evidence, allowed_refs = self._extract_product_evidence(session)
         if session.ios_projection is not None:
             confirmed_observations = {**session.ios_projection['confirmed_observations'],
                                       **(external_observations or {})}
-            product_evidence = session.ios_projection['product_evidence']
-            allowed_refs = []  # A version match alone is not a reviewed catalog fact citation.
+            # Apply the same server-owned nonclinical catalog policy as normal turns.
+            # A caller's identity/version alone never creates facts or citations.
+            server_products={(p['product_id'],p['version']):p for p in product_evidence}
+            server_refs=set(allowed_refs)
+            product_evidence=[]
+            allowed_refs=[]
+            for item in session.ios_projection['product_evidence']:
+                server=server_products.get((item['product_id'],item['version']))
+                if server and server.get('status') == 'verified':
+                    product_evidence.append({**item,**server,
+                        **{key:item.get(key) for key in ('row_id','schedule','site','frequency')}})
+                    ref=server.get('evidence_ref')
+                    if ref in server_refs and ref not in allowed_refs: allowed_refs.append(ref)
+                else:
+                    product_evidence.append(item)
 
         slm_request = SLMRequest(
             mode=slm_mode,

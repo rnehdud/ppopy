@@ -213,3 +213,43 @@ def test_historical_ios_fact_does_not_auto_answer_current_question():
     assert request.confirmed_observations[key].value == 'gentle'
     assert any(r['fact_id'] == key and r['value'] == 'strong'
                for r in request.user_context['previous_reports'])
+
+
+def test_normal_consultation_gets_factual_context_without_invented_history():
+    from tools.smoke_e2e_preview import ANSWERS
+    from beauty_agent.slm.prompt_builder import build_messages
+    import json
+    hub, client, model, sample = ios_client()
+    row=sample['field_context']['routine'][0]
+    response=client.post('/preview/start',json={'request_id':'normal-context','goal':'review',
+        'products':[{'product_id':row['product_id'],'version':row['product_version'],'schedule':'evening'}]})
+    assert response.status_code==200
+    body=response.json()
+    for _ in range(50):
+        if body['status']!='awaiting_user':break
+        q=body['questions'][0]
+        body=answer(client,body,ANSWERS.get(q['id'].rsplit('|',1)[-1],'unknown'))
+    assert body['status']=='completed'
+    request=model.requests[-1]
+    assert request.user_context['previous_reports']==[]
+    assert request.user_context['selected_routine'][0]['row_id']=='r1'
+    assert all(r['recorded_at'] is None for r in request.user_context['current_reports'])
+    payload=json.loads(build_messages(request)[1]['content'])
+    assert payload['user_context']['schema_version']=='authenticated-user-context-v3'
+    assert payload['user_context']['selection_only'] is True
+    assert payload['user_context']['current_reports']
+
+
+def test_ios_uses_only_server_validated_versioned_nonclinical_catalog_evidence():
+    hub, client, model, sample = ios_client()
+    response=client.post('/preview/ios-bridge/turn',json=sample)
+    assert response.status_code==200 and response.json()['status']=='completed'
+    request=model.requests[-1]
+    product=request.product_evidence[0]
+    assert product['verification_scope']=='nonclinical_catalog_fields'
+    assert product['version']==sample['field_context']['routine'][0]['product_version']
+    assert product['evidence_ref'] in request.allowed_evidence_refs
+    assert product['row_id']=='r1' and product['schedule']=='evening'
+    assert set(product['confirmed_facts']) <= {
+        'product.fragrance','product.alcohol','product.surfactant_class',
+        'product.rinse_required','product.format'}

@@ -19,6 +19,10 @@ test('health settings and actual fallback responses remain distinct',()=>{
     inference_backend:'openai',rag_configured:true,rag_tier2_configured:true,slm_configured:true}).tier2,true);
   assert.match(responseProvider({status:'completed',trace:{slm_fallback_used:true}}),/RuleBaselineFallback/);
   assert.throws(()=>readHealth({production_enabled:true}));
+  const settings=readHealth({status:'ok',mode:'development_preview',production_enabled:false,
+    inference_backend:'openai',rag_configured:true,rag_tier2_configured:true,slm_configured:true,
+    slm_model:'solution-epoch1',daily_slm_model:'original-base'});
+  assert.equal(settings.model,'solution-epoch1');assert.equal(settings.dailyModel,'original-base');
 });
 test('mirror hold and empty discard all stale recommendation payloads',()=>{
   const raw={mode:'development_preview',production_enabled:false,output_only:true,saved:false,

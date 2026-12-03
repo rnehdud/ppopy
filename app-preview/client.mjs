@@ -5,7 +5,9 @@ export function readHealth(body) {
       typeof body.rag_tier2_configured !== 'boolean' || typeof body.inference_backend !== 'string')
     throw new Error('incompatible_health');
   return {backend:body.inference_backend,rag:body.rag_configured,tier2:body.rag_tier2_configured,
-          slm:body.slm_configured===true};
+          slm:body.slm_configured===true,
+          model:typeof body.slm_model==='string'?body.slm_model:null,
+          dailyModel:typeof body.daily_slm_model==='string'?body.daily_slm_model:null};
 }
 
 export function responseProvider(turn) {
