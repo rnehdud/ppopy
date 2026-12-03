@@ -69,16 +69,17 @@ def test_missing_daily_can_still_show_real_routine(monkeypatch):
 def test_catalog_uses_canonical_name_without_rewriting_saved_portfolio(monkeypatch):
     e = envelope()
     item = e['portfolio']['products'][0]
-    item.update(match_source='catalog', name='기획 세트 + 증정', option='본품')
+    item.update(match_source='catalog', name='브랜드 단품 클렌저 100ml 기획 (+리필)', option='본품')
     before = deepcopy(e)
     row = dict(brand='브랜드', name='단품 클렌저', unresolved_label='브랜드 제품 · 단품 확인 필요',
-               original_names=['기획 세트 + 증정'], original_options=['본품'])
+               original_names=['브랜드 단품 클렌저 100ml 기획 (+리필)'], original_options=['본품'])
     monkeypatch.setattr(m, 'load_catalog', lambda: {'records': {'p1': row}})
     assert m.routine_rows(e, '2026-12-04')[1]['summary'].startswith('1. 브랜드 단품 클렌저\n')
     assert e == before
     row['name'] = ''
-    assert '단품 확인 필요' in m.routine_rows(e, '2026-12-04')[1]['summary']
-    assert '기획 세트' not in m.routine_rows(e, '2026-12-04')[1]['summary']
+    assert m.routine_rows(e, '2026-12-04')[1]['summary'].startswith('1. 브랜드 단품 클렌저 100ml\n')
+    assert '단품 확인 필요' not in m.routine_rows(e, '2026-12-04')[1]['summary']
+    assert e == before
 
 
 @pytest.mark.parametrize('field,value', [('brand', '다른 브랜드'), ('name', '다른 처방'), ('option', '다른 옵션')])

@@ -18,7 +18,11 @@ def _product_name(item, records):
                 or item['name'] not in [row['name'], row['unresolved_label'], *row['original_names']]
                 or item['option'] not in row['original_options']):
             return item['brand'] + ' 제품 · 제품 정보 확인 필요'
-        return row['name'] or row['unresolved_label']
+        if row['name']:
+            return row['name']
+        # Preserve the catalog's unresolved identity and full sales history.
+        # Only the visible title omits a trailing promotional bundle suffix.
+        return re.split(r'\s+기획(?=\s|\(|$)', row['original_names'][0], maxsplit=1)[0].strip()
     return item['brand'] + ' 제품 · 제품 정보 확인 필요'
 
 
