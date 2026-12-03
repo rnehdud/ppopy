@@ -230,8 +230,9 @@ async function run(action) {
   if (client.busy) return;
   content.querySelectorAll('button').forEach(b => {b.disabled = true;});
   content.setAttribute('aria-busy', 'true'); status.textContent = '답변을 확인하고 있어요.';
-  try { const turn = await action(); status.textContent = ''; render(turn); }
+  try { const turn = await action(); status.textContent = ''; if(!mirrorMode)render(turn); }
   catch {
+    if(mirrorMode)return;
     content.replaceChildren(); heading('점검을 이어가지 못했어요');
     content.append(node('p','응답을 확인할 수 없어 같은 답을 다시 보내지 않았어요. 서버 연결을 확인한 뒤 새 점검을 시작해 주세요.'));
     content.append(button('새 점검 시작', showCatalog, true));
@@ -244,6 +245,7 @@ async function connect() {
     const response = await fetch('/health', {signal:AbortSignal.timeout(10000)});
     const health = await response.json();
     if (!response.ok || health.mode !== 'development_preview' || health.production_enabled !== false || health.persistence !== 'none') throw Error('incompatible_server');
+    if(mirrorMode)return;
     status.textContent = '';
     document.querySelector('#provider').textContent = health.slm_configured ? '모델 연결이 설정된 서버입니다. 실제 생성·대체 안내 여부는 결과에서 확인할 수 있어요.' : '현재는 모델 호출 없이 확인한 답변과 점검 규칙으로 결과를 정리합니다.';
     const params = new URLSearchParams(location.search);
@@ -254,6 +256,7 @@ async function connect() {
       await showDailyPresets();
     } else showCatalog();
   } catch {
+    if(mirrorMode)return;
     status.textContent = '미리보기 서버에 연결하지 못했어요.';
     content.append(button('연결 다시 확인', connect));
   }
@@ -273,6 +276,7 @@ async function showDaily(requestId, forceRefresh = false, preloadedDaily = null)
       dailyJson('/preview/auth/google/status'),
     ]);
     const daily = readDaily(dailyBody);
+    if(mirrorMode)return; // Never append a late Daily/calendar response to an output-only mirror.
     const id = daily.recommendation.request_id;
     status.textContent = '';
     const widgets = node('div', '', 'daily-widgets');
@@ -381,6 +385,7 @@ async function showDaily(requestId, forceRefresh = false, preloadedDaily = null)
                        textButton('새 점검 시작', showCatalog));
       })), textButton('새 점검 시작', showCatalog));
   } catch {
+    if(mirrorMode)return;
     status.textContent = '일일 추천을 불러오지 못했어요.';
     content.append(node('p', '루틴 점검을 마친 뒤 다시 시도해 주세요.'),
                    textButton('새 점검 시작', showCatalog));
@@ -402,17 +407,18 @@ async function refreshHealth(){
     badge.textContent=`${h.backend} · Tier 1 ${h.rag?'연결':'미설정'} · Tier 2 ${h.tier2?'연결':'미설정'} · SLM ${h.slm?'설정됨':'규칙 대체'}`;
   } catch {badge.textContent='백엔드 연결 확인 필요';}
 }
-let mirrorMode=false,mirrorTimer=null,mirrorExpiryTimer=null;
-function exitMirror(){mirrorMode=false;clearInterval(mirrorTimer);clearTimeout(mirrorExpiryTimer);}
+let mirrorMode=false,mirrorTimer=null,mirrorExpiryTimer=null,mirrorRequest=0;
+function exitMirror(){mirrorMode=false;mirrorRequest++;clearInterval(mirrorTimer);clearTimeout(mirrorExpiryTimer);}
 async function showMirror(){
+  const request=++mirrorRequest;clearTimeout(mirrorExpiryTimer);
   mirrorMode=true;content.replaceChildren();heading('출력 전용 스마트 미러');
   try{
     const m=await mirrorJson(window.PPOPY_PREVIEW_CONFIG || {});
-    if(!mirrorMode)return;
+    if(!mirrorMode || request!==mirrorRequest)return;
     if(m.status==='held'){content.append(node('p',m.reason,'hold-banner'));return;}
     if(m.status==='empty'){content.append(node('p','오늘의 루틴 브리핑 대기 중'));return;}
     clearTimeout(mirrorExpiryTimer);
-    mirrorExpiryTimer=setTimeout(()=>{if(mirrorMode){content.replaceChildren();heading('오늘의 루틴 브리핑 대기 중');}},Math.max(0,m.expires-Date.now()));
+    mirrorExpiryTimer=setTimeout(()=>{if(mirrorMode && request===mirrorRequest){content.replaceChildren();heading('오늘의 루틴 브리핑 대기 중');}},Math.max(0,m.expires-Date.now()));
     content.append(node('p',m.briefing,'answer'));
     if(m.weather?.status==='known')content.append(node('p',`기온 ${m.weather.temperature_c ?? '미확인'}° · 습도 ${m.weather.humidity_pct ?? '미확인'}% · UV ${m.weather.uv_index_max ?? '미확인'}`));
     if(m.weather?.status==='known'){
@@ -428,7 +434,7 @@ async function showMirror(){
     }
     for(const r of m.routine || [])content.append(node('p',`${r.name} · ${r.schedule} · ${r.order}`));
     for(const ref of m.refs || [])content.append(node('p',`[${ref}]`,'citation-badge'));
-  }catch{if(mirrorMode){content.replaceChildren();heading('미러 연결을 확인해 주세요');}}
+  }catch{if(mirrorMode && request===mirrorRequest){content.replaceChildren();heading('미러 연결을 확인해 주세요');}}
 }
 document.querySelector('#mirror-toggle').addEventListener('click',()=>{
   if(mirrorMode){exitMirror();connect();}
