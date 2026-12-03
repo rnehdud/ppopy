@@ -6,9 +6,25 @@ import ast
 import json
 from pathlib import Path
 import pytest
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 MODAL_PREVIEW = ROOT / "courses/ai-applications/experiments/cos-agent/deploy/modal_qwen35_preview.py"
+
+
+def test_rpc_prompt_preserves_current_context_contract_and_rejects_legacy_kb():
+    sys.path.insert(0,str(ROOT/'courses/ai-applications/experiments/cos-agent'))
+    tree=ast.parse(MODAL_PREVIEW.read_text(encoding='utf-8'))
+    function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_build_prompt_messages')
+    namespace={}
+    exec(compile(ast.Module(body=[function],type_ignores=[]),str(MODAL_PREVIEW),'exec'),namespace)
+    payload={'mode':'hold','user_context':{'context_as_of':'2026-12-03T00:30:00+09:00',
+               'previous_reports':[{'recorded_at':'2026-12-01T15:30:00Z','value':'gentle'}]}}
+    request,messages=namespace['_build_prompt_messages'](payload,daily_mode=False)
+    assert request.user_context is not None
+    assert json.loads(messages[1]['content'])['user_context']['previous_reports'][0]['days_ago']==1
+    for key in ('kb_card_context','afa_plan','kb_judgments'):
+        with pytest.raises(ValueError):namespace['_build_prompt_messages']({**payload,key:{}},daily_mode=False)
 
 
 def test_ppo51_http_server_pins_merged_epoch1_and_thinking_off():

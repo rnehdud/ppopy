@@ -143,20 +143,9 @@ def _build_prompt_messages(payload: dict, *, daily_mode: bool):
     from beauty_agent.slm.prompt_builder import build_messages
     from beauty_agent.v3_contracts import SLMRequest
 
-    if "user_context" in payload:
-        try:
-            from beauty_agent.slm.context_contract import ContextSLMRequest
-            from beauty_agent.slm.user_context_messages import build_user_context_messages
-
-            request = ContextSLMRequest.model_validate(payload)
-            messages = build_user_context_messages(request)
-        except ImportError:
-            # Fallback if ContextSLMRequest is not yet merged in this branch; strip preview-only keys only when absent.
-            request = SLMRequest.model_validate({k: v for k, v in payload.items() if k not in {"user_context", "kb_card_context", "context_contract_version"}})
-            messages = build_messages(request)
-    else:
-        request = SLMRequest.model_validate(payload)
-        messages = build_messages(request)
+    # PR #51 owns this contract. Never silently drop history or accept legacy KB fields.
+    request = SLMRequest.model_validate(payload)
+    messages = build_messages(request)
 
     if request.mode not in {"hold", "solution"}:
         raise ValueError("Only routine solution and hold requests are supported")
