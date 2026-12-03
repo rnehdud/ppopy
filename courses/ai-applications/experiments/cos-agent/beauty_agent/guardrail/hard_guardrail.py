@@ -7,8 +7,11 @@ import unicodedata
 from dataclasses import dataclass
 
 from beauty_agent.slm._citations import extract_citations
+from beauty_agent.slm.prompt_builder import valid_previous_report_days_ago
 from beauty_agent.slm.rule_fallback import RuleBaselineFallback
 from beauty_agent.v3_contracts import SLMRequest, SLMResponse
+
+_RELATIVE_DAYS_AGO = re.compile(r"(?<!\d)(\d{1,3})\s*일\s*전")
 
 _HOLD_RECOMMENDATION = re.compile(
     r"대체\s*(?:후보|제품)|추천(?:해요|드립니다|해\s*드려요|합니다|드려요)|"
@@ -100,6 +103,18 @@ class HardSafetyGuardrail:
             flags.append("product_version_mismatch")
         if _PRODUCT_ASSERTION.search(content) and (not verified or any(ref in content for ref in unverified)):
             flags.append("unverified_product_claim")
+
+        if request.user_context is not None:
+            valid_days = valid_previous_report_days_ago(request.user_context)
+            if valid_days:
+                rag_days = {
+                    int(m.group(1))
+                    for chunk in request.rag_chunks
+                    for m in _RELATIVE_DAYS_AGO.finditer(unicodedata.normalize("NFKC", chunk.text))
+                }
+                mentioned_days = {int(m.group(1)) for m in _RELATIVE_DAYS_AGO.finditer(content)}
+                if mentioned_days - (valid_days | rag_days):
+                    flags.append("relative_date_mismatch")
 
         if flags:
             safe = self._fallback.build(request, reason="guardrail_blocked")
