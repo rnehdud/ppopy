@@ -125,6 +125,7 @@ class OpenAICompatSLMClient:
             "messages": messages,
             "stream": False,
             "temperature": self._temperature,
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         if self._max_tokens is not None:
             payload["max_tokens"] = self._max_tokens

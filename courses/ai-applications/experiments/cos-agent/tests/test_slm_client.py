@@ -39,6 +39,7 @@ def test_wire_payload_and_citations_are_ordered_and_unique():
             "messages": build_messages(request),
             "stream": False,
             "temperature": 0.0,
+            "chat_template_kwargs": {"enable_thinking": False},
             "max_tokens": 1024,
         }
         return _completion("확인된 범위에서 설명해요. [ref:two] [ref:one] [ref:two]")

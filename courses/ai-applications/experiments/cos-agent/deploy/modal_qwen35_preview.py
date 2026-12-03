@@ -19,6 +19,95 @@ app = modal.App("ppopy-qwen35-preview")
 hf_cache = modal.Volume.from_name("ppopy-hf-cache", create_if_missing=True)
 qlora_outputs = modal.Volume.from_name("ppopy-qlora-outputs", create_if_missing=True)
 
+# PPO-51 serving path. The legacy RPC worker below remains available explicitly;
+# OpenAI HTTP clients use this BF16 merged checkpoint, not that worker's base mode.
+VLLM_SERVED_MODEL = 'ppopy-qwen35-9b-epoch1-checkpoint-280'
+VLLM_SCALEDOWN_SECONDS = 900
+vllm_image = (
+    modal.Image.from_registry('nvidia/cuda:12.8.1-devel-ubuntu24.04', add_python='3.12')
+    .entrypoint([])
+    .pip_install('vllm==0.18.0', 'flashinfer-cubin==0.6.6', 'peft==0.22.0')
+    .env({'HF_HOME':'/hf-cache','TOKENIZERS_PARALLELISM':'false'})
+)
+
+
+def vllm_command(model_dir: str, api_key: str) -> list[str]:
+    if not api_key:
+        raise ValueError('PPOPY_VLLM_API_KEY must be configured in the Modal secret')
+    return ['vllm','serve',model_dir,'--served-model-name',VLLM_SERVED_MODEL,
+            '--host','0.0.0.0','--port','8000','--dtype','bfloat16','--max-model-len','8192',
+            '--gpu-memory-utilization','0.85','--generation-config','vllm',
+            '--override-generation-config',json.dumps({'temperature':0.0}),
+            '--default-chat-template-kwargs',json.dumps({'enable_thinking':False}),
+            '--api-key',api_key]
+
+
+def merge_epoch1_checkpoint() -> str:
+    """CPU merge with content-addressed cache. Missing adapter is fatal, never Base fallback."""
+    from hashlib import sha256
+
+    # PPO-51 already produced this BF16 export. Check the complete export before
+    # falling back to an explicit checkpoint merge; do not silently serve Epoch 2.
+    exported = Path('/qlora-outputs/qwen35-9b-v4-subset5000/epoch1_merged_bf16')
+    if exported.is_dir():
+        cfg=json.loads((exported/'config.json').read_text())
+        summary=json.loads((exported.parent/'training_summary.json').read_text())
+        if (cfg.get('model_type') != 'qwen3_5' or cfg.get('dtype') != 'bfloat16'
+                or summary.get('base_model') != MODEL or summary.get('model_revision') != REVISION):
+            raise ValueError('Epoch 1 export model/dtype/base revision mismatch')
+        index=json.loads((exported/'model.safetensors.index.json').read_text())
+        for shard in set(index['weight_map'].values()):
+            if Path(shard).name != shard or not (exported/shard).is_file():
+                raise ValueError('Incomplete merged epoch1 export')
+        if not (exported/'tokenizer.json').is_file() or not (exported/'chat_template.jinja').is_file():
+            raise ValueError('Merged export tokenizer/chat template missing')
+        return str(exported)
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForImageTextToText, AutoTokenizer
+
+    adapter = Path(os.environ.get('PPOPY_QWEN35_EPOCH1_CHECKPOINT',
+        '/qlora-outputs/qwen35-9b-v4-subset5000/checkpoints/checkpoint-280'))
+    if adapter.name != 'checkpoint-280' or not (adapter/'adapter_model.safetensors').is_file():
+        raise ValueError('Expected Epoch 1 checkpoint-280 adapter, not an arbitrary checkpoint')
+    config=json.loads((adapter/'adapter_config.json').read_text())
+    if config.get('base_model_name_or_path') != MODEL:
+        raise ValueError('Adapter base model mismatch')
+    digest=sha256()
+    for path in (adapter/'adapter_config.json',adapter/'adapter_model.safetensors'):
+        with path.open('rb') as handle:
+            for block in iter(lambda:handle.read(1024*1024),b''):digest.update(block)
+    identity={'base':MODEL,'revision':REVISION,'checkpoint':'checkpoint-280',
+              'adapter_sha256':digest.hexdigest(),'dtype':'bfloat16'}
+    target=Path('/hf-cache/ppopy-merged')/sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
+    receipt=target/'ppopy_merge_receipt.json'
+    if receipt.is_file() and json.loads(receipt.read_text()) == identity:
+        return str(target)
+    base=AutoModelForImageTextToText.from_pretrained(MODEL,revision=REVISION,
+        dtype=torch.bfloat16,device_map={'':'cpu'})
+    merged=PeftModel.from_pretrained(base,str(adapter)).merge_and_unload(safe_merge=True)
+    target.mkdir(parents=True,exist_ok=True)
+    merged.save_pretrained(target,safe_serialization=True)
+    AutoTokenizer.from_pretrained(MODEL,revision=REVISION).save_pretrained(target)
+    receipt.write_text(json.dumps(identity,sort_keys=True),encoding='utf-8')
+    hf_cache.commit()
+    return str(target)
+
+
+@app.function(image=vllm_image,gpu='L40S',cpu=8,memory=65536,timeout=1200,
+              startup_timeout=1200,scaledown_window=VLLM_SCALEDOWN_SECONDS,
+              min_containers=0,max_containers=1,
+              secrets=[modal.Secret.from_name('ppopy-vllm-api')],
+              volumes={'/hf-cache':hf_cache,'/qlora-outputs':qlora_outputs})
+@modal.web_server(8000,startup_timeout=1100)
+def serve_vllm():
+    import subprocess
+    # Key validation precedes expensive loading and is never printed.
+    api_key=os.environ.get('PPOPY_VLLM_API_KEY','').strip()
+    if not api_key:raise ValueError('Missing PPOPY_VLLM_API_KEY')
+    model_dir=merge_epoch1_checkpoint()
+    subprocess.Popen(vllm_command(model_dir,api_key))
+
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch==2.9.1", index_url="https://download.pytorch.org/whl/cu128")

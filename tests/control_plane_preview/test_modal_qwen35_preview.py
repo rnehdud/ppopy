@@ -3,10 +3,50 @@
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 MODAL_PREVIEW = ROOT / "courses/ai-applications/experiments/cos-agent/deploy/modal_qwen35_preview.py"
+
+
+def test_ppo51_http_server_pins_merged_epoch1_and_thinking_off():
+    source=MODAL_PREVIEW.read_text(encoding='utf-8')
+    tree=ast.parse(source)
+    for required in ('vllm==0.18.0','nvidia/cuda:12.8.1-devel-ubuntu24.04',
+                     'flashinfer-cubin==0.6.6','checkpoint-280','safe_merge=True',
+                     'VLLM_SCALEDOWN_SECONDS = 900','min_containers=0'):
+        assert required in source
+    command=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='vllm_command')
+    namespace={'json':__import__('json'),'VLLM_SERVED_MODEL':'test-model'}
+    exec(compile(ast.Module(body=[command],type_ignores=[]),str(MODAL_PREVIEW),'exec'),namespace)
+    args=namespace['vllm_command']('/merged','test-key')
+    assert args[:3]==['vllm','serve','/merged']
+    assert args[args.index('--dtype')+1]=='bfloat16'
+    assert __import__('json').loads(args[args.index('--default-chat-template-kwargs')+1])=={'enable_thinking':False}
+    assert __import__('json').loads(args[args.index('--override-generation-config')+1])=={'temperature':0.0}
+
+
+@pytest.mark.parametrize('corruption',[None,'revision','missing_shard','path_escape'])
+def test_existing_epoch1_export_is_checked_without_loading_torch(tmp_path,corruption):
+    exported=tmp_path/'epoch1_merged_bf16';exported.mkdir()
+    (exported/'config.json').write_text(json.dumps({'model_type':'qwen3_5','dtype':'bfloat16'}))
+    (tmp_path/'training_summary.json').write_text(json.dumps({'base_model':'Qwen/Qwen3.5-9B',
+        'model_revision':'wrong' if corruption=='revision' else 'c202236235762e1c871ad0ccb60c8ee5ba337b9a'}))
+    shard='../escape.safetensors' if corruption=='path_escape' else 'model.safetensors'
+    (exported/'model.safetensors.index.json').write_text(json.dumps({'weight_map':{'weight':shard}}))
+    for filename in ('tokenizer.json','chat_template.jinja','model.safetensors'):
+        if filename=='model.safetensors' and corruption=='missing_shard':continue
+        (exported/filename).write_bytes(b'synthetic test artifact')
+    tree=ast.parse(MODAL_PREVIEW.read_text(encoding='utf-8'))
+    resolver=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='merge_epoch1_checkpoint')
+    namespace={'Path':lambda p:exported if p.startswith('/qlora-outputs/') else Path(p),
+               'json':json,'MODEL':'Qwen/Qwen3.5-9B','REVISION':'c202236235762e1c871ad0ccb60c8ee5ba337b9a'}
+    exec(compile(ast.Module(body=[resolver],type_ignores=[]),str(MODAL_PREVIEW),'exec'),namespace)
+    if corruption:
+        with pytest.raises(ValueError):namespace['merge_epoch1_checkpoint']()
+    else:assert namespace['merge_epoch1_checkpoint']()==str(exported)
 
 
 def test_modal_qwen35_preview_pins_ppo50_versions_and_dual_routes():

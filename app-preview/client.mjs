@@ -1,4 +1,58 @@
 /** Thin v3 client: no plan construction, model prompts, or browser persistence. */
+export function readHealth(body) {
+  if (!body || body.status !== 'ok' || body.mode !== 'development_preview' ||
+      body.production_enabled !== false || typeof body.rag_configured !== 'boolean' ||
+      typeof body.rag_tier2_configured !== 'boolean' || typeof body.inference_backend !== 'string')
+    throw new Error('incompatible_health');
+  return {backend:body.inference_backend,rag:body.rag_configured,tier2:body.rag_tier2_configured,
+          slm:body.slm_configured===true};
+}
+
+export function responseProvider(turn) {
+  return turn?.status === 'awaiting_user' ? 'AFA · 모델 호출 없음' :
+    turn?.trace?.slm_fallback_used === true ? 'RuleBaselineFallback · 규칙 대체 안내' :
+    turn?.trace?.slm_mode ? 'SLM · 가드레일 검증 응답' : '런타임 · 모델 호출 없음';
+}
+
+export function readRoutineApproval(body) {
+  if (!body || body.mode!=='development_preview' || body.production_enabled!==false ||
+      body.requires_approval!==true || body.saved!==false || body.persisted_to_db!==false ||
+      body.preview_applied!==true || !Number.isInteger(body.previous_revision) ||
+      body.next_revision!==body.previous_revision+1 || !Array.isArray(body.routine_diff) ||
+      !Array.isArray(body.updated_routine) || !body.aws_handoff_payload)
+    throw new Error('incompatible_approval_response');
+  return body;
+}
+
+export async function routineJson(path, body, fetcher=globalThis.fetch.bind(globalThis)) {
+  const response=await fetcher(path,{method:body===undefined?'GET':'POST',cache:'no-store',
+    headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),
+    signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error(response.status===409?'routine_conflict':'routine_request_failed');
+  return response.json();
+}
+
+export function readMirror(body, userId='default', now=Date.now()) {
+  if (!body || body.user_id !== userId || body.mode !== 'development_preview' ||
+      body.output_only !== true || body.requires_approval !== true || body.saved !== false ||
+      body.production_enabled !== false || !['ready','held','empty'].includes(body.status))
+    throw new Error('incompatible_mirror');
+  if (body.status === 'held') return {status:'held',reason:typeof body.hold_reason==='string'?body.hold_reason:'앱에서 루틴 안전 확인이 필요해요'};
+  if (body.status === 'empty' || !Number.isFinite(Date.parse(body.expires_at)) || Date.parse(body.expires_at)<=now)
+    return {status:'empty'};
+  // This projection deliberately drops raw calendar, OAuth and slm_debug fields.
+  return {status:'ready',briefing:body.briefing_message,weather:body.weather,
+    schedule:body.schedule_signal,timeline:body.timeline,routine:body.routine,refs:body.evidence_refs,
+    expires:Date.parse(body.expires_at)};
+}
+
+export async function mirrorJson({userId='default',apiKey='',fetcher=globalThis.fetch.bind(globalThis)}={}) {
+  const response=await fetcher('/proactive/mirror/latest?'+new URLSearchParams({user_id:userId}),{
+    method:'GET',cache:'no-store',headers:apiKey?{'X-Ppopy-Proactive-Key':apiKey}:{},signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw new Error('mirror_request_failed');
+  return readMirror(await response.json(),userId);
+}
+
 export function readTurn(body, requestId) {
   if (!body || body.schema_version !== 'v3.0' || body.request_id !== requestId ||
       body.mode !== 'development_preview' || body.production_enabled !== false ||

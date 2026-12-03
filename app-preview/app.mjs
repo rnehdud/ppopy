@@ -1,4 +1,5 @@
-import {PreviewClient, choiceLabel, PURPOSES, groupChoices, dailyJson, readDaily} from './client.mjs';
+import {PreviewClient, choiceLabel, PURPOSES, groupChoices, dailyJson, readDaily, readHealth, responseProvider, mirrorJson} from './client.mjs';
+import {showApproval} from './approval.mjs';
 const client = new PreviewClient();
 const content = document.querySelector('#content');
 const status = document.querySelector('#status');
@@ -155,6 +156,7 @@ function textButton(text, action) {
 }
 function render(turn) {
   content.replaceChildren();
+  content.append(node('p',responseProvider(turn),'provider-badge'));
   if (selectedGoal) {
     const purpose = node('div', '', 'purpose-summary');
     purpose.append(node('span', selectedGoal.label), textButton('목적 바꾸기', showPurposes));
@@ -188,6 +190,7 @@ function render(turn) {
     }
   } else {
     heading(turn.status === 'held' ? '추가 확인이 필요해요' : '점검 결과');
+    if(turn.status==='held')content.append(node('p',turn.hold_reason || '안전 확인을 위해 안내를 보류해요.','hold-banner'));
     // The preview's result includes specific withheld scopes; do not repeat
     // the same reasons and internal stop codes above the result.
     // Text only: model content must not create HTML, links or executable markup.
@@ -209,15 +212,21 @@ function render(turn) {
     content.append(answer);
     if (turn.evidence_refs.length) {
       const d = node('details',''); d.append(node('summary','근거 보기'));
-      const list = node('ul',''); for (const ref of turn.evidence_refs) list.append(node('li',ref));
+      const list = node('ul',''); for (const ref of turn.evidence_refs) list.append(node('li',`[${ref}]`,'citation-badge'));
       d.append(list); content.append(d);
     }
     if (turn.trace?.slm_fallback_used) content.append(node('p','확인한 답변과 점검 규칙으로 정리한 결과예요.', 'muted'));
     content.append(button('오늘의 아침 추천 미리보기', () => showDaily(turn.request_id)));
     content.append(button('새 점검 시작', showCatalog, true));
+    if(turn.status==='completed'){
+      const approve=button('기준 루틴 변경안 승인 (로컬 프리뷰 반영)',()=>{
+        approve.disabled=true;showApproval(content,turn.request_id);
+      });content.append(approve);
+    }
   }
 }
 async function run(action) {
+  exitMirror();
   if (client.busy) return;
   content.querySelectorAll('button').forEach(b => {b.disabled = true;});
   content.setAttribute('aria-busy', 'true'); status.textContent = '답변을 확인하고 있어요.';
@@ -251,6 +260,7 @@ async function connect() {
 }
 
 async function showDaily(requestId, forceRefresh = false, preloadedDaily = null) {
+  exitMirror();
   content.replaceChildren();
   heading('오늘의 아침 추천 미리보기');
   content.setAttribute('aria-busy', 'true');
@@ -383,4 +393,51 @@ async function dailyAction(action) {
   catch { status.textContent = '요청을 완료하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.'; }
   finally { buttons.forEach(b => {b.disabled = false;}); }
 }
-connect();
+async function refreshHealth(){
+  const badge=document.querySelector('#backend-health');
+  try {
+    const response=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error('health');
+    const h=readHealth(await response.json());
+    badge.textContent=`${h.backend} · Tier 1 ${h.rag?'연결':'미설정'} · Tier 2 ${h.tier2?'연결':'미설정'} · SLM ${h.slm?'설정됨':'규칙 대체'}`;
+  } catch {badge.textContent='백엔드 연결 확인 필요';}
+}
+let mirrorMode=false,mirrorTimer=null,mirrorExpiryTimer=null;
+function exitMirror(){mirrorMode=false;clearInterval(mirrorTimer);clearTimeout(mirrorExpiryTimer);}
+async function showMirror(){
+  mirrorMode=true;content.replaceChildren();heading('출력 전용 스마트 미러');
+  try{
+    const m=await mirrorJson(window.PPOPY_PREVIEW_CONFIG || {});
+    if(!mirrorMode)return;
+    if(m.status==='held'){content.append(node('p',m.reason,'hold-banner'));return;}
+    if(m.status==='empty'){content.append(node('p','오늘의 루틴 브리핑 대기 중'));return;}
+    clearTimeout(mirrorExpiryTimer);
+    mirrorExpiryTimer=setTimeout(()=>{if(mirrorMode){content.replaceChildren();heading('오늘의 루틴 브리핑 대기 중');}},Math.max(0,m.expires-Date.now()));
+    content.append(node('p',m.briefing,'answer'));
+    if(m.weather?.status==='known')content.append(node('p',`기온 ${m.weather.temperature_c ?? '미확인'}° · 습도 ${m.weather.humidity_pct ?? '미확인'}% · UV ${m.weather.uv_index_max ?? '미확인'}`));
+    if(m.weather?.status==='known'){
+      const w=m.weather,delta=v=>typeof v==='number'?`${v>0?'+':''}${v}`:'미확인';
+      content.append(node('p',`전일 대비 기온 ${delta(w.temp_delta_c)}° · 습도 ${delta(w.humidity_delta_pct)}%p`));
+      for(const badge of w.change_badges || [])content.append(node('span',badge,'provider-badge'));
+    }
+    const windowLabels={morning:'오전 야외 일정',afternoon:'오후 야외 일정',evening:'저녁 야외 일정',multiple:'여러 시간대 야외 일정'};
+    const activityLabels={outdoor:'야외 활동',exercise:'운동',extended_outing:'긴 외출'};
+    if(m.schedule?.status==='known')for(const label of [windowLabels[m.schedule.outdoor_window],activityLabels[m.schedule.activity_hint]])if(label)content.append(node('p',label,'provider-badge'));
+    for(const t of m.timeline || []){
+      const card=node('section','','daily-card');card.append(node('h3',t.time_label),node('p',t.title),node('p',t.summary));content.append(card);
+    }
+    for(const r of m.routine || [])content.append(node('p',`${r.name} · ${r.schedule} · ${r.order}`));
+    for(const ref of m.refs || [])content.append(node('p',`[${ref}]`,'citation-badge'));
+  }catch{if(mirrorMode){content.replaceChildren();heading('미러 연결을 확인해 주세요');}}
+}
+document.querySelector('#mirror-toggle').addEventListener('click',()=>{
+  if(mirrorMode){exitMirror();connect();}
+  else{showMirror();mirrorTimer=setInterval(()=>{if(mirrorMode)showMirror();},600000);}
+});
+document.querySelector('#ios-bridge-check').addEventListener('click',()=>run(async()=>{
+  mirrorMode=false;clearInterval(mirrorTimer);
+  selectedGoal=null;selectedProducts=[]; // Do not label iOS output with the previous browser routine.
+  const response=await dailyJson('/preview/ios-bridge/sample');
+  return client.send(response,'/preview/ios-bridge/turn');
+}));
+refreshHealth();setInterval(refreshHealth,30000);connect();

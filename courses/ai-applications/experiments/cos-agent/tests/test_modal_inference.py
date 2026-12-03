@@ -162,12 +162,13 @@ def test_env_factory_is_lazy_and_health_does_not_claim_remote_readiness(monkeypa
     monkeypatch.setenv("PPOPY_INFERENCE_BACKEND", "modal")
     monkeypatch.delenv("PPOPY_SLM_BASE_URL", raising=False)
     hub = build_hub_from_env()
-    assert hub.remote_rag._worker is None and hub.retriever is None
+    assert hub.slm_client._worker is None and hub.remote_rag is None
+    assert hub.retriever is not None
     health = TestClient(create_control_plane_app(hub)).get("/health").json()
     assert health["rag_configured"] and health["slm_configured"]
     assert health["inference_backend"] == "modal"
     assert health["remote_readiness_checked"] is False
-    assert hub.remote_rag._worker is None
+    assert hub.slm_client._worker is None
     assert TestClient(create_control_plane_app()).get("/health").json()["slm_configured"] is True
     monkeypatch.setenv("PPOPY_SLM_BASE_URL", "https://should-not-be-used.invalid")
     with pytest.raises(ValueError, match="Unset"):
