@@ -54,6 +54,8 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
+**December 4, 2026 — app integration handoff.** [Latest source and verification](docs/project-progress-2026-12-04.md) includes the iOS/Lambda worker, encrypted-session recovery, explicit routine approval, mirror pairing, updated screens and the canonical-catalog implementation. The selected application snapshot is separate from the runnable team preview; personal records, operational bindings and private catalog inputs are excluded.
+
 **AFA → SLM field preservation (2026-11-30).** [Actual app integration source, v2 proposal and deployment checks](app-integration/README.md). The selected Lambda/iPhone changes are shared here in ppopy; the separate team preview keeps its Plan-free contract.
 
 **Team-compatible app preview (2026-11-30).** [Run the separate v3/AFA v5 UI without Recommendation Plan](app-preview/README.md). It includes a 2,929-product factual catalog, opens with routine input before purpose selection, and provides a seeded synthetic-routine generator. It preserves the team API; it does not replace the operational app or collect production records.

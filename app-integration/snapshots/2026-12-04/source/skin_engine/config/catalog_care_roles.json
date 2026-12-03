@@ -1,0 +1,357 @@
+{
+  "version": "catalog-care-roles-v3",
+  "scope": "product_care_purpose_not_concentration_or_pair_prohibition",
+  "decision_actor": "automated_mapper",
+  "request_date": "2026-12-01",
+  "rank_policy": "product_catalog_schema.grading_rules.rank_thresholds",
+  "citric_only_exfoliation": false,
+  "source_refs": [
+    "user_request:2026-12-01:ingredient_identity_and_position_to_product_purpose",
+    "skin_engine/config/routine_schedule_evidence.json",
+    "skin_engine/config/aha_role_owner_overrides.json",
+    "https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids",
+    "https://theordinary.com/en-us/mandelic-acid-10-ha-exfoliator-100429.html"
+  ],
+  "families": {
+    "retinol": {
+      "role": "retinoid",
+      "label": "레티놀",
+      "mode": "identity",
+      "aliases": [
+        "레티놀",
+        "retinol"
+      ]
+    },
+    "retinal": {
+      "role": "retinoid",
+      "label": "레티날",
+      "mode": "identity",
+      "aliases": [
+        "레티날",
+        "retinal",
+        "retinaldehyde"
+      ]
+    },
+    "retinoid_derivative": {
+      "role": "retinoid",
+      "label": "레티노이드 유도체",
+      "mode": "identity",
+      "aliases": [
+        "하이드록시피나콜론레티노에이트",
+        "hydroxypinacoloneretinoate"
+      ]
+    },
+    "retinyl_ester": {
+      "role": "retinoid",
+      "label": "레티노이드 유도체",
+      "mode": "label",
+      "claim": "레티놀|레티노|retinol|retinoid",
+      "aliases": [
+        "레티닐팔미테이트",
+        "레티닐아세테이트",
+        "retinylpalmitate",
+        "retinylacetate"
+      ]
+    },
+    "aha": {
+      "role": "aha_exfoliating",
+      "label": "각질관리(AHA)",
+      "mode": "acid",
+      "claim": "아하|\\bAHA\\b|각질|엑스폴리|필링|랙틱.?애시드|글리코릭.?애시드|만델릭.?애시드|lactic acid|glycolic acid|mandelic acid",
+      "aliases": [
+        "글라이콜릭애씨드",
+        "글리콜릭애씨드",
+        "글라이콜릭애시드",
+        "글리콜산",
+        "glycolicacid",
+        "락틱애씨드",
+        "락틱애시드",
+        "젖산",
+        "lacticacid",
+        "만델릭애씨드",
+        "만델릭애시드",
+        "mandelicacid"
+      ]
+    },
+    "citric_acid": {
+      "role": null,
+      "label": "시트릭애씨드",
+      "mode": "support_only",
+      "aliases": [
+        "시트릭애씨드",
+        "시트릭애시드",
+        "구연산",
+        "citricacid"
+      ]
+    },
+    "secondary_aha": {
+      "role": null,
+      "label": "보조 산",
+      "mode": "support_only",
+      "aliases": [
+        "말릭애씨드",
+        "malicacid",
+        "타타릭애씨드",
+        "타르타릭애씨드",
+        "tartaricacid"
+      ]
+    },
+    "bha": {
+      "role": "bha_exfoliating",
+      "label": "각질관리(BHA)",
+      "mode": "label",
+      "claim": "바하|\\bBHA\\b|살리실|salicylic|각질|엑스폴리|필링|아크네|아크니|acne",
+      "aliases": [
+        "살리실릭애씨드",
+        "살리실릭애시드",
+        "살리실산",
+        "salicylicacid",
+        "베타인살리실레이트",
+        "betainesalicylate"
+      ]
+    },
+    "lha": {
+      "role": "lha_exfoliating",
+      "label": "각질관리(LHA)",
+      "mode": "label",
+      "claim": "라하|엘에이치에이|\\bLHA\\b|각질|엑스폴리|필링",
+      "aliases": [
+        "카프릴로일살리실릭애씨드",
+        "capryloylsalicylicacid"
+      ]
+    },
+    "pha": {
+      "role": "pha_exfoliating",
+      "label": "각질관리(PHA)",
+      "mode": "label",
+      "claim": "파하|\\bPHA\\b|각질|엑스폴리|필링|글루코노락톤|락토바이오닉",
+      "aliases": [
+        "글루코노락톤",
+        "글루코노락튼",
+        "gluconolactone",
+        "락토바이오닉애씨드",
+        "lactobionicacid"
+      ]
+    },
+    "copper_peptide": {
+      "role": "copper_peptide",
+      "label": "카퍼펩타이드",
+      "mode": "identity",
+      "aliases": [
+        "카퍼트라이펩타이드-1",
+        "카퍼트리펩타이드-1",
+        "coppertripeptide-1",
+        "알라닌/히스티딘/라이신폴리펩타이드카퍼에이치씨엘",
+        "alanine/histidine/lysinepolypeptidecopperhcl"
+      ]
+    },
+    "ascorbic_acid": {
+      "role": "vitamin_c_pure",
+      "label": "비타민C",
+      "mode": "label",
+      "claim": "비타(?:민)?[\\s-]*(?:씨|C)|vitamin[\\s-]*c\\b|비타민\\s*액티브\\s*Cg|비타페어C|(?<![a-z0-9])C(?:5|20)\\s+(?:슈퍼\\s*부스트|크림)|아스코빅|ascorbic",
+      "aliases": [
+        "아스코빅애씨드",
+        "ascorbicacid",
+        "아스코빅애씨드(비타민C)",
+        "L-ascorbic acid"
+      ]
+    },
+    "vitamin_c_derivative": {
+      "role": "vitamin_c_derivative",
+      "label": "비타민C",
+      "mode": "label",
+      "claim": "비타(?:민)?[\\s-]*(?:씨|C)|vitamin[\\s-]*c\\b|비타민\\s*액티브\\s*Cg|비타페어C|(?<![a-z0-9])C(?:5|20)\\s+(?:슈퍼\\s*부스트|크림)|아스코빌|에틸아스코빅",
+      "aliases": [
+        "3-O-에틸아스코빅애씨드",
+        "3oethylascorbicacid",
+        "에칠아스코빌에텔",
+        "에틸아스코빌에텔",
+        "아스코빌글루코사이드",
+        "ascorbylglucoside",
+        "소듐아스코빌포스페이트",
+        "sodiumascorbylphosphate",
+        "마그네슘아스코빌포스페이트",
+        "magnesiumascorbylphosphate",
+        "테트라헥실데실아스코베이트",
+        "tetrahexyldecylascorbate",
+        "아스코빌테트라이소팔미테이트",
+        "ascorbyltetraisopalmitate",
+        "아스코빌팔미테이트",
+        "ascorbylpalmitate",
+        "포타슘아스코빌토코페릴포스페이트",
+        "potassium ascorbyl tocopheryl phosphate",
+        "소듐아스코베이트",
+        "sodium ascorbate",
+        "아미노프로필아스코빌포스페이트",
+        "아스코빅애씨드폴리펩타이드",
+        "에칠아스코빌에텔(3-O-에틸아스코빅애씨드)",
+        "3-O-에틸아스코빅애씨드(비타민C)"
+      ]
+    }
+  },
+  "profile_markers": {
+    "fragrance_present": [
+      "향료",
+      "조합향료",
+      "퍼퓸",
+      "프래그런스",
+      "fragrance",
+      "parfum",
+      "fragrance (parfum)",
+      "parfum (fragrance)"
+    ],
+    "niacinamide_high": {
+      "above_percent": 5,
+      "ingredient_aliases": "ingredient_aliases.aliases.niacinamide.exact"
+    },
+    "functional_cosmetic": {
+      "positive_status": [
+        "기능성",
+        "해당",
+        "예"
+      ],
+      "types": {
+        "미백": "미백",
+        "주름개선": "주름개선",
+        "여드름": "여드름성 피부 완화"
+      }
+    }
+  },
+  "vitamin_c_product_label": "비타(?:민)?[\\s-]*(?:씨|C)|vitamin[\\s-]*c\\b",
+  "fragrance_free_labels": [
+    "무향료",
+    "무착향",
+    "향료 무첨가",
+    "향료무첨가",
+    "fragrance free",
+    "fragrance-free"
+  ],
+  "product_corrections": {
+    "피지오겔-243677": {
+      "name": "피지오겔 데일리뮨 앰플 20ml+20ml 기획",
+      "formula_sha256": "4232b552a4380c12f7cf29897c5babdc743efdb7ba77796e5571c34b0e699437",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": false,
+      "vitamin_c_percent": 6,
+      "vitamin_c_family": "ascorbic_acid",
+      "statement": "기능성 등록은 실제로 안되어있는데 순수비타민C 6% 함유 제품"
+    },
+    "블랑네이처-186409": {
+      "name": "블랑네이처 아크네 클렌징 폼 기획 / 단품",
+      "formula_sha256": "b3dfbc45dbaa18db1dfa30b37acb2c8bd76e8f552ce5eda3823725966f7f408b",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정"
+    },
+    "제로이드-255984": {
+      "name": "제로이드 핌프로브 젤 클렌저 180ml 기획 (+ 핌프로브 크림 10ml)",
+      "formula_sha256": "9537c823c4f9de86569c0dc7001c9439915805c7de81972da96075d4387a3e2f",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정"
+    },
+    "브링그린-248626": {
+      "name": "브링그린 티트리 시카 딥클렌징폼 기획 ( 더블 / 대용량 )",
+      "formula_sha256": "183f3395d600c24c8473882bdcbb27ae9f021fb3ad1cf124cfddcd215f8389e4",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정"
+    },
+    "이니스프리-232913": {
+      "name": "이니스프리 화산송이 바하 모공 클렌징폼 130g 더블 기획",
+      "formula_sha256": "4d12ca55d6671572a4d01cc511af05d2e1a8c2aa8b60c267e4038fb2c0f3d3b2",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정"
+    },
+    "이니스프리-258877": {
+      "name": "이니스프리 레티놀 시카 모공 흔적 앰플 30ml 리필기획 (+30ml 리필 )",
+      "formula_sha256": "97f9ca5feb7973ce2852e41dc32ba38e55a518b0d8f0135b77c8d679ba4a0b3d",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [],
+      "statement": "16행 기능성: 사용자 정정. 종류는 지정되지 않음."
+    },
+    "SHEET-SKINCARE-CRM-0505": {
+      "name": "피지오겔 사이언수티컬즈 데일리뮨 앰플 세럼 20ml",
+      "formula_sha256": "4232b552a4380c12f7cf29897c5babdc743efdb7ba77796e5571c34b0e699437",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": false,
+      "vitamin_c_percent": 6,
+      "vitamin_c_family": "ascorbic_acid",
+      "statement": "기능성 등록은 실제로 안되어있는데 순수비타민C 6% 함유 제품",
+      "applied_from_product_id": "피지오겔-243677",
+      "identity_evidence": {
+        "method": "reviewed_named_product_same_brand_exact_formula",
+        "source_name": "피지오겔 데일리뮨 앰플 20ml+20ml 기획",
+        "target_name": "피지오겔 사이언수티컬즈 데일리뮨 앰플 세럼 20ml",
+        "target_snapshot_sha256": "69df2a62e6efa1992c586e00ab2dd6e0fa28fabaa9745dc8ad3f2fedfa46a7cb"
+      }
+    },
+    "SHEET-CLEANSER-CLN-0441": {
+      "name": "제로이드 핌프로브 젤 클렌저 180ml",
+      "formula_sha256": "9537c823c4f9de86569c0dc7001c9439915805c7de81972da96075d4387a3e2f",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정",
+      "applied_from_product_id": "제로이드-255984",
+      "identity_evidence": {
+        "method": "reviewed_named_product_same_brand_exact_formula",
+        "source_name": "제로이드 핌프로브 젤 클렌저 180ml 기획 (+ 핌프로브 크림 10ml)",
+        "target_name": "제로이드 핌프로브 젤 클렌저 180ml",
+        "target_snapshot_sha256": "598c944e0e2fdfac37f6d04f3d3d82a5db67526c9d2e229e68715bc4f55d750d"
+      }
+    },
+    "SHEET-CLEANSER-CLN-0218": {
+      "name": "브링그린 티트리 시카 딥클렌징폼 200ml",
+      "formula_sha256": "183f3395d600c24c8473882bdcbb27ae9f021fb3ad1cf124cfddcd215f8389e4",
+      "source": "user_confirmation",
+      "confirmed_on": "2026-12-01",
+      "scope": "named_catalog_product_not_gift",
+      "functional": true,
+      "functional_types": [
+        "여드름성 피부 완화"
+      ],
+      "statement": "여드름성피부완화 기능성 제품으로 사용자 정정",
+      "applied_from_product_id": "브링그린-248626",
+      "identity_evidence": {
+        "method": "reviewed_named_product_same_brand_exact_formula",
+        "source_name": "브링그린 티트리 시카 딥클렌징폼 기획 ( 더블 / 대용량 )",
+        "target_name": "브링그린 티트리 시카 딥클렌징폼 200ml",
+        "target_snapshot_sha256": "598c944e0e2fdfac37f6d04f3d3d82a5db67526c9d2e229e68715bc4f55d750d"
+      }
+    }
+  }
+}

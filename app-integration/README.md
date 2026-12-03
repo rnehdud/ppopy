@@ -1,5 +1,7 @@
 # AFA → SLM 필드 보존: 실제 앱 통합 소스
 
+**2026-12-04 후속:** [최신 작업 인계와 검증](../docs/project-progress-2026-12-04.md), [iOS/Lambda 내부 작업자](IOS_LAMBDA_RUNTIME.md), [선별 앱 소스 스냅샷](snapshots/2026-12-04/README.md)을 추가했다. 아래 11월 30일 overlay와 해시는 당시 배포 기록으로 보존한다. 최신 작업 트리를 Lambda 46/build 24의 정확한 배포본으로 해석하지 않는다.
+
 2026-11-30 사용자 지시에 따라 이전 v2 변경안·구현과 후속 배포 변경을 **rnehdud/ppopy**에 함께 반영한다. 기존 SkinAnalysis 원격에 잘못 공유했던 링크를 이 경로로 정정한다.
 
 - [v2 변경안](../docs/afa/AFA_SLM_FIELD_CONTRACT_CHANGE_V2.md)

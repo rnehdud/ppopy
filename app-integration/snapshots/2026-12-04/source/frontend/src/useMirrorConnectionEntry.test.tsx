@@ -1,0 +1,20 @@
+import {act,renderHook,waitFor} from "@testing-library/react";
+import {expect,it,vi} from "vitest";
+import {useMirrorConnectionEntry} from "./useMirrorConnectionEntry";
+import type {MirrorLinkSource} from "./iosMirrorLinkSource";
+import type {MirrorConnectionClient} from "./mirrorConnection";
+const client=():MirrorConnectionClient=>({approval:vi.fn(),devices:vi.fn(),revoke:vi.fn()});
+it("opens only an authenticated lifetime and discards old-account links on replacement/logout",async()=>{
+  const listeners:Array<(code:string)=>void>=[],signals:AbortSignal[]=[];
+  const source:MirrorLinkSource={subscribe:vi.fn(async(receive,signal)=>{listeners.push(receive);signals.push(signal);return async()=>{};})};
+  const first=client(),second=client();
+  const view=renderHook(({api,active})=>useMirrorConnectionEntry(api,source,active),{initialProps:{api:first,active:false}});
+  expect(source.subscribe).not.toHaveBeenCalled();
+  view.rerender({api:first,active:true});await waitFor(()=>expect(listeners).toHaveLength(1));
+  act(()=>listeners[0]("a".repeat(32)));expect(view.result.current.entry?.code).toBe("a".repeat(32));
+  expect(first.approval).not.toHaveBeenCalled();
+  view.rerender({api:second,active:true});expect(view.result.current.entry).toBeNull();expect(signals[0].aborted).toBe(true);
+  act(()=>listeners[0]("b".repeat(32)));expect(view.result.current.entry).toBeNull();
+  act(()=>view.result.current.open());expect(view.result.current.entry?.client).toBe(second);
+  view.rerender({api:second,active:false});expect(view.result.current.entry).toBeNull();
+});

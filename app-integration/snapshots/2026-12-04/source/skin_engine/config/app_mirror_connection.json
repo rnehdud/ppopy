@@ -1,0 +1,29 @@
+{
+  "version": "poppy-mirror-connection-v1",
+  "runtime_enabled": false,
+  "pairing_ttl_seconds": 300,
+  "poll_interval_seconds": 5,
+  "device_ttl_seconds": 43200,
+  "max_device_name_characters": 40,
+  "max_pending_per_source": 5,
+  "max_starts_per_source_hour": 20,
+  "source_rate_window_seconds": 3600,
+  "metadata_cleanup_batch_size": 100,
+  "max_devices_per_account": 3,
+  "scopes": ["routine:read", "result:read"],
+  "parent_session_logout_revokes_device": true,
+  "renewal_requires_app_approval": true,
+  "verification_uri": "ppopy://mirror/connect",
+  "max_request_bytes": 2048,
+  "display_response_version": "poppy-mirror-display-v1",
+  "max_display_staleness_seconds": 20,
+  "routes": [
+    {"method": "POST", "path": "/api/v1/app/mirror/authorization", "operation": "new_login"},
+    {"method": "POST", "path": "/api/v1/app/mirror/token", "operation": "new_login"},
+    {"method": "POST", "path": "/api/v1/app/mirror/approval", "operation": "member_intake"},
+    {"method": "GET", "path": "/api/v1/app/mirror/devices", "operation": "member_read"},
+    {"method": "POST", "path": "/api/v1/app/mirror/revoke", "operation": "member_logout"},
+    {"method": "POST", "path": "/api/v1/app/mirror/read", "operation": "member_read"},
+    {"method": "DELETE", "path": "/api/v1/app/mirror/session", "operation": "member_logout"}
+  ]
+}
