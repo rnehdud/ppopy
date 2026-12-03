@@ -40,7 +40,7 @@
 
 ## 3. Epoch 1 vs Epoch 2 비교표 (`val.jsonl` 500건)
 
-> 참고: 아래 Epoch 1과 Epoch 2의 모든 지표는 동일한 채점 스크립트([score_val500_epoch2_compare.py](file:///C:/Users/ling/.gemini/antigravity-cli/brain/2011464b-dc03-49b8-8879-c06998d0abe7/scratch/score_val500_epoch2_compare.py))로 양측 `predictions.jsonl`을 재계산한 결과입니다. (Epoch 1 `previous_reports` 미언급률은 Critic 정규식 `33.5%(114/340)` 대비 본 스크립트 엄격 정규식 기준 `37.06%(126/340)`으로 측정됐으며, 동일 기준으로 Epoch 2와 1:1 비교했습니다.)
+> 참고: 아래 Epoch 1과 Epoch 2의 모든 지표는 동일한 채점 스크립트(`score_val500_epoch2_compare.py`)로 양측 `predictions.jsonl`을 재계산한 결과입니다. (Epoch 1 `previous_reports` 미언급률은 Critic 정규식 `33.5%(114/340)` 대비 본 스크립트 엄격 정규식 기준 `37.06%(126/340)`으로 측정됐으며, 동일 기준으로 Epoch 2와 1:1 비교했습니다.)
 
 ### 3-1. Hard Format / Safety Gate 7개 항목 (회귀 0건)
 
