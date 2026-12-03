@@ -1,6 +1,14 @@
 """Build the wire prompt without transporting serving limits or KB judgments."""
 
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+import json
+from typing import Any
+
 from beauty_agent.v3_contracts import NLURequest, SLMRequest
+
+_KST = timezone(timedelta(hours=9))
 
 SYSTEM_PROMPT_SOLUTION_HOLD = (
     "당신은 근거 기반 스킨케어 루틴 지원 AI 'Ppopy'입니다. "
@@ -45,6 +53,79 @@ _NLU_INPUT_FIELDS = {
 }
 
 
+def _kst_date(raw: object) -> date | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    text = raw.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is not None:
+        return parsed.astimezone(_KST).date()
+    return parsed.date()
+
+
+def enrich_user_context_with_days_ago(user_context: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """Attach KST ``days_ago`` integers to ``previous_reports`` without mutating input."""
+    as_of_date = _kst_date(user_context.get("context_as_of"))
+    raw_reports = user_context.get("previous_reports")
+    if as_of_date is None or not isinstance(raw_reports, list):
+        return dict(user_context), False
+
+    enriched_reports: list[Any] = []
+    added_any = False
+    for entry in raw_reports:
+        if not isinstance(entry, dict):
+            enriched_reports.append(entry)
+            continue
+        item = dict(entry)
+        existing = item.get("days_ago")
+        if isinstance(existing, int) and not isinstance(existing, bool) and existing >= 0:
+            added_any = True
+        else:
+            rec_date = _kst_date(item.get("recorded_at"))
+            if rec_date is not None:
+                delta = (as_of_date - rec_date).days
+                if delta >= 0:
+                    item["days_ago"] = delta
+                    added_any = True
+        enriched_reports.append(item)
+
+    enriched = dict(user_context)
+    enriched["previous_reports"] = enriched_reports
+    return enriched, added_any
+
+
+def valid_previous_report_days_ago(user_context: dict[str, Any] | None) -> set[int]:
+    """Return valid non-negative KST ``days_ago`` values for ``previous_reports``."""
+    if not isinstance(user_context, dict):
+        return set()
+    as_of_date = _kst_date(user_context.get("context_as_of"))
+    raw_reports = user_context.get("previous_reports")
+    if not isinstance(raw_reports, list):
+        return set()
+
+    valid: set[int] = set()
+    for entry in raw_reports:
+        if not isinstance(entry, dict):
+            continue
+        existing = entry.get("days_ago")
+        if isinstance(existing, int) and not isinstance(existing, bool) and existing >= 0:
+            valid.add(existing)
+        if as_of_date is None:
+            continue
+        for key in ("recorded_at", "occurred_at"):
+            rec_date = _kst_date(entry.get(key))
+            if rec_date is not None:
+                delta = (as_of_date - rec_date).days
+                if delta >= 0:
+                    valid.add(delta)
+    return valid
+
+
 def build_nlu_messages(request: NLURequest) -> list[dict[str, str]]:
     """Serialize NLURequest without transport limits for Stage 2 NLU SLM."""
     return [
@@ -74,7 +155,21 @@ def build_messages(request: SLMRequest) -> list[dict[str, str]]:
             raise ValueError("reference questions require retrieved Tier 2 evidence")
         system += " reference_question에 담긴 질문에 대해 제공된 문헌의 내용만 설명하세요."
         fields = _INPUT_FIELDS | {"reference_question"}
+
+    if request.user_context is not None:
+        enriched_context, has_days_ago = enrich_user_context_with_days_ago(request.user_context)
+        if has_days_ago and request.mode != "nlu":
+            system += (
+                " 이전 기록의 경과일을 언급할 때는 user_context.previous_reports의 "
+                "days_ago 값만 사용하고 날짜 차이를 임의로 추정·계산하지 마세요."
+            )
+        payload = request.model_dump(mode="json", include=fields)
+        payload["user_context"] = enriched_context
+        user_content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    else:
+        user_content = request.model_dump_json(include=fields)
+
     return [
         {"role": "system", "content": system},
-        {"role": "user", "content": request.model_dump_json(include=fields)},
+        {"role": "user", "content": user_content},
     ]
