@@ -39,27 +39,42 @@ def build_hub_from_env() -> ControlPlaneV3:
     model = os.environ.get("PPOPY_SLM_MODEL", "qwen3-4b-instruct").strip() or "qwen3-4b-instruct"
     api_key = os.environ.get("PPOPY_SLM_API_KEY", "").strip() or None
     backend = os.environ.get("PPOPY_INFERENCE_BACKEND", "auto").strip().lower()
+    deployed_app = os.environ.get('PPOPY_MODAL_DEPLOYED_APP', '').strip()
+    if backend == 'auto' and deployed_app and not base_url:
+        backend = 'modal'
     if backend not in {"auto", "offline", "openai", "modal"}:
         raise ValueError("PPOPY_INFERENCE_BACKEND must be auto/offline/openai/modal")
     if backend == "modal":
         if base_url:
             raise ValueError("Unset PPOPY_SLM_BASE_URL when using the Modal backend")
-        return ControlPlaneV3.with_modal_inference(
-            app_name=os.environ.get("PPOPY_MODAL_APP", "ppopy-rag-slm").strip(),
+        from .modal_inference import ModalInferenceClient
+        # Remote generation only: both local tiers and the hard guardrail remain active.
+        remote = ModalInferenceClient(
+            app_name=deployed_app or os.environ.get("PPOPY_MODAL_APP", "ppopy-rag-slm").strip(),
             environment_name=os.environ.get("PPOPY_MODAL_ENVIRONMENT", "").strip() or None,
+        )
+        hub = ControlPlaneV3(
+            slm_client=remote,
             fixture_path=fixture_path,
             local_catalog_path=local_catalog_path,
         )
+        hub.inference_backend = 'modal'
+        return hub
     if backend == "openai" and not base_url:
         raise ValueError("OpenAI backend requires PPOPY_SLM_BASE_URL")
     if backend == "offline" and base_url:
-        raise ValueError("Unset PPOPY_SLM_BASE_URL when using the offline backend")
+        # Explicit offline is a kill switch; preserve the URL for a one-line toggle.
+        base_url = ''
 
     if base_url:
         return ControlPlaneV3.with_openai_compat_slm(
             base_url=base_url,
             model=model,
             api_key=api_key,
+            daily_base_url=os.environ.get('PPOPY_DAILY_SLM_BASE_URL','').strip() or None,
+            daily_model=os.environ.get('PPOPY_DAILY_SLM_MODEL','ppopy-qwen35-9b-base').strip(),
+            daily_api_key=os.environ.get('PPOPY_DAILY_SLM_API_KEY','').strip() or None,
+            max_tokens=int(os.environ.get('PPOPY_SLM_MAX_TOKENS','512')),
             fixture_path=fixture_path,
             local_catalog_path=local_catalog_path,
         )
@@ -97,12 +112,18 @@ def create_control_plane_app(hub: ControlPlaneV3 | None = None) -> FastAPI:
             "production_enabled": False,
             "persistence": "none",
             "slm_configured": slm_configured,
+            "slm_model": getattr(runtime_hub.slm_client,'_model',None),
+            "daily_slm_model": getattr(runtime_hub.daily_slm_client,'_model',None),
+            "slm_max_tokens": getattr(runtime_hub.slm_client,'_max_tokens',None),
             "rag_configured": runtime_hub.retriever is not None or runtime_hub.remote_rag is not None,
             "rag_tier2_configured": (
                 runtime_hub.retriever is not None
                 and any(entry.chunk.layer2 is not None for entry in runtime_hub.retriever.entries)
             ),
-            "inference_backend": "modal" if runtime_hub.remote_rag is not None else "local_or_openai",
+            "inference_backend": getattr(runtime_hub, 'inference_backend',
+                'modal' if runtime_hub.remote_rag is not None else
+                'openai' if type(runtime_hub.slm_client).__name__ == 'OpenAICompatSLMClient' else
+                'offline' if not slm_configured else 'local_or_openai'),
             "remote_readiness_checked": False,
             "local_catalog_loaded": runtime_hub.local_catalog is not None,
         }

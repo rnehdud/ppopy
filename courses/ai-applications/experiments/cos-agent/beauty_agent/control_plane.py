@@ -20,6 +20,7 @@ import asyncio
 from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -115,9 +116,14 @@ class _ControlPlaneSession:
     last_afa_result: dict[str, Any] | None = None
     last_solution_message: str | None = None
     last_solution_status: str | None = None
+    last_response_status: str | None = None
     last_solution_evidence_refs: list[str] = field(default_factory=list)
     source_question: str | None = None
     source_scope: list[Layer2Selection] = field(default_factory=list)
+    user_context: dict[str, Any] | None = None
+    ios_projection: dict[str, Any] | None = None
+    ios_pending_answers: dict[str, str] = field(default_factory=dict)
+    context_as_of: str = field(default_factory=lambda:datetime.now(timezone.utc).isoformat())
 
 
 class ControlPlaneV3:
@@ -193,6 +199,10 @@ class ControlPlaneV3:
         base_url: str,
         model: str,
         api_key: str | None = None,
+        daily_base_url: str | None = None,
+        daily_model: str = 'ppopy-qwen35-9b-base',
+        daily_api_key: str | None = None,
+        max_tokens: int = 512,
         fixture_path: Path | None = None,
         retriever: TwoStageReferenceRetriever | None = None,
         local_catalog_path: Path | None = None,
@@ -200,11 +210,16 @@ class ControlPlaneV3:
         top_k: int = 5,
     ) -> ControlPlaneV3:
         """Convenience factory wired to an OpenAI-Compatible vLLM/Ollama/Modal SLM server."""
-        client = OpenAICompatSLMClient(base_url=base_url, model=model, api_key=api_key)
+        client = OpenAICompatSLMClient(base_url=base_url, model=model, api_key=api_key,
+                                       max_tokens=max_tokens)
+        daily = OpenAICompatSLMClient(base_url=daily_base_url or base_url, model=daily_model,
+            api_key=daily_api_key if daily_api_key is not None else api_key,max_tokens=max_tokens,
+            daily_mode=True)
         return cls(
             fixture_path=fixture_path,
             retriever=retriever,
             slm_client=client,
+            daily_slm_client=daily,
             local_catalog_path=local_catalog_path,
             local_catalog=local_catalog,
             top_k=top_k,
@@ -241,6 +256,8 @@ class ControlPlaneV3:
         session: _ControlPlaneSession,
         question_id: str,
         choice_id: str,
+        *,
+        ios_replay: bool = False,
     ) -> None:
         if question_id == "afa.stop" and choice_id == "stop":
             session.doc = self._afa_edit(session.bridge, session.doc, "afa.stop", "stop")
@@ -267,6 +284,34 @@ class ControlPlaneV3:
             )
 
         session.doc = self._afa_edit(session.bridge, session.doc, question_id, choice_id)
+        session.ios_pending_answers.pop(question_id, None)
+        if session.ios_projection is not None and not ios_replay:
+            # Subsequent /v3/turns answers must not leave the initial iOS projection stale.
+            field_id = question_id.split('|')[-1]
+            state = {'unknown':'unknown','skipped':'unknown','skip':'unknown',
+                     'declined':'declined','conflicting':'conflicting',
+                     'not_applicable':'not_applicable'}.get(choice_id, 'known')
+            slot = ObservationSlot(
+                variable_id=field_id,state=state,value=choice_id,source='user_report',
+                confirmed_by_user=state == 'known')
+            self._record_ios_followup(session, question_id, slot)
+
+    @staticmethod
+    def _record_ios_followup(session, fact_id: str, slot: ObservationSlot) -> None:
+        """Latest explicit confirmation replaces that fact, never other product scopes.
+
+        /v3/turns carries no observation timestamp/reference. Do not transplant the
+        old report's provenance or pretend context_as_of is the new observation time.
+        Automatic iOS replay does not call this: it retains the original report intact.
+        """
+        session.ios_projection['confirmed_observations'][fact_id] = slot
+        session.ios_pending_answers.pop(fact_id, None)
+        reports = session.user_context['current_reports']
+        reports[:] = [r for r in reports if r.get('fact_id') != fact_id]
+        reports.append({'fact_id':fact_id, 'field':slot.variable_id,
+            'scope':fact_id.split('|')[0] if '|' in fact_id else None,
+            'state':slot.state, 'value':deepcopy(slot.value), 'source':slot.source,
+            'reused':False, 'recorded_at':None})
 
     @staticmethod
     def _validate_structured_observations(
@@ -287,6 +332,9 @@ class ControlPlaneV3:
         session.doc.setdefault("app_observations", {}).update(
             {key: slot.value for key, slot in validated.items() if slot.state == "known"}
         )
+        if session.ios_projection is not None:
+            for key, slot in validated.items():
+                self._record_ios_followup(session, key, slot)
 
     @staticmethod
     def _extract_confirmed_observations(
@@ -419,6 +467,29 @@ class ControlPlaneV3:
         return "solution", None
 
     async def handle_turn(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
+        """Resume AFA and consume still-pending iOS facts at each active question.
+
+        Reuse works both on the first bridge request and after a manual follow-up.
+        Only current user reports matching an actual active choice are eligible.
+        """
+        response = await self._handle_single_turn(request)
+        session = self._sessions[request.request_id]
+        for _ in range(len(session.ios_pending_answers)):
+            if response.status != 'awaiting_user':
+                break
+            question = response.questions[0]
+            value = session.ios_pending_answers.get(question.id)
+            if value not in {c.id for c in question.choices if c.id != 'stop'}:
+                break
+            response = await self._handle_single_turn(RuntimeTurnRequestV3(
+                request_id=request.request_id, choice_selection={
+                    'turn_index':question.turn_index, 'question_id':question.id, 'choice_id':value}),
+                ios_replay=True)
+        return response
+
+    async def _handle_single_turn(
+        self, request: RuntimeTurnRequestV3, *, ios_replay: bool = False,
+    ) -> RuntimeTurnResponseV3:
         """Execute one non-blocking Control Plane turn and return a v3 response."""
         turn_start = perf_counter()
         latency_ms: dict[str, float] = {}
@@ -431,6 +502,7 @@ class ControlPlaneV3:
                 session,
                 request.choice_selection.question_id,
                 request.choice_selection.choice_id,
+                ios_replay=ios_replay,
             )
             nlu_skipped = True
         elif request.observations:
@@ -451,6 +523,7 @@ class ControlPlaneV3:
 
         question = afa_result.get("question")
         if question is not None:
+            session.last_response_status = 'awaiting_user'
             # Question turn: 0ms Quick Reply Fast Path (NO RAG, NO SLM)
             q_id = str(question["id"])
             scope_label = question.get("scope_label")
@@ -499,7 +572,11 @@ class ControlPlaneV3:
                 trace=trace,
             )
 
-        return await self._finish_turn(session, afa_result, nlu_skipped, turn_start, latency_ms)
+        # A previous completed result is not approval authority during model I/O.
+        session.last_response_status = 'processing'
+        response = await self._finish_turn(session, afa_result, nlu_skipped, turn_start, latency_ms)
+        session.last_response_status = response.status
+        return response
 
     def prepare_daily_session(self, request_id: str):
         """Read a completed confirmed routine without modifying its session."""
@@ -555,6 +632,87 @@ class ControlPlaneV3:
             external_observations=observations,
         )
 
+    async def handle_ios_bridge_turn(self, request_id, payload, *, catalog=None):
+        """Replay supplied facts through actual AFA controls; never accept caller judgments."""
+        from .ios_bridge import adapt_ios_context
+        from skin_engine.kb_preview.app_bridge import AppBridge
+        from skin_engine.kb_preview.routine import RoutineEngine
+
+        if request_id in self._sessions:
+            raise ValueError('iOS bridge request_id already exists')
+        mapped = adapt_ios_context(payload, catalog=catalog)
+        rows = mapped['user_context']['selected_routine']
+        if not rows or len({r.get('row_id') for r in rows}) != len(rows):
+            raise ValueError('distinct routine row IDs required')
+        products = {}
+        for row in rows:
+            pid = row['product_id']
+            source = (catalog or {}).get(pid, {})
+            matched = bool(row.get('product_version') and source.get('version') == row['product_version'])
+            products[pid] = deepcopy(source) if matched else {
+                'id':pid, 'name':row.get('name') or pid, 'roles':[],
+                'version':'unknown', 'facts':{}, 'kind':'unverified_ios_selection'}
+        bridge = AppBridge(RoutineEngine(catalog=products))
+        doc = bridge.draft([{'product_id':r['product_id']} for r in rows])
+        for target, row in zip(doc['rows'], rows):
+            if target['id'] != row['row_id']:
+                raise ValueError('iOS row IDs must match the v3 routine projection')
+            raw_frequency=(row.get('frequency') or {}).get('raw_value')
+            frequency='regular' if raw_frequency=='7' else 'occasional' if raw_frequency in ('1','2','3','4','5','6') else 'unknown'
+            target.update(schedule=row.get('schedule','unknown'),site=row.get('site','unknown'),frequency=frequency)
+        doc = bridge.confirm(doc)
+        doc = bridge.edit(doc, {'context.goal': payload.get('goal', 'review')})
+        doc['app_observations'] = {}
+        doc['product_versions'] = {r['product_id']:r.get('product_version') or 'unknown' for r in rows}
+        from .slm.prompt_builder import _kst_date
+        doc['afa_review'] = {'version':'member-whole-afa-v12',
+                            'day':_kst_date(mapped['user_context']['context_as_of']).isoformat(),
+                            'history':[], 'recent_change_concern':False}
+        session = _ControlPlaneSession(request_id,self.fixture_path,bridge,doc,
+                                       user_context=mapped['user_context'],ios_projection=mapped)
+        self._sessions[request_id] = session
+        # Apply only explicit current facts that exactly match the active AFA choices.
+        # Reused facts remain history; explicit current nonresponses can answer only
+        # an identical active option, without promoting them to known observations.
+        session.ios_pending_answers = {
+            r['fact_id']:r['value'] for r in mapped['user_context']['current_reports']
+            if r.get('source') == 'user_report' and isinstance(r.get('value'), str)
+            and (r.get('state') == 'known' or
+                 r.get('value') in ('unknown','skipped','declined','conflicting'))}
+        return await self.handle_turn(RuntimeTurnRequestV3(request_id=request_id))
+
+    def _session_user_context(self, session):
+        from .ios_bridge import strip_decisions
+        from .slm.prompt_builder import enrich_user_context_with_days_ago
+
+        context = session.user_context or session.doc.get('user_context')
+        if context is None and session.doc.get('context_as_of'):
+            context = {key: session.doc[key] for key in ('context_as_of', 'previous_reports')
+                       if key in session.doc}
+        labels={c['path']:dict(c.get('labels') or {}) for c in session.last_controls if c.get('path')}
+        if not isinstance(context, dict):
+            observations=self._extract_confirmed_observations(session,preserve_scope=True)
+            catalog=getattr(session.bridge.engine,'catalog',{})
+            context={
+                'schema_version':'authenticated-user-context-v3',
+                'context_as_of':session.context_as_of, 'data_kind':'synthetic_test',
+                'selected_routine':[{**row,'row_id':row['id'],
+                    'product_version':session.doc.get('product_versions',{}).get(row['product_id'],
+                        catalog.get(row['product_id'],{}).get('version','unknown'))}
+                    for row in session.doc.get('rows',[])],
+                'current_reports':[{'fact_id':key,'field':key.rsplit('|',1)[-1],
+                    'state':slot.state,'value':slot.value,'source':slot.source,
+                    'recorded_at':None} for key,slot in observations.items()
+                    if not (key.rsplit('|', 1)[-1].startswith('context.')
+                            and slot.value is None and not slot.confirmed_by_user
+                            and session.doc.get('context', {}).get(key.split('.')[-1]) is None
+                            and slot.state not in ('declined', 'skipped'))],
+                'previous_reports':[],
+            }
+        result=enrich_user_context_with_days_ago(strip_decisions(context))[0]
+        result['_report_labels']=labels
+        return result
+
     async def _finish_turn(
         self, session, afa_result, nlu_skipped, turn_start, latency_ms, *,
         proactive_maintain=False, external_observations=None,
@@ -564,9 +722,27 @@ class ControlPlaneV3:
         session.last_choices = {}
         slm_mode, hold_reason = self._determine_stop_mode(afa_result, proactive_maintain=proactive_maintain)
         confirmed_observations = self._extract_confirmed_observations(
-            session, preserve_scope=external_observations is not None)
+            session, preserve_scope=True)
         confirmed_observations.update(external_observations or {})
         product_evidence, allowed_refs = self._extract_product_evidence(session)
+        if session.ios_projection is not None:
+            confirmed_observations = {**session.ios_projection['confirmed_observations'],
+                                      **(external_observations or {})}
+            # Apply the same server-owned nonclinical catalog policy as normal turns.
+            # A caller's identity/version alone never creates facts or citations.
+            server_products={(p['product_id'],p['version']):p for p in product_evidence}
+            server_refs=set(allowed_refs)
+            product_evidence=[]
+            allowed_refs=[]
+            for item in session.ios_projection['product_evidence']:
+                server=server_products.get((item['product_id'],item['version']))
+                if server and server.get('status') == 'verified':
+                    product_evidence.append({**item,**server,
+                        **{key:item.get(key) for key in ('row_id','schedule','site','frequency')}})
+                    ref=server.get('evidence_ref')
+                    if ref in server_refs and ref not in allowed_refs: allowed_refs.append(ref)
+                else:
+                    product_evidence.append(item)
 
         slm_request = SLMRequest(
             mode=slm_mode,
@@ -575,6 +751,7 @@ class ControlPlaneV3:
             rag_chunks=[],
             allowed_evidence_refs=allowed_refs,
             distractor_refs=[],
+            user_context=self._session_user_context(session),
         )
 
         # Stage 2b: Local Reference Vector RAG (SOLUTION_MODE ONLY; Tier 1 + Tier 2)

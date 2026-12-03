@@ -1,6 +1,46 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readTurn, choiceRequest, PreviewClient, choiceLabel, groupChoices, PURPOSES} from './client.mjs';
+import {readHealth,readMirror,responseProvider,mirrorJson} from './client.mjs';
+import {readRoutineApproval,routineJson} from './client.mjs';
+
+test('approval client rejects persistence/production and keeps revision conflict distinct',async()=>{
+  const approved={mode:'development_preview',production_enabled:false,requires_approval:true,
+    saved:false,persisted_to_db:false,preview_applied:true,previous_revision:3,next_revision:4,
+    routine_diff:[],updated_routine:[],aws_handoff_payload:{expected_revision:3}};
+  assert.equal(readRoutineApproval(approved).next_revision,4);
+  for(const change of [{saved:true},{persisted_to_db:true},{production_enabled:true},{next_revision:8}])
+    assert.throws(()=>readRoutineApproval({...approved,...change}));
+  await assert.rejects(()=>routineJson('/preview/routine/approve',{},async()=>({ok:false,status:409})),/routine_conflict/);
+});
+
+test('health settings and actual fallback responses remain distinct',()=>{
+  assert.equal(readHealth({status:'ok',mode:'development_preview',production_enabled:false,
+    inference_backend:'openai',rag_configured:true,rag_tier2_configured:true,slm_configured:true}).tier2,true);
+  assert.match(responseProvider({status:'completed',trace:{slm_fallback_used:true}}),/RuleBaselineFallback/);
+  assert.throws(()=>readHealth({production_enabled:true}));
+  const settings=readHealth({status:'ok',mode:'development_preview',production_enabled:false,
+    inference_backend:'openai',rag_configured:true,rag_tier2_configured:true,slm_configured:true,
+    slm_model:'solution-epoch1',daily_slm_model:'original-base'});
+  assert.equal(settings.model,'solution-epoch1');assert.equal(settings.dailyModel,'original-base');
+});
+test('mirror hold and empty discard all stale recommendation payloads',()=>{
+  const raw={mode:'development_preview',production_enabled:false,output_only:true,saved:false,
+    requires_approval:true,user_id:'default',status:'held',hold_reason:'보류',briefing_message:'POISON',
+    timeline:[{summary:'POISON'}],slm_debug:{secret:'POISON'}};
+  assert.deepEqual(readMirror(raw),{status:'held',reason:'보류'});
+  assert.deepEqual(readMirror({...raw,status:'empty'}),{status:'empty'});
+  assert.throws(()=>readMirror({...raw,user_id:'other'}));
+  assert.deepEqual(readMirror({...raw,status:'ready',expires_at:new Date(0).toISOString()}),{status:'empty'});
+});
+test('mirror read-only transport sends optional key only in header',async()=>{
+  let captured;
+  await mirrorJson({apiKey:'test-only',fetcher:async(path,options)=>{
+    captured={path,options};return {ok:true,json:async()=>({mode:'development_preview',production_enabled:false,
+      output_only:true,saved:false,requires_approval:true,user_id:'default',status:'empty'})};}});
+  assert.equal(captured.options.method,'GET');assert.equal(captured.options.headers['X-Ppopy-Proactive-Key'],'test-only');
+  assert.ok(!captured.path.includes('test-only'));assert.equal(captured.options.body,undefined);
+});
 const turn = {schema_version:'v3.0',request_id:'synthetic-1',mode:'development_preview',production_enabled:false,saved:false,requires_approval:true,status:'awaiting_user',message:'',evidence_refs:[],questions:[{id:'row~morning|context.product_discomfort',text:'가상 질문',turn_index:3,choices:[{id:'unknown',label:'잘 모르겠어요'},{id:'stop',label:'마치기'}]}]};
 test('scoped question and unknown ID reach v3 intact, with no extra state',()=>{
   assert.deepEqual(choiceRequest(turn,'unknown'),{schema_version:'v3.0',deployment_context:'synthetic_test',request_id:'synthetic-1',choice_selection:{turn_index:3,question_id:turn.questions[0].id,choice_id:'unknown'}});

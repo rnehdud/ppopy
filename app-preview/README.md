@@ -1,5 +1,69 @@
 # Recommendation Plan 없는 팀 호환 미리보기
 
+## 단일 서버 E2E / iOS 사실 브리지 (PR #51 이후)
+
+```powershell
+uv run --project courses/ai-applications/experiments/cos-agent --with tzdata python tools/control_plane_preview.py
+```
+
+<http://127.0.0.1:4188> 한 곳에서 카탈로그 상담, Proactive Daily, 출력 전용 미러,
+합성 iOS 브리지 테스트를 실행합니다. 상단 `/health` 배지는 **설정 상태**이고 원격 준비
+완료를 보증하지 않습니다. 실제 답변에는 SLM/RuleBaselineFallback을 별도로 표시합니다.
+미러는 GET `/proactive/mirror/latest`만 읽으며 HOLD에서 추천/타임라인을 숨깁니다.
+
+`GET /preview/ios-bridge/sample`은 서버 카탈로그 ID와 합성 사실/3일 전 이력을 제공합니다.
+`POST /preview/ios-bridge/turn`의 입력은 `request_id`, `context_as_of`, `field_context`,
+선택적 `draft`/`turn`입니다. AFA가 필요한 사실을 추가로 물으면 같은 `request_id`로 기존
+`POST /v3/turns` 버튼 계약을 이어 씁니다. Plan/KB 판단은 SLM에 전달하지 않습니다.
+원본 `app-integration/overlay/`는 변경하지 않습니다. 과거 사실은 current 관찰로 덮어쓰지
+않으며, 미응답은 known으로 변환하지 않습니다. 세션 시각은 명시적으로 받아 KST로 처리합니다.
+
+### 로컬 기준 루틴 승인 (AWS 저장 아님)
+
+완료된 상담에서만 승인 편집기를 엽니다. 변경은 사용자가 직접 선택하며 모델 문장을
+루틴 JSON 패치로 추측하지 않습니다. 서버가 Before/After Diff를 계산한 뒤 별도의
+명시적 승인 버튼으로 `POST /preview/routine/approve`를 호출합니다.
+`expected_revision` 충돌/HOLD/미완료 세션은 409, 잘못된 입력은 422입니다.
+실제 변경 전 전체 패치를 검증하므로 부분 적용하지 않습니다.
+
+기준 루틴은 해당 세션의 **별도 인메모리 `preview_routine_baseline`**에만 반영합니다.
+기존 문진·추천 원본은 감사용으로 보존하며, 이 변경이 기존 추천을 다시 검증하거나
+Daily 추천을 재생성한 것으로 취급하지 않습니다. AWS/DB/iOS로 자동 전송하지 않고,
+정규화된 `aws_handoff_payload`만 화면에 표시합니다. 이 구조를 운영 인증/저장 API로
+간주하면 안 됩니다. 서버 재시작 시 인메모리 승인 내역은 사라집니다.
+모든 응답은 `saved=false`, `persisted_to_db=false`입니다. 추후 AWS 수신 측의 인증,
+실제 portfolio revision/제품 버전 검증 및 DB 트랜잭션은 별도 구현 범위입니다.
+
+### 모델 연결과 재현
+
+[Modal 설정 예제](../courses/ai-applications/experiments/cos-agent/deploy/control-plane-modal.env.example)를
+참고합니다. `PPOPY_INFERENCE_BACKEND=offline`은 네트워크 SLM 호출을 막는 스위치이고,
+URL/키 설정 후 `openai`로 한 줄 변경하면 vLLM 경로를 씁니다. 두 모드 모두 로컬
+Tier 1/Tier 2 검색과 HardSafetyGuardrail을 유지합니다. 기본 로컬 RAG는 HashFallback
+진단용입니다. Qwen embedding/reranker의 의미 검색 품질 검증으로 해석하지 마세요.
+Tier 2의 로딩과 실제 문헌 선택은 다릅니다. 기존 명시적 출처 범위 계약을 유지합니다.
+
+vLLM 0.18의 [서버 CLI](https://docs.vllm.ai/en/v0.18.0/cli/serve/)에 맞춰
+`--default-chat-template-kwargs`로 thinking을 끄고 요청에도 같은 옵션을 보냅니다.
+서빙은 기존 PPO-51 Epoch 1 BF16 export를 우선 사용하며, 신규 학습/모델 승인을 의미하지 않습니다.
+
+검증 (루트와 cos-agent 경로를 구분합니다):
+
+```powershell
+# cos-agent 디렉터리
+uv run --locked pytest -q
+# 저장소 루트
+uv run --project courses/ai-applications/experiments/cos-agent --locked python -m pytest -q tests/control_plane_preview tests/proactive
+node --test app-preview/client.test.mjs
+python tools/verify_source_manifest.py
+python app-integration/checks/verify_overlay.py
+python tools/smoke_e2e_preview.py
+```
+
+스모크는 로컬 API에 합성 상담/안전 보류/브리지/프리셋/명시적 로컬 승인을 실행하고
+결과를 Git 제외 `outputs/e2e-web-ios-bridge/smoke.json`에 기록합니다. 개인 Calendar 제목이나
+토큰은 리포트에 저장하지 않습니다. 기본 offline 결과는 모델 추론이 아닌 규칙 대체 결과입니다.
+
 `rnehdud/ppopy`의 `feat/v3-control-plane-afa-v5` **96eb610d9f0861602de02d4949025aeb52925771**에서 만든 별도 작업 버전이다. 공유 브랜치는 `codex/afa-v5-preview-with-catalog`이며 기존 SkinAnalysis 작업 디렉터리, 공개 서버, 아이폰 설치본과 분리되어 있다.
 
 ## 실행

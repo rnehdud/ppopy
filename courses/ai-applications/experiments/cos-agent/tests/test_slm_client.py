@@ -39,7 +39,8 @@ def test_wire_payload_and_citations_are_ordered_and_unique():
             "messages": build_messages(request),
             "stream": False,
             "temperature": 0.0,
-            "max_tokens": 1024,
+            "chat_template_kwargs": {"enable_thinking": False},
+            "max_tokens": 512,
         }
         return _completion("확인된 범위에서 설명해요. [ref:two] [ref:one] [ref:two]")
 
@@ -84,7 +85,12 @@ def test_prompt_matches_stage1_training_messages():
         system, user, _ = row["messages"]
         request = SLMRequest.model_validate_json(user["content"])
         messages = build_messages(request)
-        assert messages[0] == system
+        if request.mode == 'hold':
+            assert messages[0] == system
+        else:
+            # Explicit solution-only inference extension; frozen training rows stay unchanged.
+            assert messages[0]['content'].startswith(system['content'])
+            assert '핵심 근거 내용을 구체적으로 요약' in messages[0]['content']
         assert messages[1]["role"] == "user"
         actual = json.loads(messages[1]["content"])
         assert actual == json.loads(user["content"])
