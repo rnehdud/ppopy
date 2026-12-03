@@ -121,6 +121,7 @@ class _ControlPlaneSession:
     source_scope: list[Layer2Selection] = field(default_factory=list)
     user_context: dict[str, Any] | None = None
     ios_projection: dict[str, Any] | None = None
+    ios_pending_answers: dict[str, str] = field(default_factory=dict)
 
 
 class ControlPlaneV3:
@@ -244,6 +245,8 @@ class ControlPlaneV3:
         session: _ControlPlaneSession,
         question_id: str,
         choice_id: str,
+        *,
+        ios_replay: bool = False,
     ) -> None:
         if question_id == "afa.stop" and choice_id == "stop":
             session.doc = self._afa_edit(session.bridge, session.doc, "afa.stop", "stop")
@@ -270,21 +273,34 @@ class ControlPlaneV3:
             )
 
         session.doc = self._afa_edit(session.bridge, session.doc, question_id, choice_id)
-        if session.ios_projection is not None:
+        session.ios_pending_answers.pop(question_id, None)
+        if session.ios_projection is not None and not ios_replay:
             # Subsequent /v3/turns answers must not leave the initial iOS projection stale.
             field_id = question_id.split('|')[-1]
             state = {'unknown':'unknown','skipped':'unknown','skip':'unknown',
                      'declined':'declined','conflicting':'conflicting',
                      'not_applicable':'not_applicable'}.get(choice_id, 'known')
-            session.ios_projection['confirmed_observations'][question_id] = ObservationSlot(
+            slot = ObservationSlot(
                 variable_id=field_id,state=state,value=choice_id,source='user_report',
                 confirmed_by_user=state == 'known')
-            reports = session.user_context['current_reports']
-            reports[:] = [r for r in reports if r.get('fact_id') != question_id]
-            reports.append({'fact_id':question_id,'field':field_id,
-                'scope':question_id.split('|')[0] if '|' in question_id else None,
-                'state':state,'value':choice_id,'source':'user_report','reused':False,
-                'recorded_at':session.user_context['context_as_of']})
+            self._record_ios_followup(session, question_id, slot)
+
+    @staticmethod
+    def _record_ios_followup(session, fact_id: str, slot: ObservationSlot) -> None:
+        """Latest explicit confirmation replaces that fact, never other product scopes.
+
+        /v3/turns carries no observation timestamp/reference. Do not transplant the
+        old report's provenance or pretend context_as_of is the new observation time.
+        Automatic iOS replay does not call this: it retains the original report intact.
+        """
+        session.ios_projection['confirmed_observations'][fact_id] = slot
+        session.ios_pending_answers.pop(fact_id, None)
+        reports = session.user_context['current_reports']
+        reports[:] = [r for r in reports if r.get('fact_id') != fact_id]
+        reports.append({'fact_id':fact_id, 'field':slot.variable_id,
+            'scope':fact_id.split('|')[0] if '|' in fact_id else None,
+            'state':slot.state, 'value':deepcopy(slot.value), 'source':slot.source,
+            'reused':False, 'recorded_at':None})
 
     @staticmethod
     def _validate_structured_observations(
@@ -305,6 +321,9 @@ class ControlPlaneV3:
         session.doc.setdefault("app_observations", {}).update(
             {key: slot.value for key, slot in validated.items() if slot.state == "known"}
         )
+        if session.ios_projection is not None:
+            for key, slot in validated.items():
+                self._record_ios_followup(session, key, slot)
 
     @staticmethod
     def _extract_confirmed_observations(
@@ -437,6 +456,29 @@ class ControlPlaneV3:
         return "solution", None
 
     async def handle_turn(self, request: RuntimeTurnRequestV3) -> RuntimeTurnResponseV3:
+        """Resume AFA and consume still-pending iOS facts at each active question.
+
+        Reuse works both on the first bridge request and after a manual follow-up.
+        Only current user reports matching an actual active choice are eligible.
+        """
+        response = await self._handle_single_turn(request)
+        session = self._sessions[request.request_id]
+        for _ in range(len(session.ios_pending_answers)):
+            if response.status != 'awaiting_user':
+                break
+            question = response.questions[0]
+            value = session.ios_pending_answers.get(question.id)
+            if value not in {c.id for c in question.choices if c.id != 'stop'}:
+                break
+            response = await self._handle_single_turn(RuntimeTurnRequestV3(
+                request_id=request.request_id, choice_selection={
+                    'turn_index':question.turn_index, 'question_id':question.id, 'choice_id':value}),
+                ios_replay=True)
+        return response
+
+    async def _handle_single_turn(
+        self, request: RuntimeTurnRequestV3, *, ios_replay: bool = False,
+    ) -> RuntimeTurnResponseV3:
         """Execute one non-blocking Control Plane turn and return a v3 response."""
         turn_start = perf_counter()
         latency_ms: dict[str, float] = {}
@@ -449,6 +491,7 @@ class ControlPlaneV3:
                 session,
                 request.choice_selection.question_id,
                 request.choice_selection.choice_id,
+                ios_replay=ios_replay,
             )
             nlu_skipped = True
         elif request.observations:
@@ -620,20 +663,12 @@ class ControlPlaneV3:
         # Apply only explicit current facts that exactly match the active AFA choices.
         # Reused facts remain history; explicit current nonresponses can answer only
         # an identical active option, without promoting them to known observations.
-        values = {r['fact_id']:r['value'] for r in mapped['user_context']['current_reports']
-                  if r.get('source') == 'user_report' and (r.get('state') == 'known' or
-                     r.get('value') in ('unknown','skipped','declined','conflicting'))}
-        response = await self.handle_turn(RuntimeTurnRequestV3(request_id=request_id))
-        for _ in range(len(values)):
-            if response.status != 'awaiting_user':
-                break
-            q = response.questions[0]
-            value = values.pop(q.id, None)
-            if not isinstance(value,str) or value not in {c.id for c in q.choices if c.id != 'stop'}:
-                break
-            response = await self.handle_turn(RuntimeTurnRequestV3(request_id=request_id,
-                choice_selection={'turn_index':q.turn_index,'question_id':q.id,'choice_id':value}))
-        return response
+        session.ios_pending_answers = {
+            r['fact_id']:r['value'] for r in mapped['user_context']['current_reports']
+            if r.get('source') == 'user_report' and isinstance(r.get('value'), str)
+            and (r.get('state') == 'known' or
+                 r.get('value') in ('unknown','skipped','declined','conflicting'))}
+        return await self.handle_turn(RuntimeTurnRequestV3(request_id=request_id))
 
     @staticmethod
     def _session_user_context(session):

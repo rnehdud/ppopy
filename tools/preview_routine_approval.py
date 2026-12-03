@@ -53,7 +53,7 @@ def baseline(session):
         'product_version':session.doc.get('product_versions',{}).get(r['product_id'],'unknown'),
         'name':catalog.get(r['product_id'],{}).get('name',r['product_id']),
         'schedule':r['schedule'],'site':r['site'],
-        'frequency':ios_rows.get(r['id'],{}).get('frequency',{}).get('raw_value') or r['frequency'],
+        'frequency':(ios_rows.get(r['id'],{}).get('frequency') or {}).get('raw_value') or r['frequency'],
         'order':r.get('order'),'paused':False,
     } for r in session.doc['rows']]
 

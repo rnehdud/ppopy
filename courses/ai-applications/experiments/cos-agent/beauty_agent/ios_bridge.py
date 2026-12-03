@@ -45,6 +45,15 @@ def adapt_ios_context(payload: dict, *, catalog: dict | None = None) -> dict:
         raise ValueError('field context facts and routine required')
     if len(context['facts']) > 500 or len(context['routine']) > 12:
         raise ValueError('field context exceeds preview limits')
+    uses = context.get('uses', [])
+    if not isinstance(uses, list):
+        raise ValueError('field context uses must be an array')
+    for use in uses:
+        if not isinstance(use, dict):
+            raise ValueError('invalid field context use')
+        for key in ('id','product_id','session','site','temporary_name'):
+            if key in use and use[key] is not None and not isinstance(use[key], str):
+                raise ValueError('invalid use text field')
     as_of = payload.get('context_as_of', context.get('context_as_of'))
     if not isinstance(as_of, str) or not as_of.strip():
         raise ValueError('explicit context_as_of required; no inferred current date')
@@ -111,7 +120,7 @@ def adapt_ios_context(payload: dict, *, catalog: dict | None = None) -> dict:
         'portfolio_revision': strip_decisions(context.get('portfolio_revision')),
         'selected_routine': selected, 'current_reports': current, 'previous_reports': previous,
         'uses': [{k: strip_decisions(use[k]) for k in ('id','product_id','session','site','temporary_name') if k in use}
-                 for use in context.get('uses', []) if isinstance(use, dict)],
+                 for use in uses],
     }
     draft=payload.get('draft')
     if isinstance(draft,dict):
@@ -119,9 +128,18 @@ def adapt_ios_context(payload: dict, *, catalog: dict | None = None) -> dict:
         if draft_revision is not None and draft_revision != context.get('portfolio_revision'):
             raise ValueError('Draft and field-context portfolio revisions differ')
         # Do not read Draft judgment/display/Plan; only correlate product/row identity.
-        if isinstance(draft.get('rows'),list):
-            draft_ids={(r.get('id'),r.get('product_id')) for r in draft['rows'] if isinstance(r,dict)}
-            if draft_ids != {(r['row_id'],r['product_id']) for r in selected}:
+        if 'rows' in draft:
+            if not isinstance(draft['rows'], list):
+                raise ValueError('Draft rows must be an array')
+            for row in draft['rows']:
+                if not isinstance(row, dict) or any(
+                    not isinstance(row.get(key), str) or not row[key]
+                    for key in ('id', 'product_id')
+                ):
+                    raise ValueError('invalid Draft row identity')
+            draft_ids={(r['id'],r['product_id']) for r in draft['rows']}
+            if (len(draft_ids) != len(draft['rows']) or
+                    draft_ids != {(r['row_id'],r['product_id']) for r in selected}):
                 raise ValueError('Draft and field-context routine identities differ')
     turn=payload.get('turn')
     if isinstance(turn,dict):
