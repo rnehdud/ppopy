@@ -56,3 +56,9 @@ The separate, runnable course tree receives the reviewed internal iOS/Lambda wor
 ## Final app source handoff (2026-12-04)
 
 The user requested uploading the final app to ppopy. The [current source entry point](../app-integration/FINAL_APP.md) composes the previously reviewed public layers and explicitly selected KB 0.6.2 files into a new local inspection directory. The frozen public KB is reused without changing its bytes. This extends the source-review handoff to the current app decision path and its synthetic regressions; it does not publish private host inputs, signing/authentication bindings, deployment archives, personal data or the canonical private catalog. The historical strict audit and import manifests remain unchanged.
+
+## User-selected final submission (2026-12-04)
+
+The user requested publishing the selected final PDF, presentation and architecture SVG and an editable LaTeX version to ppopy. They are grouped under the [final course submission](../courses/software-engineering/submissions/final/2026-12-04/README.md). The original PDF/PPTX/SVG bytes are preserved; the LaTeX source reconciles the adjacent earlier source package with the final PDF, retaining its text, tables, pseudocode and nine extracted figures. Provenance and the distinction between the original PDF and rebuilt output are recorded with the submission. This handoff publishes course documents, not private operational records or a production release.
+
+The [repository layout](repository-layout.md) and [move record](structure-changes-20261204.json) describe the root cleanup. Initial proposal wording and team information are preserved in the root team tables and the [archived overview](history/overview-before-20261204.md).
