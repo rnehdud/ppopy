@@ -133,3 +133,72 @@ python3 KB/Poppy_KB_v0.6/validate_poppy_kb_v0_6.py --report outputs/slm-dev-kb-s
 계정 격리·세션 만료·서버 재시작·이력 순서·정정 전후 보존·중복 요청·잘못된 입력·원래 SLM 계약을 검사한다. 원래 동결 acceptance audit의 다섯 불일치를 변경하거나 이 작업의 통과 수로 덮지 않는다. 실제 사용자 자료 접근·운영 배포·모델 학습은 이 기능에 포함하지 않는다.
 
 2026-12-01 검증: 신규 연결·CLI 및 기존 미리보기/팀 API·SLM 계약 합계 **114 passed**. KB 구조 **95/95**, 동결 원본 파일 해시 **27/27** 일치. [검증 기록](SLM_DEVELOPER_ACCESS_VERIFICATION.json). HTTP 모의 모델 연결이며 실제 Qwen 품질·학습은 미실행이다. 테스트 클라이언트의 기존 Starlette/httpx 사용 중단 예정 경고 1개는 남아 있다.
+
+## 앱의 현재 위치 기반 날씨 입력 (2026-12-01, PR45 후속)
+
+지역 선택 화면은 추가하지 않습니다. 앱이 이미 위치 사용 허용을 확인한 경우에만
+현재 위치를 기존 SkinAnalysis와 같은 17개 기상청 대표 지역 중 가까운 곳으로
+변환하여 시작 요청의 `weather_region`에 넣습니다. 정확한 좌표는 앱 안에서만
+사용하며 서버·SLM·이력 파일로 보내지 않습니다. 위치 권한이 없거나 부정확·만료·
+지원 범위 밖이면 날씨를 미확인으로 남기며 서울을 대신 넣지 않습니다.
+웹 미리보기(`python3 -m tools.control_plane_preview`)에는 이 흐름이 자동 연결돼
+있습니다. 새 위치 권한 창을 강제로 띄우지 않습니다. 기존 브라우저/OS 위치 권한을
+허용한 상태에서 점검을 시작하면 됩니다. 운영 iPhone·서버를 배포한 변경은 아닙니다.
+
+### 가상 계정에서 모델 입력 확인
+
+`POST /dev/v1/reviews`, `POST /preview/start`, 최초 `POST /v3/turns`는 앱이
+확인한 지역 코드 `weather_region`을 선택 필드로 받습니다. 변경한 위치를
+새 점검 시작 시 보냅니다. 진행 중 답변에는 반복 전송하지 않습니다.
+CLI 자체는 위치 센서가 없으므로 위치를 임의로 만들지 않습니다. 앱에서 넘긴
+`{"weather_region":"busan"}` 형태의 JSON 파일이 있으면 다음과 같이 사용합니다
+(부산 문자열은 입력 구조 예시이며 사용자 위치를 가정한 값이 아닙니다).
+
+```bash
+python3 -m tools.slm_dev demo --app-context /path/to/app-weather-context.json
+python3 -m tools.slm_dev context
+```
+
+`turns[-1].slm_calls[0].request.weather_context`에서 실제 생성 입력을 확인합니다.
+이 JSON에는 지역 코드만 허용되며 GPS·주소·민감 답변을 넣지 않습니다.
+파일이 없으면 기존 가상 점검은 그대로 동작하고 날씨는 생략됩니다.
+팀원이 설정한 `PPOPY_SLM_BASE_URL`/`PPOPY_SLM_MODEL` 로컬 모델 연결을 유지합니다.
+
+### 서버에서 추가하는 정보
+
+솔루션 생성 직전에 기존 기상청 프록시
+`https://miraylab.com/api/weather/{region}`를 읽습니다. API 키는 기존 프록시에만
+있으며 SLM이나 개발 서버로 전달하지 않습니다.
+
+| 필드 | 의미 |
+| --- | --- |
+| `source`, `region`, `region_basis` | 기상청·앱에서 전달한 위치 지역·실제 개인 노출과의 구분 |
+| `temperature_c`, `humidity_percent`, `observed_at` | 섭씨 기온·실외 상대습도(%)·관측 시각 |
+| `uv_forecast[].index`, `valid_from`, `valid_until` | 자외선 지수 예보와 3시간 유효 구간 |
+| `fetched_at`, `evaluated_at` | 조회/입력 작성 시각, UTC ISO 8601 |
+| `observation_status`, `uv_status` | 정상·일부 누락·미확인·만료·오류 구분 |
+
+관측은 2시간 이내, UV는 현재/향후24시간 내 시작하는 유효 주간 예보만 사용합니다.
+오래된 값·미래 관측 시각·범위 밖 값은 미확인으로 처리하고 실제 0℃·UV0은 보존합니다.
+기본 전체 타임아웃2초·성공 캐시10분·실패 캐시1분·재시도0이며
+`beauty_agent/weather_policy.json`이 실행값 정본입니다. 캐시도 유효기간을 재검사합니다.
+질문·hold·저장 이력 조회에는 날씨 요청이 없습니다. 지역은 점검 복구에도 유지하지만
+날씨는 생성 때 조회하고 당시 정확한 모델 입력을 이력에 보존합니다.
+
+날씨는 확인된 피부 관찰·제품 근거·RAG와 분리된 환경 참고 정보입니다.
+프롬프트는 실내 습도·야외활동·피부 상태·자극 원인을 날씨만으로 단정하지 않도록
+명시합니다. 기존 안전 guardrail과 Recommendation Plan 없는 계약을 유지합니다.
+날씨 없는 기존 학습 입력 메시지도 그대로 유지합니다.
+
+기상청 출처: [관측/예보](https://www.data.go.kr/data/15084084/openapi.do),
+[UV 예보](https://www.data.go.kr/data/15085288/openapi.do).
+SkinAnalysis의 `public_site/functions/api/weather/[region].ts` 응답 계약과
+`homeWeatherLocation.ts` 대표 지역 대응을 재사용했습니다. 가상 계정 건강 입력과
+실제 공개 지역 날씨를 구분하며 모델 품질 개선이나 임상 평가를 주장하지 않습니다.
+
+검증 기록: Python 관련139검사, CLI 후속2검사(1개 중복), JavaScript16검사 통과.
+합성 브라우저 위치(부산) → 실제 로컬 HTTP 점검 → 실제 KMA 프록시 → 모의
+OpenAI 호환 모델의 전송 JSON까지 확인했습니다. 기온19.8℃/실외습도43% 및
+UV3 예보가 별도 시각과 함께 전달됐고 좌표 전송은0건이었습니다
+(2026-12-01 13:59 KST 조회, 13:00 관측). 실제 팀원 모델 품질 검증이 아닙니다.
+원본 로그는 로컬 ignored `outputs/slm-weather-20261201/`에 있습니다.

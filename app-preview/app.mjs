@@ -1,6 +1,7 @@
 import {PreviewClient, choiceLabel, PURPOSES, groupChoices, dailyJson, readDaily, readHealth, responseProvider, mirrorJson} from './client.mjs';
 import {showApproval} from './approval.mjs';
-const client = new PreviewClient();
+import {currentWeatherRegion} from './weather-location.mjs';
+const client = new PreviewClient(undefined, undefined, currentWeatherRegion);
 const content = document.querySelector('#content');
 const status = document.querySelector('#status');
 let selectedGoal = null;

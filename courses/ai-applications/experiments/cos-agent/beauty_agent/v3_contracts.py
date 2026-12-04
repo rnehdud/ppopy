@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 
 from pydantic import ConfigDict, Field, JsonValue, model_serializer, model_validator
 
+from .weather import WeatherContext, WeatherRegion
 from .contracts import Contract, ObservationSlot, OwnedProduct, Profile, Question
 
 # ---------------------------------------------------------------------------
@@ -324,6 +325,7 @@ class SLMRequest(Contract):
     """
 
     mode: SLMMode
+    weather_context: WeatherContext | None = None
     confirmed_observations: dict[str, ObservationSlot] = Field(default_factory=dict)
     product_evidence: list[dict[str, JsonValue]] = Field(default_factory=list)
     rag_chunks: list[ReferenceChunk] = Field(default_factory=list)
@@ -336,6 +338,8 @@ class SLMRequest(Contract):
 
     @model_validator(mode="after")
     def validate_mode_and_refs(self) -> SLMRequest:
+        if self.weather_context is not None and self.mode != "solution":
+            raise ValueError("weather context requires solution mode")
         if self.reference_question is not None and (
             self.mode != "solution" or not self.reference_question.strip()
         ):
@@ -397,6 +401,7 @@ class RuntimeTurnRequestV3(Contract):
     products: list[OwnedProduct] | None = None
     observations: dict[str, ObservationSlot] = Field(default_factory=dict)
     choice_selection: ChoiceSelectionV3 | None = None
+    weather_region: WeatherRegion | None = None
     source_question: str | None = Field(default=None, min_length=1, max_length=4000)
     source_scope: list[Layer2Selection] = Field(default_factory=list)
 
@@ -409,6 +414,7 @@ class RuntimeTurnRequestV3(Contract):
             or self.products is not None
             or self.source_question is not None
             or self.source_scope
+            or self.weather_region is not None
         ):
             raise ValueError("choice_selection fast-path must be submitted without free-text or raw mutations")
         if self.source_question is not None and not self.source_question.strip():

@@ -99,6 +99,7 @@ def main(argv=None):
     for command in ('start', 'demo'):
         sub = commands.add_parser(command)
         sub.add_argument('--fixture', default='default')
+        sub.add_argument('--app-context', type=Path, help='App-provided weather region JSON; no manual region selector')
         sub.add_argument('--goal', choices=['review', 'comfort', 'combination', 'detail'], default='review')
         sub.add_argument('--products', type=Path, help='JSON array of catalog product_id/version/schedule')
         sub.add_argument('--request-key', default=None)
@@ -152,6 +153,11 @@ def main(argv=None):
         elif command in ('start', 'demo'):
             key = args.request_key or uuid.uuid4().hex
             body = {'request_key': key, 'data_kind': 'synthetic_only', 'fixture': args.fixture, 'goal': args.goal}
+            if args.app_context:
+                context = json.loads(args.app_context.read_text())
+                if not isinstance(context, dict) or set(context) != {'weather_region'}:
+                    raise ValueError('App context must contain only weather_region; do not export GPS coordinates.')
+                body.update(context)
             if args.products:
                 body['products'] = json.loads(args.products.read_text())
             print(f'request_key={key}', file=sys.stderr)

@@ -57,6 +57,11 @@ def export_session(hub, request_id):
 def restore_session(hub, state, request_id):
     from skin_engine.kb_preview.app_bridge import AppBridge
     from skin_engine.kb_preview.routine import RoutineEngine
+    state = deepcopy(state)
+    # Earlier v1 sessions predate optional regional weather. Missing location
+    # stays unknown; every other field and the session identity remain strict.
+    if isinstance(state.get('values'), dict):
+        state['values'].setdefault('weather_region', None)
     if (set(state) != {'schema', 'request_id', 'values', 'catalog'}
             or state['schema'] != STATE_SCHEMA or state['request_id'] != request_id
             or set(state['values']) != set(STATE_FIELDS)):

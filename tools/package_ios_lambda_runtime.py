@@ -17,6 +17,7 @@ EXPLICIT = {
     'tools/control_plane_review.py', 'tools/control_plane_acquisition.py',
     'tools/control_plane_care.py', 'tools/preview_routine_approval.py',
     'app-integration/ios-runtime-requirements.txt',
+    AGENT + 'beauty_agent/weather_policy.json',
 }
 
 

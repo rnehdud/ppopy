@@ -9,7 +9,7 @@ Orchestrates a single-turn Pause/Resume state machine keyed by `request_id`:
 
 Strictly preserves:
 - SLM-KB decoupling (`SLMRequest` carries only `confirmed_observations`,
-  `product_evidence`, and `rag_chunks`; never `kb_judgments`)
+  `product_evidence`, `rag_chunks`, and optional regional `weather_context`; never `kb_judgments`)
 - `mode="development_preview"`, `production_enabled=False`,
   `requires_approval=True`, `saved=False`
 """
@@ -26,6 +26,7 @@ import sys
 from time import perf_counter
 from typing import Any, Protocol
 
+from .weather import DEFAULT_WEATHER_PROVIDER, WeatherRegion
 from .contracts import ObservationSlot
 from .guardrail.hard_guardrail import HardSafetyGuardrail
 from .local_catalog import LocalCatalogOverlay
@@ -114,6 +115,7 @@ class _ControlPlaneSession:
     last_choices: dict[str, str] = field(default_factory=dict)
     last_controls: list[dict[str, Any]] = field(default_factory=list)
     last_afa_result: dict[str, Any] | None = None
+    weather_region: WeatherRegion | None = None
     last_solution_message: str | None = None
     last_solution_status: str | None = None
     last_response_status: str | None = None
@@ -141,6 +143,7 @@ class ControlPlaneV3:
         local_catalog: LocalCatalogOverlay | None = None,
         top_k: int = 5,
         enable_default_offline_rag: bool = True,
+        weather_provider=DEFAULT_WEATHER_PROVIDER,
         remote_rag: ModalInferenceClient | None = None,
     ) -> None:
         default_fixture, self._afa_start, self._afa_assess, self._afa_edit = _import_afa_v5()
@@ -161,6 +164,7 @@ class ControlPlaneV3:
         )
         self.daily_slm_client = daily_slm_client
         self.guardrail = guardrail if guardrail is not None else HardSafetyGuardrail()
+        self.weather_provider = weather_provider
         if local_catalog is not None:
             self.local_catalog: LocalCatalogOverlay | None = local_catalog
         elif local_catalog_path is not None:
@@ -495,6 +499,9 @@ class ControlPlaneV3:
         latency_ms: dict[str, float] = {}
         session = self._get_or_create_session(request.request_id)
 
+        if request.weather_region is not None:
+            session.weather_region = request.weather_region
+
         # Stage 0: Input Routing (0ms Choice Fast Path vs structured observations)
         nlu_skipped = False
         if request.choice_selection is not None:
@@ -744,7 +751,14 @@ class ControlPlaneV3:
                 else:
                     product_evidence.append(item)
 
+        weather_context = None
+        if slm_mode == "solution" and session.weather_region is not None:
+            weather_start = perf_counter()
+            weather_context = await self.weather_provider.get_context(session.weather_region)
+            latency_ms["weather_ms"] = round((perf_counter() - weather_start) * 1000.0, 3)
+
         slm_request = SLMRequest(
+            weather_context=weather_context,
             mode=slm_mode,
             confirmed_observations=confirmed_observations,
             product_evidence=product_evidence,

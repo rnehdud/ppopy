@@ -159,6 +159,17 @@ def build_messages(request: SLMRequest, *, daily_mode: bool = False) -> list[dic
         system += " reference_question에 담긴 질문에 대해 제공된 문헌의 내용만 설명하세요."
         fields = _INPUT_FIELDS | {"reference_question"}
 
+    if request.mode == "solution" and request.weather_context is not None:
+        fields = fields | {"weather_context"}
+        system += (
+            " weather_context는 기상청의 선택 지역 날씨 참고 정보이며 사용자에게 확인한 피부 관찰이나 의학적 근거가 아닙니다. "
+            "temperature_c는 섭씨 기온, humidity_percent는 실외 상대습도 관측값입니다. "
+            "uv_forecast는 valid_from부터 valid_until까지의 자외선 지수 예보이며 관측값이나 실제 노출량이 아닙니다. "
+            "지역과 관측·예보 시각을 구분하고 null, missing, stale, invalid, unavailable 값을 추측하거나 0으로 취급하지 마세요. "
+            "날씨만으로 피부 상태·실내 습도·야외 활동·자극 원인을 단정하지 마세요. "
+            "날씨는 확인된 루틴과 문헌에 따른 안내를 보조하는 데만 쓰고 안전 제약을 완화하지 마세요."
+        )
+
     if request.user_context is not None:
         from .context_projection import project_context_payload
         if request.mode != 'nlu':

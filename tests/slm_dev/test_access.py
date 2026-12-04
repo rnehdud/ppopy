@@ -254,3 +254,32 @@ def test_correct_past_answer_preserves_original_turns(setup):
     updated = client.get(f"/dev/v1/reviews/{record['id']}/context", headers=headers).json()
     assert updated['turns'][:-1] == original['turns']
     assert [control['path'],'gentle'] in updated['questionnaire_history']
+
+
+def test_weather_region_survives_resume_and_exact_model_input_is_persisted(tmp_path):
+    import httpx
+    from datetime import datetime, timezone
+    from beauty_agent.weather import KMAWeatherProvider
+    now = datetime(2026, 12, 1, 1, tzinfo=timezone.utc).timestamp()
+    calls, generator = [], Generator()
+    def weather_handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={'region':'seoul', 'temperature':5, 'humidity':40,
+            'observedAt':(now-3600)*1000, 'uv':[{'time':(now-3600)*1000,'index':2}]})
+    provider = KMAWeatherProvider(transport=httpx.MockTransport(weather_handler), clock=lambda: now)
+    factory = lambda: ControlPlaneV3(slm_client=generator, weather_provider=provider)
+    directory = tmp_path / 'weather-server'
+    client = TestClient(create_app(directory, hub_factory=factory), base_url='http://127.0.0.1')
+    headers = login(client)
+    record = start(client, headers, weather_region='seoul')
+    assert not calls and not generator.calls
+    # Reload the server before answering: selected region must survive the checkpoint.
+    client = TestClient(create_app(directory, hub_factory=factory), base_url='http://127.0.0.1')
+    record = finish(client, headers, record)
+    assert len(calls) == len(generator.calls) == 1
+    wire = generator.calls[0]
+    assert wire['weather_context']['region'] == 'seoul'
+    assert wire['weather_context']['temperature_c'] == 5
+    data = client.get(f"/dev/v1/reviews/{record['id']}/context", headers=headers).json()
+    assert data['turns'][-1]['slm_calls'][0]['request']['weather_context'] == wire['weather_context']
+    assert len(calls) == 1  # Reopening history is not a new weather/model request.

@@ -19,6 +19,9 @@ from tools.preview_routine_approval import (
 )
 
 
+from beauty_agent.weather import WeatherRegion
+
+
 class CatalogSelection(BaseModel):
     model_config = ConfigDict(extra='forbid')
     product_id: str = Field(min_length=1, max_length=160)
@@ -29,6 +32,7 @@ class CatalogSelection(BaseModel):
 class PurposeStart(BaseModel):
     model_config = ConfigDict(extra='forbid')
     request_id: str = Field(min_length=1, max_length=120)
+    weather_region: WeatherRegion | None = None
     goal: Literal['review', 'comfort', 'combination', 'detail']
     products: list[CatalogSelection] | None = Field(default=None, min_length=1, max_length=12)
     deployment_context: Literal['synthetic_test'] = 'synthetic_test'
@@ -83,7 +87,7 @@ def create_app(hub=None, *, catalog=None, daily_service=None):
         if prepared is not None:
             session.bridge, session.doc = prepared
         session.doc = session.bridge.edit(session.doc, {'context.goal': payload.goal})
-        return await runtime_hub.handle_turn(RuntimeTurnRequestV3(request_id=payload.request_id))
+        return await runtime_hub.handle_turn(RuntimeTurnRequestV3(request_id=payload.request_id, weather_region=payload.weather_region))
 
     from beauty_agent.proactive.api import install_daily_routes
     install_daily_routes(app, runtime_hub, daily_service, catalog=catalog)

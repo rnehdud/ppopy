@@ -73,7 +73,8 @@ def test_complete_fixture_through_real_team_http_without_plan(fixture):
     assert turn['status'] in ('completed','held')
     assert len(generator.requests) == 1
     assert not ({'recommendation_plan','kb_judgments','explanation_slots'} & generator.requests[0].keys())
-    assert set(generator.requests[0]) == {'mode','confirmed_observations','product_evidence','rag_chunks','allowed_evidence_refs','distractor_refs','reference_question','timeout_seconds','max_response_bytes','user_context'}
+    assert set(generator.requests[0]) == {'mode','confirmed_observations','product_evidence','rag_chunks','allowed_evidence_refs','distractor_refs','reference_question','timeout_seconds','max_response_bytes','user_context','weather_context'}
+    assert generator.requests[0]['weather_context'] is None  # No region: no invented default weather.
     output = ROOT/'outputs/control-plane-compatible'
     output.mkdir(parents=True, exist_ok=True)
     (output/f'{fixture.stem}.json').write_text(json.dumps(turns,ensure_ascii=False,indent=2)+'\n')
