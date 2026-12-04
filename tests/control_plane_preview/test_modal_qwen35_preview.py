@@ -94,7 +94,7 @@ def test_ppo51_http_server_pins_merged_epoch1_and_thinking_off():
     for required in ('vllm==0.18.0','nvidia/cuda:12.8.1-devel-ubuntu24.04',
                      'flashinfer-cubin==0.6.6','torch==2.10.0','transformers==4.57.6',
                      'checkpoint-280','safe_merge=True',
-                     'VLLM_SCALEDOWN_SECONDS = 900','min_containers=MIN_CONTAINERS',
+                     "PPOPY_VLLM_SCALEDOWN_SECONDS', '60'",'min_containers=MIN_CONTAINERS',
                      'TRITON_CACHE_DIR','VLLM_CACHE_ROOT','TORCHINDUCTOR_CACHE_DIR',
                      "'/compile-cache':compile_cache",'resolve_http_model()'):
         assert required in source

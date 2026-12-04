@@ -135,7 +135,21 @@ def test_safety_hold_never_fetches_weather():
         async def get_context(self, region):
             pytest.fail('weather must not run on a hold')
     hub = ControlPlaneV3(weather_provider=NoWeather())
-    hub._determine_stop_mode = lambda result: ('hold', 'synthetic safety hold')
+    hub._determine_stop_mode = lambda result, *, proactive_maintain=False: ('hold', 'synthetic safety hold')
     hub.handle_turn_sync(RuntimeTurnRequestV3(request_id='hold-weather', weather_region='seoul'))
     _, response = _drive_demo_to_stop(hub, 'hold-weather')
     assert response.status == 'held'
+
+
+@pytest.mark.parametrize('daily_mode', [False, True])
+def test_weather_coexists_with_projected_user_context_and_daily_mode(daily_mode):
+    request = SLMRequest(mode='solution', weather_context=project(payload()),
+        user_context={'context_as_of': '2026-12-04T12:00:00+09:00',
+                      'selected_routine': [], 'current_reports': [], 'previous_reports': []})
+    before = request.model_dump(mode='json')
+    messages = build_messages(request, daily_mode=daily_mode)
+    wire = json.loads(messages[1]['content'])
+    assert wire['weather_context'] == before['weather_context']
+    assert wire['user_context']['schema_version'] == 'authenticated-user-context-v3'
+    assert request.model_dump(mode='json') == before
+    assert ('읽기 전용 일일 브리핑' in messages[0]['content']) is daily_mode

@@ -17,6 +17,7 @@ This repository is the shared workspace for **CSE 406: Software Engineering** an
 | Software Engineering specifications and deliverables | [courses/software-engineering](courses/software-engineering/README.md) |
 | AI research, AFA, RAG and SLM experiments | [courses/ai-applications](courses/ai-applications/README.md) |
 | Team app preview and bundled factual catalog | [app-preview](app-preview/README.md) |
+| Current app source and executed checks | [Final app](app-integration/FINAL_APP.md) · [December 4 handoff](docs/project-progress-2026-12-04.md) |
 | Selected application integration source | [app-integration](app-integration/README.md) |
 | Knowledge base and rule-engine preview | [KB](KB/README.md) · [skin_engine/kb_preview](skin_engine/kb_preview/README.md) |
 | Repository layout, scope and verification | [Layout](docs/repository-layout.md) · [Scope](docs/repository-scope.md) · [Verification](docs/verification.md) |

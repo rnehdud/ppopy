@@ -51,7 +51,9 @@ EPOCH1_HF_REVISION = '98358c1f73273e1b8622625e9e81c934bc286c59'
 EPOCH1_ADAPTER_SHA256 = '7fd96c97877cc5698507b9cca45af35dc961101b620d5f022719204405d366ab'
 VLLM_SERVED_MODEL = ('ppopy-qwen35-9b-base' if SERVING_VARIANT == 'base'
                      else 'ppopy-qwen35-9b-epoch1-checkpoint-280')
-VLLM_SCALEDOWN_SECONDS = 900
+VLLM_SCALEDOWN_SECONDS = int(os.environ.get('PPOPY_VLLM_SCALEDOWN_SECONDS', '60'))
+if not 60 <= VLLM_SCALEDOWN_SECONDS <= 900:
+    raise ValueError('PPOPY_VLLM_SCALEDOWN_SECONDS must be between 60 and 900')
 vllm_image = (
     modal.Image.from_registry('nvidia/cuda:12.8.1-devel-ubuntu24.04', add_python='3.12')
     .entrypoint([])
