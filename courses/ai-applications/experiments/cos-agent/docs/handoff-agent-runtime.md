@@ -1,5 +1,7 @@
 # Handoff: Python Agent Runtime 및 로컬 통합 CLI 구현
 
+> **2026-11-30 추가 인계:** `7acdcbc`의 v3 Control Plane에 Modal T4 RAG/SLM을 붙이는 실행 절차는 [Reference RAG 가이드의 Modal 연결 절](reference-rag-pipeline.md#modal-t4-control-plane-연결-2026-11-30)을 따른다. 아래의 과거 Step 1~2 청사진과 구분한다. 실제 Modal 배포·모델 실행은 실행 담당 팀원의 노트북에서 진행하며, 작성 컴퓨터의 로컬 검사는 원격 추론 성공을 뜻하지 않는다.
+
 > **용도**: `active-feature-acquisition` 워크트리에서는 RL-AFA(PPO 질문 선택 정책, E26/E28+) 학습·평가를 병행하고, 타깃 워크트리(`agent-skeleton-loop` 또는 `ppopy-antigravity`)에서는 **전체 요청을 진행하는 Python Agent Runtime과 로컬 통합 CLI**를 독립적으로 구현하기 위한 인수인계 및 Step 1~2 실행 청사진입니다.
 
 ---

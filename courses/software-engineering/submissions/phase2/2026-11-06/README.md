@@ -2,6 +2,8 @@
 
 These editable sources are based on the latest Revised A and B PDFs, with **Ppopy** in the title. Role Assignments uses the four course roles: User (Takgeon Kang and Geonil Won), Customer (Doyeong Koo), Software developer (all members) and Development manager (all members jointly). Data collection and testing are shared. Development areas are Doyeong Koo (app/backend, KB and integration), Takgeon Kang (agent) and Geonil Won (smart mirror). The proposal and all requirement-level specifications are preserved. Section III now follows the notice: platform choice and cost, software in use, and task distribution. The public course URL is stated in both documents. Line breaks, table placement and pagination can differ from the PDF originals.
 
+PDF originals: [Submission A](Ppopy_Submission_A.pdf) · [Submission B](Ppopy_Submission_B.pdf). Moved here from the repository root on 2026-12-04 without changing their bytes.
+
 | Main file | Contents |
 | --- | --- |
 | [Ppopy_Submission_A.tex](Ppopy_Submission_A.tex) | Proposal and requirements, R1–R10 and Q1–Q3 |

@@ -30,7 +30,16 @@ def test_api_schema_is_unchanged():
         assert preview['paths'][path] == contract
     for name, schema in team['components']['schemas'].items():
         assert preview['components']['schemas'][name] == schema
-    assert set(preview['paths']) - set(team['paths']) == {'/preview/start', '/preview/catalog'}
+    assert set(preview['paths']) - set(team['paths']) == {
+        '/preview/start', '/preview/catalog', '/preview/auth/google/status',
+        '/preview/auth/google/login', '/preview/auth/google/callback',
+        '/preview/auth/google/disconnect', '/preview/daily/recommendation', '/preview/daily/cache',
+        '/preview/daily/presets', '/preview/daily/preset',
+        '/proactive/run', '/proactive/mirror/latest',
+        '/preview/ios-bridge/turn',
+        '/preview/ios-bridge/sample',
+        '/preview/routine/proposal', '/preview/routine/approve',
+    }
     client = TestClient(create_app(ControlPlaneV3()))
     for path in ('/', '/client.mjs', '/app.mjs', '/style.css'):
         assert client.get(path).status_code == 200
@@ -64,7 +73,7 @@ def test_complete_fixture_through_real_team_http_without_plan(fixture):
     assert turn['status'] in ('completed','held')
     assert len(generator.requests) == 1
     assert not ({'recommendation_plan','kb_judgments','explanation_slots'} & generator.requests[0].keys())
-    assert set(generator.requests[0]) == {'mode','confirmed_observations','product_evidence','rag_chunks','allowed_evidence_refs','distractor_refs','reference_question','timeout_seconds','max_response_bytes','weather_context'}
+    assert set(generator.requests[0]) == {'mode','confirmed_observations','product_evidence','rag_chunks','allowed_evidence_refs','distractor_refs','reference_question','timeout_seconds','max_response_bytes','user_context','weather_context'}
     assert generator.requests[0]['weather_context'] is None  # No region: no invented default weather.
     output = ROOT/'outputs/control-plane-compatible'
     output.mkdir(parents=True, exist_ok=True)

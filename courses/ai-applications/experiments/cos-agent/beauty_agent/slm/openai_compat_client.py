@@ -75,7 +75,8 @@ class OpenAICompatSLMClient:
         *,
         api_key: str | None = None,
         temperature: float = 0.0,
-        max_tokens: int | None = 1024,
+        max_tokens: int | None = 512,
+        daily_mode: bool = False,
         adapter_revision: str | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         fallback: RuleBaselineFallback | None = None,
@@ -90,6 +91,7 @@ class OpenAICompatSLMClient:
         self._model = model
         self._temperature = temperature
         self._max_tokens = max_tokens
+        self._daily_mode = daily_mode
         self._adapter_revision = adapter_revision
         self._headers = {"Accept-Encoding": "gzip, deflate"}
         if api_key:
@@ -98,7 +100,7 @@ class OpenAICompatSLMClient:
         self._fallback = fallback if fallback is not None else RuleBaselineFallback()
 
     async def generate(self, request: SLMRequest) -> SLMResponse:
-        messages = build_messages(request)
+        messages = build_messages(request, daily_mode=self._daily_mode)
         try:
             content = await asyncio.wait_for(self._read_completion(request, messages), request.timeout_seconds)
             return SLMResponse(
@@ -125,6 +127,7 @@ class OpenAICompatSLMClient:
             "messages": messages,
             "stream": False,
             "temperature": self._temperature,
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         if self._max_tokens is not None:
             payload["max_tokens"] = self._max_tokens

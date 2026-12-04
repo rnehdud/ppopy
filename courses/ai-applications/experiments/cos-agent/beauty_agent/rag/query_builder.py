@@ -24,6 +24,25 @@ LABELS = {
     "environment.future_uv_index": "자외선 지수",
     "storage.sensory_change": "보관 중 색 냄새 분리 변화",
     "context.review_goal": "확인하려는 내용",
+    "context.goal": "확인하려는 내용",
+    "context.concern": "초기 피부 고민",
+    "context.discomfort": "초기 불편감",
+    "context.product_discomfort": "제품 사용 중 불편감",
+    "preview.skin_state": "현재 피부 상태",
+    "preview.sufficient": "한 단계만 사용한 보습 경험",
+    "removal_method": "사용한 선크림 세정 방법",
+    "moisturizing.after_wash_delay": "세안 후 보습 시점",
+    "sun.coverage_gaps": "자외선차단 도포에서 빠진 부위",
+    "method.water_temperature": "세안 물 온도",
+    "moisturizing.comfort": "보습제 사용 중 불편감",
+    "weather.humidity_pct": "오늘의 습도",
+    "weather.temperature_c": "오늘의 기온",
+    "weather.uv_index_max": "오늘의 최고 UV 지수",
+    "weather.precipitation_probability": "오늘의 강수 확률",
+    "weather.change_badges": "어제 대비 날씨 변화",
+    "weather.delta_vs_yesterday": "어제 대비 기상 변화량",
+    "schedule.outdoor_window": "일정에서 추출한 야외 활동 시간대 추정",
+    "schedule.activity_hint": "일정에서 추출한 활동 추정",
     "context.actual_use_sequence": "실제 사용 순서",
     "context.reported_findings": "보고된 관찰",
     "context.reported_timing": "보고된 시점",
@@ -31,6 +50,7 @@ LABELS = {
     "routine.goal": "루틴 목표",
     "routine.site": "루틴 부위",
     "routine.current_choice": "현재 선택 제품",
+    "routine.current_use_sequence": "확인한 제품 사용 순서와 시간대",
 }
 ALLOWED_PREFIXES = (
     "method.",
@@ -86,12 +106,19 @@ def build_query(
         raise ValueError("max_chars must be in [1, 8000]")
     parts = []
     for key, obs in sorted(confirmed_observations.items()):
-        if not key.startswith(ALLOWED_PREFIXES):
+        _, _, field = key.rpartition("|")
+        field = field.partition(":")[0]
+        # A previous model answer is briefing input, never retrieval evidence.
+        if field == "routine.prior_solution_guidance":
             continue
-        label = LABELS.get(key, key)
+        if field not in LABELS and not field.startswith(ALLOWED_PREFIXES):
+            continue
+        label = LABELS.get(field, field)
         if obs.state in {"unknown", "not_asked", "declined", "conflicting"}:
             parts.append(f"{label}: 미확인 ({obs.state})")
-        elif obs.state == "known" and obs.confirmed_by_user:
+        elif obs.state == "known" and (obs.confirmed_by_user or (
+            field.startswith(("weather.", "schedule.")) and obs.source == "automated_extraction"
+        )):
             value = json.dumps(
                 obs.value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
             )

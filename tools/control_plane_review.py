@@ -154,8 +154,15 @@ class ReviewHub:
 
     async def handle_turn(self, request):
         response = await self.hub.handle_turn(request)
+        return self._format_response(request.request_id, response)
+
+    async def handle_ios_bridge_turn(self, request_id, payload, *, catalog=None):
+        response = await self.hub.handle_ios_bridge_turn(request_id, payload, catalog=catalog)
+        return self._format_response(request_id, response)
+
+    def _format_response(self, request_id, response):
         if response.status == 'awaiting_user':
             return response
-        session = self.hub._sessions[request.request_id]
+        session = self.hub._sessions[request_id]
         message, refs = review_message(session, response)
         return type(response).model_validate({**response.model_dump(), 'message':message, 'evidence_refs':refs})

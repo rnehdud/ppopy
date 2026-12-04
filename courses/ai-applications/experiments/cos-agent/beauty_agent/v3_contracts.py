@@ -331,6 +331,7 @@ class SLMRequest(Contract):
     rag_chunks: list[ReferenceChunk] = Field(default_factory=list)
     allowed_evidence_refs: list[str] = Field(default_factory=list)
     distractor_refs: list[str] = Field(default_factory=list)
+    user_context: dict[str, JsonValue] | None = None
     reference_question: str | None = Field(default=None, min_length=1, max_length=4000)
     timeout_seconds: float = Field(default=DEFAULT_SLM_TIMEOUT_SECONDS, gt=0.0, le=60.0)
     max_response_bytes: int = Field(default=MAX_SLM_RESPONSE_BYTES, gt=0, le=MAX_SLM_RESPONSE_BYTES)

@@ -18,6 +18,31 @@ DEMO_ANSWERS = {
 }
 
 
+def test_session_history_reaches_slm_prompt_and_relative_date_guardrail():
+    captured = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        payload = json.loads(body['messages'][1]['content'])
+        captured.append(payload)
+        return httpx.Response(200, json={'choices':[{'message':{'content':
+            '### 핵심 안내\n3일 전 보고와 비교해요.\n\n'
+            '### 근거 및 이유\n확인된 자료만 참고해요.\n\n'
+            '### 확인이 필요한 한계\n미확인 값은 단정하지 않아요.'}}]})
+
+    client = OpenAICompatSLMClient(base_url='http://mock-slm.local/v1', model='test',
+                                 transport=httpx.MockTransport(handler))
+    hub = ControlPlaneV3(slm_client=client)
+    session = hub._get_or_create_session('history-guard')
+    session.doc.update(context_as_of='2026-12-03T00:30:00+09:00', previous_reports=[{
+        'recorded_at':'2026-12-01T15:30:00Z', 'field':'method.friction', 'value':'gentle',
+    }])
+    _, final = _drive_demo_to_stop(hub, 'history-guard')
+    assert captured[0]['user_context']['previous_reports'][0]['days_ago'] == 1
+    assert 'relative_date_mismatch' in final.trace.guardrail_flags
+    assert final.trace.slm_fallback_used
+
+
 def _drive_demo_to_stop(hub: ControlPlaneV3, request_id: str):
     resp = hub.handle_turn_sync(RuntimeTurnRequestV3(request_id=request_id))
     question_turns = 0
@@ -229,6 +254,10 @@ def test_invalid_choice_selection_raises_without_corrupting_session():
         "virtual_user_01_cleansing_sun.json",
         "virtual_user_02_moisturizing_dry.json",
         "virtual_user_03_recent_breakout_hold.json",
+        "user_01_daily_cleansing_sun.json",
+        "user_02_dry_two_step_moisturizer.json",
+        "user_03_waterproof_sun_cleansing_water.json",
+        "user_04_recent_breakout_conflict_hold.json",
     ],
 )
 def test_virtual_user_fixtures_run_end_to_end(fixture_name: str):

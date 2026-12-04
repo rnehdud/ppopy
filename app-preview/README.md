@@ -1,5 +1,69 @@
 # Recommendation Plan 없는 팀 호환 미리보기
 
+## 단일 서버 E2E / iOS 사실 브리지 (PR #51 이후)
+
+```powershell
+uv run --project courses/ai-applications/experiments/cos-agent --with tzdata python tools/control_plane_preview.py
+```
+
+<http://127.0.0.1:4188> 한 곳에서 카탈로그 상담, Proactive Daily, 출력 전용 미러,
+합성 iOS 브리지 테스트를 실행합니다. 상단 `/health` 배지는 **설정 상태**이고 원격 준비
+완료를 보증하지 않습니다. 실제 답변에는 SLM/RuleBaselineFallback을 별도로 표시합니다.
+미러는 GET `/proactive/mirror/latest`만 읽으며 HOLD에서 추천/타임라인을 숨깁니다.
+
+`GET /preview/ios-bridge/sample`은 서버 카탈로그 ID와 합성 사실/3일 전 이력을 제공합니다.
+`POST /preview/ios-bridge/turn`의 입력은 `request_id`, `context_as_of`, `field_context`,
+선택적 `draft`/`turn`입니다. AFA가 필요한 사실을 추가로 물으면 같은 `request_id`로 기존
+`POST /v3/turns` 버튼 계약을 이어 씁니다. Plan/KB 판단은 SLM에 전달하지 않습니다.
+원본 `app-integration/overlay/`는 변경하지 않습니다. 과거 사실은 current 관찰로 덮어쓰지
+않으며, 미응답은 known으로 변환하지 않습니다. 세션 시각은 명시적으로 받아 KST로 처리합니다.
+
+### 로컬 기준 루틴 승인 (AWS 저장 아님)
+
+완료된 상담에서만 승인 편집기를 엽니다. 변경은 사용자가 직접 선택하며 모델 문장을
+루틴 JSON 패치로 추측하지 않습니다. 서버가 Before/After Diff를 계산한 뒤 별도의
+명시적 승인 버튼으로 `POST /preview/routine/approve`를 호출합니다.
+`expected_revision` 충돌/HOLD/미완료 세션은 409, 잘못된 입력은 422입니다.
+실제 변경 전 전체 패치를 검증하므로 부분 적용하지 않습니다.
+
+기준 루틴은 해당 세션의 **별도 인메모리 `preview_routine_baseline`**에만 반영합니다.
+기존 문진·추천 원본은 감사용으로 보존하며, 이 변경이 기존 추천을 다시 검증하거나
+Daily 추천을 재생성한 것으로 취급하지 않습니다. AWS/DB/iOS로 자동 전송하지 않고,
+정규화된 `aws_handoff_payload`만 화면에 표시합니다. 이 구조를 운영 인증/저장 API로
+간주하면 안 됩니다. 서버 재시작 시 인메모리 승인 내역은 사라집니다.
+모든 응답은 `saved=false`, `persisted_to_db=false`입니다. 추후 AWS 수신 측의 인증,
+실제 portfolio revision/제품 버전 검증 및 DB 트랜잭션은 별도 구현 범위입니다.
+
+### 모델 연결과 재현
+
+[Modal 설정 예제](../courses/ai-applications/experiments/cos-agent/deploy/control-plane-modal.env.example)를
+참고합니다. `PPOPY_INFERENCE_BACKEND=offline`은 네트워크 SLM 호출을 막는 스위치이고,
+URL/키 설정 후 `openai`로 한 줄 변경하면 vLLM 경로를 씁니다. 두 모드 모두 로컬
+Tier 1/Tier 2 검색과 HardSafetyGuardrail을 유지합니다. 기본 로컬 RAG는 HashFallback
+진단용입니다. Qwen embedding/reranker의 의미 검색 품질 검증으로 해석하지 마세요.
+Tier 2의 로딩과 실제 문헌 선택은 다릅니다. 기존 명시적 출처 범위 계약을 유지합니다.
+
+vLLM 0.18의 [서버 CLI](https://docs.vllm.ai/en/v0.18.0/cli/serve/)에 맞춰
+`--default-chat-template-kwargs`로 thinking을 끄고 요청에도 같은 옵션을 보냅니다.
+서빙은 기존 PPO-51 Epoch 1 BF16 export를 우선 사용하며, 신규 학습/모델 승인을 의미하지 않습니다.
+
+검증 (루트와 cos-agent 경로를 구분합니다):
+
+```powershell
+# cos-agent 디렉터리
+uv run --locked pytest -q
+# 저장소 루트
+uv run --project courses/ai-applications/experiments/cos-agent --locked python -m pytest -q tests/control_plane_preview tests/proactive
+node --test app-preview/client.test.mjs
+python tools/verify_source_manifest.py
+python app-integration/checks/verify_overlay.py
+python tools/smoke_e2e_preview.py
+```
+
+스모크는 로컬 API에 합성 상담/안전 보류/브리지/프리셋/명시적 로컬 승인을 실행하고
+결과를 Git 제외 `outputs/e2e-web-ios-bridge/smoke.json`에 기록합니다. 개인 Calendar 제목이나
+토큰은 리포트에 저장하지 않습니다. 기본 offline 결과는 모델 추론이 아닌 규칙 대체 결과입니다.
+
 `rnehdud/ppopy`의 `feat/v3-control-plane-afa-v5` **96eb610d9f0861602de02d4949025aeb52925771**에서 만든 별도 작업 버전이다. 공유 브랜치는 `codex/afa-v5-preview-with-catalog`이며 기존 SkinAnalysis 작업 디렉터리, 공개 서버, 아이폰 설치본과 분리되어 있다.
 
 ## 실행
@@ -156,3 +220,93 @@ Chrome에서 제품 선택→해당 제품 질문→결과와 조합 선택→�
 미리보기 49개·클라이언트 10개·팀 API 회귀 17개 테스트 통과. 원본 27파일 해시와 KB 구조 95개 검사 통과. Git archive를 별도 임시 폴더에 풀고 묶인 카탈로그만으로 서버 실행, 2,929개 검색, 합성 루틴 생성 및 첫 상태 질문까지 확인했습니다. 의존성은 기존 잠금 파일 환경을 사용했습니다. Chrome에서 루틴 입력→목적 선택→점검 질문, 돌아가기 시 제품/시간 유지, 360·390·430px 가로 넘침 없음을 확인했습니다. [검증 기록](../docs/shared-preview-catalog-20261130.json).
 
 팀 API 기준은 위에 명시한 `96eb610`입니다. 공유 시점 원격 작업 브랜치의 이후 변경을 자동 병합하지 않았으며, 기존 팀 작업 브랜치와 main은 수정하지 않습니다.
+
+## 오늘의 아침 추천 미리보기
+
+루틴 점검 결과에서 **오늘의 아침 추천 미리보기**를 누르거나 `http://127.0.0.1:4188/?mode=daily`에서 합성 프리셋으로 바로 실행한다. 날씨·일정 위젯, 확인한 기존 루틴, 오늘의 참고 추천, 근거와 새로고침을 표시한다. 안전 확인이 남아 있으면 보류 안내를 표시한다. 루틴을 자동 변경하거나 저장하지 않는다. 스마트미러 전용 화면은 후속 작업이며 같은 HTTP API를 사용할 수 있다.
+
+### 로컬 실행
+
+저장소 루트의 PowerShell에서 실행한다. Google 키가 없으면 실제 Open-Meteo 날씨와 **합성 예시 일정**을 사용한다. 네트워크 실패 시 날씨는 미확인으로 남는다. 기본 서버는 SLM 호출 없이 규칙 기반 대체 안내를 표시한다.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = Join-Path (Get-Location).Path 'outputs/proactive-py312'
+uv run --python 3.12 --project courses/ai-applications/experiments/cos-agent --locked --group modal --with tzdata python -m tools.control_plane_preview --port 4188
+```
+
+`http://127.0.0.1:4188`에서 합성 루틴을 구성하고 점검을 마친다. 종료는 `Ctrl+C`다. Qwen 모델을 연결하려면 위의 **Qwen 3.5 9B Base로 실행하기** 명령을 사용한다. 해당 명령은 A100 40GB이며, `--serve-port 4188`로 바꾸면 아래 OAuth 기본 URI와 일치한다. 4190을 사용하면 Google Console과 환경 변수의 리디렉션 URI도 모두 4190으로 맞춘다. `PPOPY_INFERENCE_BACKEND=modal`은 별도 배포 앱(기본 `ppopy-rag-slm`)을 선택하는 기존 경로이므로 Qwen A100 실행 명령과 구분한다.
+
+### Google Calendar 연결 설정
+
+1. Google Cloud Console에서 프로젝트를 선택하고 **Google Calendar API**를 사용 설정한다.
+2. Google Auth Platform의 동의 화면/브랜딩을 구성한다. 외부·테스트 모드라면 테스트 사용자에 본인 계정을 추가한다.
+3. OAuth 클라이언트를 **웹 애플리케이션**으로 생성한다. 승인된 리디렉션 URI에 `http://127.0.0.1:4188/preview/auth/google/callback`을 정확히 등록한다.
+4. 루트 `.env`(Git 제외) 또는 같은 PowerShell에서 아래 값을 설정하고 서버를 실행한다. `.env.example`은 빈 슬롯 안내이며, `tools.control_plane_preview` 및 `modal_qwen35_preview --serve-port` 시작 시 루트 `.env`가 있으면 비어 있는 환경 변수만 자동으로 채운다(이미 설정된 PowerShell 환경 변수가 우선). 실제 값은 로컬 환경에만 둔다.
+
+```powershell
+$env:PPOPY_GOOGLE_CLIENT_ID = '발급받은 Client ID'
+$env:PPOPY_GOOGLE_CLIENT_SECRET = '발급받은 Client Secret'
+$env:PPOPY_GOOGLE_REDIRECT_URI = 'http://127.0.0.1:4188/preview/auth/google/callback'
+$env:PPOPY_GOOGLE_TOKEN_PATH = Join-Path (Get-Location).Path 'outputs/google_oauth_token.json'
+$env:PPOPY_DAILY_CACHE_PATH = Join-Path (Get-Location).Path 'outputs/daily_cache.sqlite3'
+$env:PPOPY_WEATHER_LAT = '37.5665'
+$env:PPOPY_WEATHER_LON = '126.9780'
+```
+
+5. 일일 추천 화면에서 **Google Calendar 연결**을 누르고 본인 계정으로 동의한다. 읽기 전용 `https://www.googleapis.com/auth/calendar.readonly` 범위만 요청하며 기본 캘린더의 당일 일정을 표시한다. 연결 해제는 로컬 토큰·관련 캐시를 즉시 삭제하고 Google 토큰 폐기도 시도한다. 네트워크 오류로 원격 폐기가 실패하면 Google 계정의 연결된 앱 설정에서도 권한을 제거할 수 있다.
+
+토큰과 캐시는 Git 무시 경로인 `outputs/`에 둔다. 이 서버는 루프백 개발용 단일 사용자 미리보기이며 계정별 인증·격리가 구현된 공개 서비스가 아니다. 실제 Google 계정 동의는 개발자가 키를 입력한 뒤 확인해야 한다. 자동 검사는 합성 OAuth 서버 응답을 사용한다.
+
+### 컨텍스트와 저장 경계
+
+#### 1단계 상담 안내와 2단계 일일 브리핑
+
+일반 상담(`handle_turn`)이 끝나면 가드레일을 통과한 안내·완료/보류 상태·인용 ref를 세션의 `last_solution_*` 필드에 보관한다. 일일 추천은 세션 복사본을 읽고 이 값을 덮어쓰지 않는다. 1단계가 completed이며 안내가 있는 경우만 `routine.prior_solution_guidance` 슬롯으로 전달하며, 출처는 `automated_extraction`, 사용자 확인은 false다. 이 모델 출력은 RAG 검색어·과학적 근거·사용자 발화로 사용하지 않는다.
+
+2단계는 이 안내와 `routine.current_use_sequence`를 기준으로 오늘의 날씨·일정 힌트를 결합한 실행 참고 브리핑을 생성한다. 제품 교체·루틴 변경·저장은 허용하지 않는다. 1단계 안내나 상태가 바뀌면 같은 날씨에서도 캐시를 재사용하지 않으며, 외부 조회·생성 도중 바뀌면 이전 결과를 반환하지 않는다.
+
+PR #48의 날씨 제외 문맥 생성기와 함께 쓸 때는 생성기를 분리해 주입한다.
+
+```python
+hub = ControlPlaneV3(
+    slm_client=context_generator,       # 1단계: weather.*를 받지 않는 문맥 생성기
+    daily_slm_client=daily_generator,    # 2단계: 날씨·비식별 일정 신호를 받는 생성기
+)
+```
+
+`daily_slm_client`를 생략하면 기존 `slm_client`를 재사용한다. 캐시의 생성 백엔드 구분도 실제 일일 생성기를 따른다. 이 연결 지점은 PR #48이나 QLoRA 가중치를 자동 병합·배포하지 않는다. 자동 검사는 날씨 입력을 거부하는 1단계 생성기와 별도 2단계 생성기를 사용하며 실제 모델 품질 평가는 별도다.
+
+`beauty_agent/proactive/`는 계약·날씨·캘린더·캐시·서비스·HTTP 경로를 분리한다. Python/FastAPI/Pydantic, 비동기 httpx, 표준 SQLite, HTML/CSS/JavaScript 모듈을 사용한다. 기존 ControlPlane의 로컬 Reference RAG, 교체 가능한 SLM, HardSafetyGuardrail을 재사용한다. Qwen 연결 옵션은 Modal CLI/A100 40GB/PyTorch/Transformers의 Qwen3.5-9B-Base다.
+
+- 루틴 원본: 제품 ID·버전·시간대·순서와 사용자 응답을 서버 메모리 세션에 보관한다. 서버를 재시작하면 사라진다. 영구 승인 루틴 DB는 구현하지 않는다.
+- 일정: 제목·정확한 시작/종료 시각은 위젯 응답과 일시적 메모리에만 있다. SLM과 SQLite에는 전달하지 않는다. 제목에서 정해진 키워드로 얻은 `outdoor_window`·`activity_hint` 열거값만 `calendar_hint` 출처와 함께 전달한다. 이 값은 사용자가 확인한 활동이 아니다.
+- 날씨: 현재 기온·습도, 당일 최고 UV·강수 확률과 출처를 전달한다. 예보 데이터이며 실제 개인 노출 측정값이 아니다.
+- 추천: 가드레일을 통과한 완료 응답만 `(routine_hash, 서울 날짜, context_fingerprint)` 키로 임시 저장한다. 기본 TTL은 30분이며 서울 자정을 넘지 않는다. 매 요청마다 위젯을 다시 조회하고 값이 바뀌면 새 추천을 생성한다. 수동 새로고침은 캐시를 우회한다.
+- 안전 보류: 캐시를 사용하지 않고 기존 캐시도 무효화한다. 일반적인 유지 안내만 선택적으로 solution 경로를 사용한다. 기존 질문 흐름의 종료 정책은 유지한다.
+- 응답은 항상 `development_preview`, `production_enabled=false`, `requires_approval=true`, `saved=false`, `ephemeral_cache=true`, `persisted_to_routine=false`다. 모델 입력의 기존 6개 필드와 KB 판단 비전달 경계를 유지한다.
+
+| 경로 | 용도 |
+| --- | --- |
+| `GET /preview/auth/google/status` | configured/connected만 반환 |
+| `GET /preview/auth/google/login` | state·PKCE와 브라우저 쿠키를 묶어 동의 화면으로 이동 |
+| `GET /preview/auth/google/callback` | state 확인·토큰 교환 후 화면 복귀 |
+| `POST /preview/auth/google/disconnect` | 토큰·일일 캐시 삭제 |
+| `POST /preview/daily/recommendation` | `{request_id, latitude?, longitude?, force_refresh?}`로 일일 응답 조회 |
+| `DELETE /preview/daily/cache` | 로컬 일일 캐시 무효화 |
+
+OAuth 복귀 때는 HttpOnly 세션 쿠키로 점검한 루틴을 다시 찾는다. 점검 세션이 없으면 409로 새 점검을 요구한다. 기본 좌표는 서울이며 환경 변수 또는 요청 좌표로 바꾼다. 모든 시간대 표시는 현재 서울 기준이다.
+
+출처: [Google 웹 서버 OAuth 공식 문서](https://developers.google.com/identity/protocols/oauth2/web-server), [Calendar events.list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list), [Open-Meteo API](https://open-meteo.com/en/docs). 외부 문서 원문·전체 캡처는 저장소에 복제하지 않았다. 날씨 데이터 제공자는 Open-Meteo이며 [CC BY 4.0 및 무료 비상업 API 이용 조건](https://open-meteo.com/en/terms)을 따른다. 화면에 제공자 링크를 표시하며 데이터를 한국어 위젯과 비식별 모델 입력으로 변환한다.
+
+### 회귀 검사
+
+```powershell
+# cos-agent 디렉터리에서
+uv run --locked --group modal pytest -q
+# 저장소 루트에서
+uv run --project courses/ai-applications/experiments/cos-agent --with tzdata pytest -q tests/control_plane_preview/ tests/proactive/
+node --test app-preview/client.test.mjs
+python tools/verify_source_manifest.py
+```
+
+Windows에서는 위의 독립 Python 3.12 환경을 지정해 실행할 수 있다. Windows용 `tzdata`는 잠금 의존성에 포함하며 `--with tzdata`도 사용할 수 있다. 동결 AFA 입력 두 파일의 원래 CRLF 바이트는 cos-agent `.gitattributes`로 보존한다. E59 검사에서 course 633개, 미리보기·신규 기능 96개, JavaScript 12개가 통과했고 원본 해시는 27/27 일치했다. 통과 여부만으로 실제 Google 연결이나 모델 추천의 임상 타당성을 주장하지 않는다.
