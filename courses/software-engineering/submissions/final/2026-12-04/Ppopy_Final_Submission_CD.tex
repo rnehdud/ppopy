@@ -1,0 +1,878 @@
+% Ppopy — CSE406 Software Engineering final submission (IEEE conference format)
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{newunicodechar}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage{listings,xcolor}
+\usepackage{cite,url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,frame=single,rulecolor=\color{gray},backgroundcolor=\color{gray!6},
+  aboveskip=4pt,belowskip=4pt,xleftmargin=2pt,xrightmargin=2pt}
+\hypersetup{pdftitle={Ppopy: Evidence-Based Skincare Routine Review with a Home Smart Mirror},
+  pdfauthor={Doyeong Koo; Takgeon Kang; Geonil Won}}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{document}
+\title{Ppopy: Evidence-Based Skincare Routine Review\\with a Home Smart Mirror\\[0.5em]{\large Team CosMate}}
+
+\author{
+\IEEEauthorblockN{Doyeong Koo}
+\IEEEauthorblockA{Department of Information Systems\\Hanyang University\\Seoul, Republic of Korea\\koody1125@hanyang.ac.kr}
+\and
+\IEEEauthorblockN{Takgeon Kang}
+\IEEEauthorblockA{Department of Information Systems\\Hanyang University\\Seoul, Republic of Korea\\mms123601@gmail.com}
+\and
+\IEEEauthorblockN{Geonil Won}
+\IEEEauthorblockA{Department of Information Systems\\Hanyang University\\Seoul, Republic of Korea\\lingsinsillicon12097@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Ppopy is an iPhone app and cloud backend that reviews a skincare routine the user already has and indicates what to maintain, adjust or check. It delivers the result on an output-only smart mirror at home. The app compares confirmed product versions and morning/evening order with knowledge-base (KB) rules for cleansing, moisturizing and sun protection, and asks only questions whose answers would change a decision. Rules make the decision; a small language model (SLM), Qwen~3.5~9B, explains it while citing only retrieved sources. Every morning and evening, a daily briefing combines the routine with weather and schedule signals and appears on the mirror; when a safety check is needed, the guidance is hidden. On 100 synthetic validation cases, only the configuration combining retrieval-augmented generation (RAG) and QLoRA fine-tuning passed all format and safety gates (100/100), and vLLM serving reduced mean generation latency to 0.68\,s. Over 176 synthetic conditions, the question-selection policy asked 45.9\% fewer questions than a fixed order. On the physical mirror, QR pairing with a six-digit confirmation number displayed a team member's saved routine and check guidance, and unlinking removed it. These are software checks on synthetic data; they do not establish user benefit or clinical effect.
+\end{abstract}
+
+\begin{IEEEkeywords}
+skincare decision support, knowledge base, active feature-value acquisition, retrieval-augmented generation, smart mirror
+\end{IEEEkeywords}
+
+\begin{table}[!t]
+\caption{Role Assignments}\label{tab:roles}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.52cm}P{1.58cm}L@{}}\toprule
+\textbf{Role} & \textbf{Name} & \textbf{Task description}\\\midrule
+User & Takgeon Kang, Geonil Won & Review routine workflows, app questions and mirror usability.\\
+Customer & Doyeong Koo & Define requirements, feature priorities, budget and acceptance criteria.\\
+Software developer & All members & Koo: iOS app, AWS backend, KB and integration. Kang: AFA questions, daily-briefing API and model serving. Won: SLM training and evaluation, mirror hardware and display. All: data collection and testing.\\
+Development manager & All members (joint) & Share schedule and progress, agree on changes and review system integration.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Background}
+
+Skincare is a repeated daily routine rather than a single purchase. Women in their 20s and 30s, the main consumer group for cosmetics, reportedly use three or more products a day, and online shopping lets them buy products without in-store guidance~\cite{lee2025}. Using these products safely requires reading the usage instructions, precautions and full ingredient list. A 2025 survey of 317 women in their 20s and 30s in Seoul and Gyeonggi found a clear gap between this requirement and actual behavior~\cite{lee2025}:
+\begin{itemize}
+\item At purchase, 58.4\% checked usage instructions, 43.2\% checked precautions, and only 24.6\% checked the full ingredient list.
+\item A further 22.4\% wanted to check ingredients but did not understand them.
+\item 60.3\% had experienced side effects such as redness, small bump-like inflammation, stinging or itching, most often from creams, toners and essences.
+\item After a reaction, 72.8\% stopped the product and switched to another, and 92.1\% did not know which ingredient might have caused it.
+\end{itemize}
+The authors conclude that legally required labels alone do not change behavior. They call for information tailored to consumers, including delivery through mobile apps~\cite{lee2025}.
+
+These findings have two implications for software. First, for many users the barrier is interpreting information rather than accessing it: the label is printed on the package, but users cannot relate it to their own use. Second, the decisions users actually face concern the routine rather than a single product in isolation: whether to keep a step, how to remove sunscreen, or which of two moisturizers to drop. Switching products without knowing what went wrong can carry the same problem into the next product.
+
+Ppopy, the system presented in this paper, responds to these findings with an iPhone app and a cloud backend that review a user's existing routine rather than a single product. It compares confirmed products and user reports with a knowledge base (KB) for cleansing, moisturizing and sun protection, and asks only questions whose answers would change its advice. It also delivers the resulting guidance on a home smart mirror in the morning and evening.
+
+\subsection{Problem Statement (Client's Needs)}
+
+Our client needs a system that helps a user decide what to maintain, adjust or check in a skincare routine the user already has. We identify four needs:
+\begin{enumerate}
+\item \textbf{Routine-level review (R2--R4).} The system should review the products the user actually uses, in morning and evening order, against criteria for cleansing, moisturizing and sun protection. Each product must be linked to its confirmed version and ingredient label.
+\item \textbf{Questions that change the decision (R5--R6).} Information such as how sunscreen was removed or what changed recently is often missing. The system should ask for it only when the answer would change the guidance. It should accept ``don't know'' and update dependent guidance when the user revises an answer.
+\item \textbf{Visible reasons and limits (R1, R6--R7, R10, Q1, Q3).} Guidance should show its reasons and evidence and keep unknown or conflicting information marked as unknown. The system must not diagnose skin conditions or claim clinical effects. Personal records must be restricted to their owner, with consent.
+\item \textbf{Guidance at the point of use (R8--R9).} Advice is most useful at the washbasin or vanity when the routine starts, not only when the user happens to open the app.
+\end{enumerate}
+
+\subsection{Common Concepts and Object Definition}
+
+Table~\ref{tab:terms} defines the terms used throughout this paper. Each object is stored separately so that every decision can be traced to its inputs (R7).
+
+\begin{table}[!t]
+\caption{Common Concepts and Objects}\label{tab:terms}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.75cm}L@{}}\toprule
+\textbf{Term} & \textbf{Definition}\\\midrule
+Product version & A specific product and variant, identified by a product ID and version. It carries its ingredient label and label status (confirmed, missing or conflicting).\\
+Routine plan & The user-confirmed, ordered list of products for the morning (AM) or evening (PM) session.\\
+Actual-use report & A user's record that a routine was performed, with its start time and the products and methods actually used. It is kept separate from the plan.\\
+Observation & Information the user reports, such as discomfort, recent changes or how sunscreen was removed. Its value is confirmed, unknown or skipped.\\
+KB rule / Exception & A versioned criterion for cleansing, moisturizing or sun protection, with the conditions under which it does not apply and its source.\\
+Decision & The outcome for a routine step: maintain, adjust, check or defer. It is linked to the rules and observations that produced it.\\
+Question & A follow-up request for a missing observation, asked only when its possible answers lead to different decisions.\\
+Guidance & The user-facing explanation of a decision, with its reasons and evidence.\\
+Routine Check & One review session. It includes answers, revisions and a saved result that can be reopened.\\
+Routine slot & The fixed period that decides which session the mirror shows: morning 05:00--16:59 and evening 17:00--04:59 (Seoul time).\\
+Daily briefing & Same-day reference guidance built from the confirmed routine and the last check result plus today's weather and schedule signals. It never changes or saves the routine and is cached for at most 30 minutes.\\
+Mirror / Display scope & An output-only display that the user links to the account in the app, and the scope it may read (routines and results). The link can be removed in the app.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Research on Related Software and Algorithms}
+
+\subsubsection{Related software}
+Hwahae, a widely used Korean beauty app, combines reviews and rankings with ingredient information such as allergy-caution and skin-type-specific ingredients~\cite{hwahae}. INKEEDecoder explains ingredient lists~\cite{inkee}, and SkinSort's routine creator helps users organize products into a routine~\cite{skinsort}. HiMirror is a smart mirror that analyzes facial images, stores the user's products and recommends products~\cite{himirror}. These tools help users read ingredients, organize routines or track their appearance. To our knowledge, none of them does all three of the following:
+\begin{itemize}
+\item reviews how a user actually carries out a routine;
+\item asks only questions whose answers would change the advice;
+\item delivers the resulting guidance on a home display when the routine is carried out.
+\end{itemize}
+
+\subsubsection{Question selection}
+Active feature-value acquisition (AFA) originated in predictive modeling. There it selects which costly missing feature values to acquire so that a model improves most cost-effectively, guided by an estimate of information value~\cite{saar2009}. Value-of-information analysis in decision-theoretic expert systems addresses the same problem at decision time: which test to perform next. Exact computation is intractable, so many systems adopt a myopic assumption that considers one additional observation at a time~\cite{heckerman1993}. Ppopy applies this idea to a single user's routine check:
+\begin{itemize}
+\item For each candidate question, it considers each possible answer.
+\item It asks the question only if different answers lead to different decisions.
+\item It stops when no remaining question can change the decision.
+\end{itemize}
+Because the KB rules are explicit, the effect of each possible answer can be traced to specific rules.
+
+\subsubsection{Reference retrieval and small language models}
+Leaving guidance text to a generative model can introduce unsupported or clinical claims. Retrieval-augmented generation (RAG) attaches retrieved documents to the generation input so that an answer records which sources it relies on~\cite{lewis2020}. QLoRA trains only low-rank adapters on a 4-bit quantized base model, making it possible to fine-tune a large model on a single GPU~\cite{dettmers2023}. Ppopy leaves decisions to KB rules and asks the generative model only to explain a decision already made, citing allowed sources. Sources are retrieved in two stages, embedding search followed by reranking, and the model is served with vLLM, which is based on PagedAttention~\cite{kwon2023}. The routine shown on the mirror is chosen by fixed morning (05:00) and evening (17:00) slots rather than an estimate of actual start times: early users have too little history for an estimate, and fixed slots are more predictable for users.
+
+This paper makes three contributions:
+\begin{enumerate}
+\item requirements derived from documented consumer behavior and the client's needs;
+\item the design and implementation of a routine review that connects product versions, KB rules and decision-dependent questions;
+\item an implemented system that delivers that guidance, with weather and schedule context, on an output-only home mirror.
+\end{enumerate}
+Section~II lists the requirements, Section~III describes the development environment, Section~IV gives the specifications, Section~V presents the architecture and implementation, Section~VI demonstrates use cases, Section~VII reports the evaluation and Section~VIII discusses lessons learned.
+
+% =====================================================================
+\section{Requirements}
+
+We divide the four client needs of Section~I-B into functional requirements R1--R10 and quality requirements Q1--Q3. Section~IV specifies how each is implemented under the same ID, and Section~VI demonstrates them with use cases.
+
+\subsection{Functional Requirements}
+
+\subsubsection*{R1. Sign-in and consent}
+Saving or reading personal routine records requires sign-in and consent for that scope. Each record is visible only to its owner.
+
+\subsubsection*{R2. Product confirmation and ingredient labels}
+Users find a product by name, brand or photo and confirm the product and its variant (size). The system keeps the product ID and version together with the label status (confirmed, missing or conflicting). A product missing from the catalog may be supplemented by a source-linked external lookup, but its ingredients are not treated as facts until the product version is confirmed.
+
+\subsubsection*{R3. Owned products, routine plan and use records}
+Owned products, the AM/PM order (routine plan) and reports of actual use and discomfort are managed separately. Users can edit the order and session; an edit invalidates earlier results that depended on the routine.
+
+\subsubsection*{R4. Contextual KB review}
+The confirmed routine and observations are reviewed against cleansing, moisturizing and sun-protection rules and their exceptions. Confirmed facts are distinguished from unknown or conflicting information, and unknown values never establish a difference.
+
+\subsubsection*{R5. Decision-dependent questions}
+The system asks only for information whose possible answers lead to different decisions. It accepts ``don't know'' and skipping, recomputes dependent questions and guidance when an answer is revised, and stops when no further question can change the decision.
+
+\subsubsection*{R6. Decisions with supported guidance}
+Each routine step receives maintain, adjust, check or defer, linked to its rules and sources. A generated explanation may cite only allowed sources and is shown only if it passes the safety check; otherwise rule-based text is shown. Guidance does not change the routine until the user accepts it in the app.
+
+\subsubsection*{R7. Separate, traceable records}
+Routine plans, use records, check sessions (answers and revisions), decisions, generated explanations with citations, daily briefings and mirror display state are stored separately, so every result can be traced to its inputs and versions.
+
+\subsubsection*{R8. Mirror pairing and output-only display}
+In the app, users can link one mirror to their account and unlink it. The mirror accepts no input and shows only the read-only scope of the linked account; questions, answers and routine edits remain in the app.
+
+\subsubsection*{R9. Daily briefing by time slot}
+The mirror shows the morning routine from 05:00 to 16:59 and the evening routine from 17:00 to 04:59, together with the weather. The server combines the confirmed routine and the last check result with today's weather and schedule signals to produce same-day guidance. When a safety check is needed, the guidance is hidden and the user is directed to the app; expired guidance, or guidance built from changed inputs, is not shown.
+
+\subsubsection*{R10. Account and connection controls}
+Logout, consent withdrawal, mirror unlinking, calendar disconnection and account deletion are provided separately. When authority ends, personal access and display stop, and a deletion request is distinguished from completed deletion.
+
+\subsection{Quality Requirements}
+
+\subsubsection*{Q1. Personal information protection}
+Transmission uses HTTPS, and the mirror and model receive only the minimum fields. Raw event titles, OAuth tokens and model debug data are excluded from mirror responses and model inputs. The mirror does not try to identify the person in front of it.
+
+\subsubsection*{Q2. Reliability and responsiveness}
+Stale replies and duplicate requests are discarded, and a request with an unknown outcome is not resent automatically. If an external lookup or generation fails, the result is shown as unknown or replaced by rule-based text. Targets are a mean generation time of 1\,s or less and app answer, save and reopen round trips of 2\,s or less.
+
+\subsubsection*{Q3. Traceability and verification}
+Each requirement has a reproducible automated test or inspection procedure, and synthetic tests, real-device checks and real-user results are reported separately.
+
+% =====================================================================
+\section{Development Environment}
+
+\subsection{Choice of Software Development Platform}
+
+\subsubsection{Platforms and rationale}
+Ppopy runs in four environments, each chosen for the work it performs.
+\begin{itemize}
+\item \textbf{iPhone app (iOS).} Our target users carry an iPhone every day, and product photos require a camera. Capacitor packages a React interface as an iOS app with native camera access, and the same web interface code is reused by the mirror and the development preview~\cite{react,capacitor}.
+\item \textbf{AWS serverless backend.} Amazon API Gateway, AWS Lambda (Python) and Amazon Aurora PostgreSQL. Code runs only on request, which suits a student project's traffic, needs no server administration, and supports relational storage of linked account and routine records. Course AWS credits covered the cost.
+\item \textbf{Modal GPU inference.} A 9B language model and the embedding and reranking models cannot run on Lambda. Modal is a serverless platform billed by GPU time~\cite{modal}; we trained on an H100 80GB and served on an A100 40GB only when needed.
+\item \textbf{Raspberry Pi mirror.} The mirror needs a dedicated small computer with HDMI and Wi-Fi~\cite{rpi}. A Raspberry Pi~4B runs the mirror page in Chromium kiosk mode, and systemd services start the display and refresh timer at boot.
+\end{itemize}
+
+\subsubsection{Programming languages and rationale}
+\begin{itemize}
+\item \textbf{TypeScript (app interface).} Request and response types make confirmed and unknown values explicit, catching at compile time the error of displaying unconfirmed information as fact.
+\item \textbf{Python (backend, KB, AFA, RAG, SLM).} KB rules and question policies are written as functions that pytest can check, and PyTorch, Transformers, PEFT and vLLM all support Python. FastAPI and Pydantic validate the API contracts.
+\item \textbf{JavaScript ES modules (mirror page).} They run directly in the Pi's browser without a build step, which keeps deployment simple.
+\item \textbf{SQL (PostgreSQL).} Linked records such as accounts, routines and check sessions are managed with versioned migrations.
+\end{itemize}
+
+\subsubsection{Cost estimate}
+Table~\ref{tab:cost} covers one development month, one Apple Developer year and one mirror. AWS and Modal ran on credits, so their actual charges were KRW~0. The modeled AWS cost is the Phase~2 estimate for a Seoul-region Aurora service averaging 0.5~ACU continuously, 10\,GB of storage and 100,000 API requests per month~\cite{aurora}. Modal ran on free credits of USD~30 on each of three accounts (USD~90 in total), of which about USD~87.46 was used: two accounts were exhausted and the third used about USD~27.46. Mirror hardware prices are the Phase~2 reference prices; the purchase prices of the Raspberry Pi~4B, power supply and storage actually used are being confirmed.
+
+\begin{table}[!t]
+\caption{Project Cost}\label{tab:cost}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L>{\raggedleft\arraybackslash}p{1.55cm}@{}}\toprule
+\textbf{Item / quantity or period} & \textbf{KRW}\\\midrule
+ChatGPT Pro, 1 month (development aid) & 144,545\\
+Apple Developer, 1 year & 129,000\\
+AWS, 1 month, always available (course credits) & 0$^1$\\
+Modal GPU, H100 training and inference (free credit) & 0$^2$\\
+Product lookup API, 100 registrations (estimate) & 600\\
+Existing computer and iPhone & 0\\
+27-inch monitor, 1 & 95,000\\
+3\,mm acrylic, reflective film, spray bottle, squeegee & 21,140\\
+VHB tape 3\,m, epoxy (optional) & 13,700\\
+Estimated material delivery & 8,500\\\midrule
+\textbf{Subtotal of priced items} & \textbf{412,485}\\
+Raspberry Pi 4B, power, microSD, HDMI cable, frame & [to confirm]\\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize $^1$Modeled cost KRW 116,200 per month. $^2$About USD 87.46 of USD 90 in free credits (three accounts of USD 30).
+\end{table}
+
+\subsubsection{Development environment}
+Table~\ref{tab:env} lists the environment actually used and the deployment targets. Team members reproduce the same repository on macOS and Windows (PowerShell) from uv lock files.
+
+\begin{table}[!t]
+\caption{Development Environment and Deployment Targets}\label{tab:env}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.6cm}L@{}}\toprule
+\textbf{Item} & \textbf{Version or specification}\\\midrule
+Computer & MacBook Pro M4 Pro, 12-core CPU, 24\,GB RAM, macOS 26.3.1, Xcode 26.6; members' Windows PCs\\
+App & React 19.2.8, TypeScript 5.9.3, Vite 7.3.6, Capacitor 8.5.1, Node.js 24.13.0\\
+Backend, agent & Python 3.12 (uv), FastAPI, Pydantic 2, httpx; KB copy compatible with Python 3.9.6\\
+Tests & pytest 8.4.2, Vitest 3.2.7, Playwright 1.62.1, \texttt{node --test}\\
+Cloud & AWS API Gateway (HTTP API), Lambda (Python 3.12), Aurora PostgreSQL (RDS Data API), EventBridge, CloudWatch/SNS\\
+Models & Modal 1.6.4; H100 80GB (training, evaluation), A100 40GB (serving); PyTorch 2.10.0+cu128, Transformers 4.57.6, vLLM 0.18.0, CUDA 12.8 image\\
+Retrieval & Qwen3-Embedding-0.6B, Qwen3-Reranker-0.6B, FAISS CPU (IndexFlatIP)\\
+Records & MLflow 3.6.0 (local); evaluation reports with SHA-256 hashes\\
+Mirror & Raspberry Pi 4B, DietPi Bookworm (configuration target), Chromium kiosk (X11), systemd services and timer\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Use of commercial cloud platforms}
+The app backend is deployed on AWS. HTTPS requests from the iPhone app pass through API Gateway to a versioned Python Lambda, which reads and writes Aurora PostgreSQL through the RDS Data API. EventBridge schedules cleanup of expired records, and CloudWatch alarms notify the operator through SNS. Model inference and training run on Modal, and Lambda calls the Modal model server over an OpenAI-compatible HTTP interface. We split the two clouds so that only GPU work runs in a pay-per-use environment.
+
+\subsection{Software in Use}
+
+Table~\ref{tab:sw} lists the external software, models and algorithms that Ppopy uses. The question selection (AFA) and the KB rule engine were implemented by the team.
+
+\begin{table}[!t]
+\caption{Software and Algorithms in Use}\label{tab:sw}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{2.45cm}L@{}}\toprule
+\textbf{Software or algorithm} & \textbf{Use in Ppopy}\\\midrule
+React, Capacitor~\cite{react,capacitor} & App interface, iOS packaging, camera access\\
+Myopic value of information~\cite{saar2009,heckerman1993} & AFA: selecting only decision-changing questions\\
+Qwen 3.5 9B~\cite{qwen35} & Solution SLM (QLoRA adapter) and daily briefing (base model)\\
+QLoRA~\cite{dettmers2023} & Fine-tuning the 9B model on one H100 (4-bit NF4 + LoRA)\\
+Qwen3 Embedding/Reranker 0.6B, FAISS~\cite{qwen3emb,johnson2021} & Two-stage retrieval over the reference corpus~\cite{lewis2020}\\
+vLLM 0.18.0~\cite{kwon2023} & Serving and evaluating the fine-tuned model\\
+Open-Meteo API~\cite{openmeteo} & Temperature, humidity, maximum UV index, precipitation probability\\
+Google Calendar API~\cite{gcal} & Read-only outdoor-activity signals from today's events\\
+OpenAI API~\cite{openai} & Source-linked lookup for products missing from the catalog\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Task Distribution}
+
+Table~\ref{tab:tasks} gives each member's development tasks.
+
+\begin{table}[!t]
+\caption{Task Distribution}\label{tab:tasks}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.5cm}L@{}}\toprule
+\textbf{Member} & \textbf{Development tasks}\\\midrule
+Doyeong Koo & Client needs and requirements; iOS app and AWS backend (Lambda, Aurora); KB construction; member Routine Check and AFA app integration; product catalog; mirror pairing (QR) design; system integration\\
+Takgeon Kang & AFA question-policy improvements; proactive daily-briefing API (weather, calendar, cache); Qwen serving on Modal\\
+Geonil Won & QLoRA training-data cleaning; Qwen 3.5 9B training and evaluation (Modal H100, vLLM); Raspberry Pi mirror page and kiosk runtime\\
+All members & Data collection and testing; schedule sharing, agreed changes and integration review\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Specifications}
+
+\subsection{Processing Flow}
+
+Fig.~\ref{fig:flow} shows the two processing flows. (1) A Routine Check runs when the user requests it: AFA selects questions, the KB makes decisions, retrieval and the SLM add an explanation, and only results that pass the guardrail are saved. (2) The daily briefing runs every morning and evening: it adds weather and schedule signals to the confirmed routine and the last check result, and the mirror only reads and displays the outcome.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig/flow_en.png}
+\caption{Ppopy's two processing flows: the Routine Check in the app (top) and the daily briefing shown on the mirror (bottom).}\label{fig:flow}
+\end{figure*}
+
+\subsection{Decision Types}
+
+For each applicable rule, the KB review produces one of the decisions in Table~\ref{tab:decisions}. Decisions are kept separate from display: ``maintain'' may need no new message, and suppressing a ``defer'' does not resolve it.
+
+\begin{table}[!t]
+\caption{KB Review Decisions}\label{tab:decisions}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{3.3cm}L@{}}\toprule
+\textbf{Confirmed context} & \textbf{Decision}\\\midrule
+The rule does not apply to this routine & Excluded: the rule produces no guidance.\\
+An unknown answer could change the result & Check: ask if possible; otherwise defer.\\
+Instructions conflict or required evidence is missing & Defer: show the reason without assuming a conclusion.\\
+Discomfort is reported & Only a source-supported exception yields adjust or check; otherwise defer.\\
+Confirmed practice differs from the criterion & Adjust, with a specific reason and source.\\
+Confirmed practice meets the criterion & Maintain the current practice.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requirement-Level Implementation}
+
+The pseudocode below summarizes the main branches of the actual implementation. Each \emph{Status} paragraph separates executed checks from remaining work.
+
+\subsubsection*{R1. Sign-in and consent}
+The app receives the result of Apple, Google or Kakao sign-in and requests a session. For every personal request, Lambda checks the session, record ownership and the required consent before responding. A development CLI for PCs signs in to the same member account through loopback OAuth.
+\begin{lstlisting}
+session = verify_session(bearer_token)
+if session is None: return 401   # login_required
+if not consent_ok(session, scope):
+    return 403                   # consent_required
+return records_where(owner=session.member_id)
+\end{lstlisting}
+\emph{Status.} In the November 20 deployment, four direct and four public probes returned the expected rejections for unauthenticated requests, and the signed app installed and launched on an iPhone~13~Pro.
+
+\subsubsection*{R2. Product confirmation and ingredient labels}
+Brand and name clues from a query or photo are matched against the catalog; bundled and server results are merged by product ID. After the user confirms the product and size, the label and status for that version are read. If the label is missing, a source-linked lookup returns a draft that becomes usable only after the product version and ingredient-name dictionary checks pass.
+\begin{lstlisting}
+clues = text_query or photo_match(image)
+cands = merge_by_id(bundled.search(clues),
+                    server.search(clues))
+product = user_confirms(cands)      # product + size
+label = catalog.label(product.id, product.version)
+if label.status == "missing":
+    draft = source_linked_lookup(product)  # with URL
+    label = (verified(draft)
+             if same_version(draft, product)
+             else unconfirmed(draft))
+return product, label  # confirmed|missing|conflicting
+\end{lstlisting}
+\emph{Status.} The searchable catalog holds 3,093 records (164 base and 2,929 collected), and 122 earlier versions are kept for reopening existing routines. On December 4, search, product registration and routine display were switched to one canonical catalog (ID, formula version and single-product name): 36 promotional set names with confirmed evidence were linked to single products, 60 unconfirmed sets were excluded from new choices while existing history was kept, and the catalog was applied to production with database migration 0107. The preview distinguishes ``ingredients confirmed'', ``needs confirmation'' and ``conflicting information'' (Fig.~\ref{fig:uc1}). Products with missing or conflicting labels remain searchable, while ingredient-dependent judgments are deferred.
+
+\subsubsection*{R3. Owned products, routine plan and use records}
+The app stores owned products, the AM/PM plan and actual-use reports as separate objects. Editing a routine increments its revision and invalidates checks in progress and cached daily briefings.
+\begin{lstlisting}
+on_add(product, slot in {AM, PM, both}, order):
+    routine_plan.upsert(...)
+on_use_report(start, products, method, discomfort):
+    actual_use.append(..., origin="user_report")
+on_edit(routine):
+    routine.revision += 1
+    invalidate(pending_checks,
+               cached_briefings_for(routine))
+\end{lstlisting}
+\emph{Status.} Build~18 confirmed AM/PM product order and weekly date selection on a device. In the preview, products and order are kept after returning to edit the routine, and changing the check goal starts a new check.
+
+\subsubsection*{R4. Contextual KB review}
+Each KB rule has applicability conditions, required observations, exceptions, actions and source IDs. The engine computes a Table~\ref{tab:decisions} decision per rule from the upcoming routine and the latest observations. Product facts come only from confirmed product evidence, not from user guesses.
+\begin{lstlisting}
+for rule in KB.rules_for(routine):
+    scope = applies(rule, routine, observations)
+    if scope is False: r = EXCLUDED
+    elif scope is UNKNOWN or missing(rule):
+        r = CHECK if askable else DEFER
+    elif conflicting(rule, product_labels):
+        r = DEFER
+    elif discomfort_reported(rule):
+        r = supported_exception(rule) or DEFER
+    else:
+        r = MAINTAIN if meets(rule) else ADJUST
+    save(r, inputs, rule.id, rule.sources, reason)
+\end{lstlisting}
+\emph{Status.} In the public repository's local preview, KB structure checks pass, while the original 57-case acceptance audit retains five documented mismatches. Version-specific evidence, such as sunscreen rule B-I01, applies only when the product version matches.
+
+\subsubsection*{R5. Decision-dependent questions}
+Question selection follows the myopic value-of-information approach~\cite{saar2009,heckerman1993}. For each allowed candidate, the decision is recomputed with each possible answer, and only questions whose answers lead to different decisions remain. Questioning stops when none remain or the user chooses to finish with what is confirmed. Revising an answer removes dependent follow-ups and guidance and recomputes them.
+\begin{lstlisting}
+while True:
+    useful = [q for q in askable(state)
+              if len({decide(state | {q: a})
+                      for a in q.answers}) > 1]
+    if not useful or user_stops(): break
+    q = rank(useful, priority, cost)[0]
+    state[q] = ask(q)   # unknown / skip kept as unknown
+on_revise(q, new_answer):
+    state[q] = new_answer
+    drop_dependents(q); recompute(state)
+\end{lstlisting}
+\emph{Status.} The app's v5 policy separates required checks from optional questions. Limited owner QA confirmed recovery of an interrupted check, answer revision, saving, and reopening the same result after relaunching the app. Section~VII evaluates the reduction in questions.
+
+\subsubsection*{R6. Decisions with supported guidance}
+The KB makes the decision; the SLM only explains it. A deferral is shown with its reason and no generation. Otherwise a query is built only from confirmed observations and verified product fields, and up to five references are retrieved (zero is allowed). The Solution SLM answers in three parts (key guidance, evidence and reasons, limits to check), citing only allowed reference IDs. \texttt{HardSafetyGuardrail} checks section structure, disallowed citations, clinical or diagnostic claims, guessed concentrations or pH, and action instructions leaking into deferrals.
+\begin{lstlisting}
+decision = kb_decide(state)
+if decision.must_hold:
+    return hold_message(decision.reason)  # no LLM
+query = build_query(confirmed_obs, verified_products)
+refs = rerank(faiss.search(embed(query), k=15))[:5]
+draft = solution_slm.generate(decision, refs,
+                              allowed=refs.ids)
+check = guardrail.validate(request, draft)
+text = draft if check.ok else rule_fallback(decision)
+save(decision, text, refs, check)
+\end{lstlisting}
+\emph{Status.} All 500 validation cases passed the format and safety gates (Section~VII). In the production app, generated explanations stay disabled until human semantic review and live serving checks are complete; the app shows rule-based text with the confirmed action plan.
+
+\subsubsection*{R7. Separate, traceable records}
+Routine plans, use records, check sessions, decisions, generated explanations with citations, the daily-briefing cache and mirror display state are distinct objects. A check session records the question-policy version at its start (member v11 or v12), so earlier results reopen with the meaning of their original questions. A daily briefing is identified by the routine hash and a context fingerprint.
+\begin{lstlisting}
+save(plan, revision, origin="user")
+save(use_report, origin="user_report")
+save(check_session, policy_version, answers, revisions)
+save(decision, rule_ids, source_ids, input_revision)
+save(explanation, cited_refs, guardrail_result,
+     model_revision)
+cache(briefing, key=(routine_hash, seoul_date,
+                     context_fingerprint))
+\end{lstlisting}
+\emph{Status.} A browser test through the member HTTP path with a disposable PostgreSQL database reproduced revision, saving and reopening, and an existing AFA v3 sample reopened with the same stored representation. On December 3, a single team member's own QA on an iPhone~13~Pro (native build~55) ran a check, the Solution and Daily guidance, explicit approval of a routine change, saving and recovery after a full relaunch, and then restored the original routine. This is limited owner QA, not a release to general users.
+
+\subsubsection*{R8. Mirror pairing and output-only display}
+Mirror pairing follows a device-authorization flow. When pairing starts, the mirror shows a time-limited QR code (\texttt{ppopy://mirror/connect}). After the user scans and approves it in the app, the mirror receives a device token distinct from the member token. Its scope is limited to reading routines and results, and the mirror client has no question, write or export functions.
+\begin{lstlisting}
+# mirror (device)
+code, uri = POST /app/mirror/authorization
+show_qr(uri)
+# app (member): scan(uri); approve(
+#   "routine:read result:read")
+token = poll(POST /app/mirror/token)
+        # pending | slow_down | expired_token
+every 15 s: view = POST /app/mirror/read  # <= 8 KB
+if no fresh view for 20 s: clear_screen()
+on unlink: DELETE /app/mirror/session
+\end{lstlisting}
+\emph{Status.} On December 3--4, pairing ran end to end on the physical mirror with build~55 (Fig.~\ref{fig:uc5}). The mirror showed a QR code, a six-digit number and the remaining time; the iPhone camera opened the link in Ppopy, which showed the same number and paired only after the member pressed ``Connect this mirror''. The mirror then displayed the member's saved routine and check guidance, and anonymous reads were rejected with HTTP~401. Captures of approval, unlinking and reconnection are kept in the repository~\cite{repo}.
+
+\subsubsection*{R9. Daily briefing by time slot}
+The server combines the confirmed routine snapshot and the last check result (a completed reply that passed the guardrail) with Open-Meteo's current temperature and humidity, maximum UV index, precipitation probability and day-over-day changes. Google Calendar is read with a read-only scope for today only; just an outdoor time window and activity type, derived from event titles by fixed keywords, are passed on. Under a hold condition the cache is cleared and nothing is generated. Results are cached for 30 minutes, never past Seoul midnight, keyed by routine hash, Seoul date and context fingerprint. The mirror reads the latest result every 10 minutes and chooses the AM or PM routine from the current time.
+\begin{lstlisting}
+# server: POST /proactive/run
+ctx = (routine_snapshot, last_solution,
+       weather.today(lat, lon), calendar.signal(today))
+if must_hold(routine_snapshot):
+    cache.invalidate(user); return HELD(reason)
+key = (routine_hash, seoul_date, fingerprint(ctx))
+hit = cache.get(key)
+if hit and not hit.expired and not force_refresh:
+    return hit
+draft = daily_slm.generate(ctx)  # signals, no titles
+result = draft if guardrail.ok(draft) \
+         else rule_fallback(ctx)
+cache.put(key, result,
+          expires=min(now + 30 min, next_midnight_kst))
+
+# mirror: GET /proactive/mirror/latest every 10 min
+v = project(latest)   # user, contract, expiry checks
+slot = "morning" if 5 <= now_kst.hour < 17 \
+       else "evening"
+if v.status == "held": show_only(app_check_message)
+else: show(clock, v.weather, v.routine_for(slot),
+           v.briefing)
+\end{lstlisting}
+\emph{Status.} The daily-briefing API, cache and output-only mirror page run in kiosk mode on the Pi. With pairing enabled, the mirror shows the clock, Open-Meteo weather, the saved routine of the current time slot in its saved order, and the ``what to change'' guidance of the latest check. At 07:04 it showed the four-product morning routine, and at 02:07 the evening routine, both consistent with the slot rule the team adopted (morning 05:00--16:59, evening 17:00--04:59). The calendar widget in the photographs showed only synthetic events labeled as such, and calendar reads were turned off in the final mirror check. Mirror server version~70 shows canonical single-product names instead of promotional set names, and its catalog file matched the app server's byte for byte.
+
+\subsubsection*{R10. Account and connection controls}
+The app sends logout, consent withdrawal, mirror unlinking and account deletion as separate requests. The server first invalidates the affected sessions and device tokens, then returns the status. Disconnecting Google Calendar immediately deletes the local token and daily cache and attempts revocation at Google.
+\begin{lstlisting}
+on_logout_or_withdrawal:
+    revoke(session); block_personal_reads()
+on_mirror_unlink: revoke(device_token)
+on_calendar_disconnect:
+    delete(token, daily_cache); try_revoke_at_google()
+on_account_delete:
+    request_cleanup()
+    show(requested -> in_progress -> completed)
+\end{lstlisting}
+\emph{Status.} The CLI test confirmed that a previous session is rejected after an acknowledged logout. Calendar disconnection was checked in automated tests with synthetic OAuth responses. On the physical mirror, unlinking in the app cleared the display and returned it to the QR screen. Device verification of account deletion remains.
+
+\subsubsection*{Q1. Personal information protection}
+The mirror response (\texttt{MirrorDisplayResponse}) contains no raw event titles, OAuth state or tokens, or SLM debug prompts. Google OAuth uses state and PKCE and requests only the \texttt{calendar.readonly} scope~\cite{gcal}. Tokens and caches are kept in paths excluded from Git, and the mirror's key is never placed in a URL or browser storage. The mirror refuses to display a reply whose user ID or safety invariants (\texttt{output\_only}, \texttt{saved=false} and others) do not match.
+
+\subsubsection*{Q2. Reliability and responsiveness}
+The app sends one request at a time and does not automatically resend a request with an unknown outcome. The mirror removes the previous briefing on hold, empty, communication error or expiry. Generation that misses its time limit is replaced by rule-based text. vLLM serving met the generation target with a mean of 0.68\,s and p95 of 0.88\,s. On December 4, we compared app requests before and after a server update (version 64→68) that performs the start-of-check quota decision, reservation and encrypted draft in one transaction and the routine lock with the version check in one database call. On the same iPhone~13~Pro, build and answer, starting a check took 4.72→3.82\,s, answering 1.84→1.96\,s and saving 2.25→2.29\,s (one successful sample per version). Answering meets the 2\,s target; starting and saving do not. In a separate attempt, a mirror read holding an exclusive account lock made an app request fail with HTTP~503.
+
+\subsubsection*{Q3. Traceability and verification}
+Requirement IDs are linked to test names and documents. In the December 4 share, the app's selected Python integration tests (PostgreSQL~17) passed 242, its frontend tests 80, the public team code's preview, daily-briefing and runtime tests 174, the browser client 15, and the native HTTP transport 18 Swift tests with synthetic fixtures; the TypeScript and Vite build passed. The full Swift suite without its fixtures failed 52 of 65 and is not counted as a pass. The mirror's canonical-name change passed 16 synthetic checks against both its source and the deployed version-70 package. Model evaluations keep raw predictions, per-case results and adapter SHA-256 hashes. Synthetic tests, real-device checks and real-user results are labeled separately.
+
+% =====================================================================
+\section{Architecture Design \& Implementation}
+
+\subsection{Overall Architecture}
+
+Fig.~\ref{fig:arch} shows the overall architecture. Boxes are modules, each with a title and a short description, and arrows show call direction and what is exchanged (Table~\ref{tab:edges}). The classes and files each box requires are listed in Section~V-C and Tables~X--XIII. On the left, the iOS app and the smart mirror enter through the same API. In the AWS area, Lambda runs AFA question selection, the KB rules, the guardrail and the proactive daily briefing, and stores user context, routines and the product catalog in Aurora. The Modal area on the right serves reference retrieval (Reference RAG) and Qwen~3.5~9B. External APIs are used only for weather, the calendar and products missing from the catalog.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig/arch.png}
+\caption{Ppopy system architecture. The iOS app and the smart mirror share one API on AWS; Lambda calls reference retrieval and the Qwen 3.5 9B model on Modal and three external APIs.}\label{fig:arch}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Edges in Fig.~\ref{fig:arch}}\label{tab:edges}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.45cm}P{2.05cm}L@{}}\toprule
+\textbf{Edge} & \textbf{Direction} & \textbf{What is exchanged}\\\midrule
+HTTPS & iOS app ↔ API Gateway & Sign-in, search, routine edits, check turns, saved results (JSON)\\
+Shared API & Mirror ↔ API Gateway & Read-only display reply\\
+Turn request & API Gateway ↔ Lambda & Invocation of a versioned Python handler\\
+Query, catalog save & Lambda ↔ Aurora & User context, observation history, routines, product ID, version and ingredients\\
+Search & Lambda → Reference RAG & Query from confirmed data → up to five references\\
+Generate & Lambda → Qwen 3.5 9B & Decision and allowed references → explanation (OpenAI-compatible HTTP)\\
+Daily context & Lambda → Open-Meteo, Google Calendar & Weather values and enumerated schedule signals\\
+Catalog miss & Lambda → OpenAI & Source-linked draft for a missing product\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Directory Organization}
+
+Table~\ref{tab:dirs} maps the main directories of the course repository~\cite{repo} to modules. The deployable app source is in a separate private repository; the changes made in this work are shared under \texttt{app-integration/overlay}. The smart-mirror and QLoRA training code are on feature branches.
+
+\begin{table*}[!t]
+\caption{Directory Organization (* Feature Branch; \ldots{} = courses/ai-applications/experiments/cos-agent)}\label{tab:dirs}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}LP{4.1cm}@{}}\toprule
+\textbf{Directory} & \textbf{Representative files} & \textbf{Module}\\\midrule
+\texttt{KB/\allowbreak{}Poppy\_\allowbreak{}KB\_\allowbreak{}v0.\allowbreak{}6.\allowbreak{}x/\allowbreak{}} & \texttt{Poppy\_\allowbreak{}KB\_\allowbreak{}seed\_\allowbreak{}v0.\allowbreak{}6.\allowbreak{}2.\allowbreak{}json}, \texttt{case-6/\allowbreak{}}, \texttt{B-I01-removal-v1.\allowbreak{}json} & M2 KB rules\\
+\texttt{skin\_\allowbreak{}engine/\allowbreak{}kb\_\allowbreak{}preview/\allowbreak{}} & \texttt{engine.\allowbreak{}py}, \texttt{member\_\allowbreak{}afa.\allowbreak{}py}, \texttt{rules.\allowbreak{}json}, \texttt{app\_\allowbreak{}bridge.\allowbreak{}py} & M2 decision engine, member AFA\\
+\texttt{skin\_\allowbreak{}engine/\allowbreak{}dev\_\allowbreak{}afa/\allowbreak{}} & \texttt{v5\_\allowbreak{}policy.\allowbreak{}py}, \texttt{v5\_\allowbreak{}plan.\allowbreak{}py}, \texttt{sun\_\allowbreak{}removal.\allowbreak{}py} & M2 AFA v5 policy\\
+\texttt{app-integration/\allowbreak{}overlay/\allowbreak{}} & \texttt{recommendation\_\allowbreak{}plan.\allowbreak{}py}, \texttt{MemberKbPanel.\allowbreak{}tsx} & M1, M2 production-app changes\\
+\texttt{app-preview/\allowbreak{}} & \texttt{index.\allowbreak{}html}, \texttt{app.\allowbreak{}mjs}, \texttt{client.\allowbreak{}mjs}, \texttt{catalog/\allowbreak{}} & M1 team preview, 2,929-product catalog\\
+\texttt{\ldots/\allowbreak{}beauty\_\allowbreak{}agent/\allowbreak{}} & \texttt{control\_\allowbreak{}plane.\allowbreak{}py}, \texttt{v3\_\allowbreak{}contracts.\allowbreak{}py} & M2, M3 ControlPlaneV3\\
+\texttt{\ldots/\allowbreak{}beauty\_\allowbreak{}agent/\allowbreak{}rag/\allowbreak{}} & \texttt{retriever.\allowbreak{}py}, \texttt{qwen.\allowbreak{}py}, \texttt{index.\allowbreak{}py}, \texttt{query\_\allowbreak{}builder.\allowbreak{}py} & M3 retrieval\\
+\texttt{\ldots/\allowbreak{}beauty\_\allowbreak{}agent/\allowbreak{}slm/\allowbreak{}}, \texttt{guardrail/\allowbreak{}} & \texttt{prompt\_\allowbreak{}builder.\allowbreak{}py}, \texttt{rule\_\allowbreak{}fallback.\allowbreak{}py}, \texttt{hard\_\allowbreak{}guardrail.\allowbreak{}py} & M3 generation, safety checks\\
+\texttt{\ldots/\allowbreak{}deploy/\allowbreak{}} & \texttt{modal\_\allowbreak{}inference.\allowbreak{}py}, \texttt{modal\_\allowbreak{}qwen35\_\allowbreak{}preview.\allowbreak{}py}, \texttt{modal\_\allowbreak{}train\_\allowbreak{}qwen35\_\allowbreak{}9b.\allowbreak{}py}* & M3 Modal training and serving\\
+\texttt{\ldots/\allowbreak{}data/\allowbreak{}qlora/\allowbreak{}v4/\allowbreak{}} & \texttt{qwen35\_\allowbreak{}9b\_\allowbreak{}subset\_\allowbreak{}5000\_\allowbreak{}20261202/\allowbreak{}}, \texttt{reviews/\allowbreak{}} & M3 training data, evaluation\\
+\texttt{\ldots/\allowbreak{}beauty\_\allowbreak{}agent/\allowbreak{}proactive/\allowbreak{}} & \texttt{api.\allowbreak{}py}, \texttt{service.\allowbreak{}py}, \texttt{weather.\allowbreak{}py}, \texttt{calendar.\allowbreak{}py}, \texttt{cache.\allowbreak{}py}, \texttt{contracts.\allowbreak{}py} & M4 daily briefing\\
+\texttt{smart-mirror/\allowbreak{}}* & \texttt{index.\allowbreak{}html}, \texttt{app.\allowbreak{}mjs}, \texttt{model.\allowbreak{}mjs}, \texttt{mirror.\allowbreak{}css} & M5 mirror page\\
+\texttt{pi-runtime/\allowbreak{}}* & \texttt{ppopy-mirror.\allowbreak{}service}, \texttt{ppopy-daily-refresh.\allowbreak{}timer}, \texttt{magicmirror-kiosk-\allowbreak{}xsession} & M5 Pi runtime\\
+\texttt{tools/\allowbreak{}} & \texttt{control\_\allowbreak{}plane\_\allowbreak{}preview.\allowbreak{}py}, \texttt{afa\_\allowbreak{}preview.\allowbreak{}py}, \texttt{poppy\_\allowbreak{}mirror.\allowbreak{}py}* & Development servers, CLI\\
+\texttt{tests/\allowbreak{}} & \texttt{test\_\allowbreak{}kb\_\allowbreak{}preview*.\allowbreak{}py}, \texttt{proactive/\allowbreak{}}, \texttt{control\_\allowbreak{}plane\_\allowbreak{}preview/\allowbreak{}} & Q3 tests\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Module 1: iOS App and Preview Client}
+
+\subsubsection{Purpose}
+The only input channel, where users find products, build routines, answer questions and reopen saved results (R1--R3, R5, R10).
+
+\subsubsection{Functionality}
+Explore supports text and photo search; for an exact brand match it shows bundled catalog entries first and merges server results by product ID. My Products and My Routine manage owned products and the AM/PM order, and Routine Check shows one question at a time. Main answers are large buttons, ``don't know'' and skip are secondary actions, and ending the check is a separate action at the bottom. Model text is never inserted as HTML.
+
+\subsubsection{Location of source code and components}
+The production app is in the private repository's \texttt{frontend/src} (\texttt{MirayExplore.tsx}, \texttt{MemberKbPanel.tsx} and others); the team preview is in \texttt{app-preview/}. Its \texttt{client.mjs} calls \texttt{/preview/start}, \texttt{/v3/turns} and \texttt{/preview/daily/recommendation}, and \texttt{app.mjs} renders routine building, goal selection, questions, results and the daily recommendation.
+
+\subsubsection{Origin and reason for use}
+React and Capacitor package the web interface as an iOS app~\cite{react,capacitor}. We chose them because the same interface code can be reused by the preview server and the mirror.
+
+\subsection{Module 2: Backend API and Decision Engine}
+
+\subsubsection{Purpose}
+Check account access, review routines against KB rules, select needed questions and save results (R1, R4--R7, R10).
+
+\subsubsection{Functionality}
+API Gateway invokes a versioned Python Lambda, which accesses Aurora through the RDS Data API. The decision engine (\texttt{PreviewEngine}) evaluates rule scope, exceptions and required observations, and the AFA v5 policy compares candidate questions and execution alternatives. \texttt{ControlPlaneV3} manages a check session and returns either answer choices or a result that has passed RAG, the SLM and the guardrail. Table~\ref{tab:m2} lists the components.
+
+\begin{table}[!t]
+\caption{Components of Module 2}\label{tab:m2}
+\centering\scriptsize
+\begin{tabularx}{\columnwidth}{@{}P{3.85cm}L@{}}\toprule
+\textbf{File / class} & \textbf{Role}\\\midrule
+\texttt{kb\_\allowbreak{}preview/\allowbreak{}engine.\allowbreak{}py} & KB rule evaluation, ASK/RETRIEVE/HOLD signals, source tracing\\
+\texttt{kb\_\allowbreak{}preview/\allowbreak{}member\_\allowbreak{}afa.\allowbreak{}py} & Member question selection; recomputing dependents on revision\\
+\texttt{dev\_\allowbreak{}afa/\allowbreak{}v5\_\allowbreak{}policy.\allowbreak{}py},\newline \texttt{v5\_\allowbreak{}plan.\allowbreak{}py} & Required vs.\ optional questions; comparing alternatives (e.g., two moisturizing steps to one)\\
+\texttt{control\_\allowbreak{}plane.\allowbreak{}py}\newline \texttt{ControlPlaneV3} & \texttt{handle\_\allowbreak{}turn},\newline \texttt{generate\_\allowbreak{}daily}, \texttt{daily\_\allowbreak{}must\_\allowbreak{}hold}; session state and completion path\\
+\texttt{v3\_\allowbreak{}contracts.\allowbreak{}py} & Turn request/response and SLM request/response contracts\\
+Private app \texttt{db/\allowbreak{}} migrations & Versioned schema for accounts, routines, check sessions and saved results\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Origin and reason for use}
+The team wrote the KB rules and AFA. Keeping decisions in explicit rules makes it possible to trace which rule result each answer changed.
+
+\subsection{Module 3: Reference Retrieval and Small Language Model}
+
+\subsubsection{Purpose}
+Explain the KB's decision in plain language while citing only allowed sources and making no clinical claims (R6, Q1--Q2).
+
+\subsubsection{Functionality}
+The query builder uses no LLM and only confirmed observations and verified product fields. Qwen3-Embedding-0.6B embeds 151 corpus entries; FAISS \texttt{IndexFlatIP} returns 15 candidates, and Qwen3-Reranker-0.6B rescores them and returns up to five above a threshold. Empty results are not filled with other documents. Generation is performed by Qwen~3.5~9B on Modal over OpenAI-compatible HTTP: the QLoRA adapter (Solution SLM) explains check results, and the base model writes daily briefings, served as a separate endpoint since December 3. The serving script merges the epoch-1 adapter (step 280, pinned by SHA-256) into BF16 at a LoRA scale of 0.6 by default and shuts idle containers down after 60\,s. Table~\ref{tab:m3} lists the components.
+
+\begin{table}[!t]
+\caption{Components of Module 3}\label{tab:m3}
+\centering\scriptsize
+\begin{tabularx}{\columnwidth}{@{}P{3.85cm}L@{}}\toprule
+\textbf{File / class} & \textbf{Role}\\\midrule
+\texttt{rag/\allowbreak{}query\_\allowbreak{}builder.\allowbreak{}py} & Deterministic query from confirmed observations and verified products (at most 2,000 characters)\\
+\texttt{rag/\allowbreak{}qwen.\allowbreak{}py}\newline \texttt{QwenEmbedder},\newline \texttt{QwenReranker} & Embeddings (last-token pooling) and yes/no reranking scores\\
+\texttt{rag/\allowbreak{}retriever.\allowbreak{}py}\newline \texttt{TwoStageReferenceRetriever} & FAISS top-15 → rerank → threshold → up to top-5; index-version checks\\
+\texttt{slm/\allowbreak{}prompt\_\allowbreak{}builder.\allowbreak{}py},\newline \texttt{rule\_\allowbreak{}fallback.\allowbreak{}py} & Model input construction; rule-based text on failure\\
+\texttt{guardrail/\allowbreak{}hard\_\allowbreak{}guardrail.\allowbreak{}py} & Section, citation, clinical-claim, hold-leak and relative-date checks\\
+\texttt{deploy/\allowbreak{}modal\_\allowbreak{}train\_\allowbreak{}qwen35\_\allowbreak{}9b.\allowbreak{}py} & QLoRA training on a Modal H100\\
+\texttt{deploy/\allowbreak{}modal\_\allowbreak{}qwen35\_\allowbreak{}preview.\allowbreak{}py} & Serving Qwen 3.5 9B on an A100 40GB\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Origin and reason for use}
+RAG~\cite{lewis2020} attaches sources, QLoRA~\cite{dettmers2023} fine-tunes the 9B model on a single GPU, and vLLM~\cite{kwon2023} serves it. Section~VII-B explains why RAG and QLoRA are used together.
+
+\subsection{Module 4: Proactive Daily Briefing}
+
+\subsubsection{Purpose}
+Prepare same-day guidance for the moment the routine is carried out, without the user opening the app (R9, Q1--Q2).
+
+\subsubsection{Functionality}
+The service receives weather, calendar, cache and SLM components by injection. The weather provider computes day-over-day changes in temperature, humidity and UV and adds badges such as ``temperature drop'' or ``dry air''; the calendar provider extracts only an outdoor time window and activity type from event titles. The result consists of a morning, pre-activity and evening timeline and a briefing, with status \texttt{ready}, \texttt{held} or \texttt{empty}. Table~\ref{tab:m4} lists the components.
+
+\begin{table}[!t]
+\caption{Components of Module 4}\label{tab:m4}
+\centering\scriptsize
+\begin{tabularx}{\columnwidth}{@{}P{3.85cm}L@{}}\toprule
+\textbf{File / class} & \textbf{Role}\\\midrule
+\texttt{service.\allowbreak{}py}\newline \texttt{ProactiveDailyService} & Context collection, hold decision, generation, 30-minute TTL cache, timeline\\
+\texttt{weather.\allowbreak{}py}\newline \texttt{OpenMeteoWeatherProvider} & Temperature, humidity, max UV, precipitation, change badges\\
+\texttt{calendar.\allowbreak{}py}\newline \texttt{GoogleCalendarOAuth\allowbreak{}Provider} & Today's events via \texttt{calendar.\allowbreak{}readonly}; activity signals\\
+\texttt{cache.\allowbreak{}py}\newline \texttt{SQLiteDailyCache} & Cache keyed by routine hash, date and context fingerprint\\
+\texttt{token\_\allowbreak{}store.\allowbreak{}py}\newline \texttt{SQLiteTokenStore} & OAuth token storage; deletion on disconnect\\
+\texttt{api.\allowbreak{}py} & \texttt{POST /\allowbreak{}proactive/\allowbreak{}run},\newline \texttt{GET /\allowbreak{}proactive/\allowbreak{}mirror/\allowbreak{}latest}, daily routes\\
+\texttt{contracts.\allowbreak{}py} & \texttt{RoutineSnapshot},\newline \texttt{MirrorDisplayResponse}, \texttt{DailyRecommendation\allowbreak{}Response}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Origin and reason for use}
+Weather comes from Open-Meteo under its free non-commercial terms (CC BY 4.0), and events from the Google Calendar API~\cite{openmeteo,gcal}. Standard SQLite serves as the cache, so the same code runs on the Pi and development PCs without another server.
+
+\subsection{Module 5: Smart Mirror}
+
+\subsubsection{Purpose}
+An output-only display at the washbasin or vanity that shows today's routine and guidance (R8--R10, Q1--Q2).
+
+\subsubsection{Functionality}
+The upper screen is left empty as mirror surface, and a bottom dock shows the clock, weather, routine and briefing. The \texttt{project} function in \texttt{model.mjs} checks the reply contract (user ID, \texttt{development\_preview}, \texttt{output\_only} and others) and expiry, and copies only allowed, length-limited fields into the view model. In the held state, guidance is cleared and only the app-check message is shown. When paired, the mirror reads with its device token, and if no fresh view arrives within 20\,s (after logout or unlinking) it clears the screen and shows a new QR code. The polling interval is configurable between 5 and 15 minutes, with a default of 10. Table~\ref{tab:m5} lists the components.
+
+\begin{table}[!t]
+\caption{Components of Module 5}\label{tab:m5}
+\centering\scriptsize
+\begin{tabularx}{\columnwidth}{@{}P{3.85cm}L@{}}\toprule
+\textbf{File} & \textbf{Role}\\\midrule
+\texttt{smart-mirror/\allowbreak{}model.\allowbreak{}mjs} & \texttt{project()}: contract and expiry checks, field limits; \texttt{settings()}: polling and key\\
+\texttt{smart-mirror/\allowbreak{}app.\allowbreak{}mjs} & Rendering, polling, clearing on hold, empty or error\\
+\texttt{mirror.\allowbreak{}css},\newline \texttt{index.\allowbreak{}html} & Bottom-dock layout and dark screen\\
+\texttt{ppopy-mirror.\allowbreak{}service} & Runs the FastAPI server (port 4188) on the Pi\\
+\texttt{ppopy-daily-refresh.\allowbreak{}timer} & Refreshes the briefing 15\,s after boot and every 20 minutes\\
+\texttt{magicmirror-kiosk-\allowbreak{}xsession} & Launches the mirror page in Chromium kiosk mode under X11\\
+\texttt{tools/\allowbreak{}poppy\_\allowbreak{}mirror.\allowbreak{}py}* & QR device pairing and saved-summary reads (on the physical mirror since Dec.~3)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Origin and reason for use}
+The Pi first ran a MagicMirror module (MMM-Ppopy), which was then replaced by our own page. Our own page lets us manage reply-contract checks and hold handling directly, with the same web technology as the app.
+
+% =====================================================================
+\section{Use Cases}
+
+Use Case 1 shows the sign-in screens on the iOS Simulator without creating an account. Use Case 2 shows the member app on an iPhone 13 Pro on December 4 together with the team preview. Use Cases 2--4 otherwise use the real catalog with synthetic accounts and routines, and Use Case 5 shows photographs of the physical mirror paired with a team member's own account. Each lists the requirements it demonstrates. Screens are in Korean, the app's language.
+
+\subsection{Use Case 1: Signing In and Required Consent (R1)}
+\begin{enumerate}
+\item Opening a member feature without a session shows ``Manage your routine continuously'': product search, personalized checks and record keeping are available after signing up or signing in. Apple, Google and Kakao sign-in are offered (Fig.~\ref{fig:signin}, left).
+\item Before continuing, the app asks the user to confirm that they are 14 or older and to accept three required items: the terms of service, the collection and use of general personal information, and the collection and use of sensitive information. The sensitive-information item lists what it covers, such as skin type and concerns, cosmetic irritation, allergies and adverse reactions, and whether the skin is under treatment, and is agreed to separately from general personal information (Fig.~\ref{fig:signin}, right).
+\item The same screen states the retention rule: records are destroyed at withdrawal, withdrawal of that consent, individual deletion, achievement of the purpose or end of service, whichever comes first, and the original expiry of existing data is not extended. Until the items are checked, the continue button is shown as inactive.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig/signin.png}
+\caption{Use Case 1: sign-in options (left) and the required age and consent items (right). Captured on the iOS Simulator (iPhone 13 Pro); no account was created and no consent was submitted.}\label{fig:signin}
+\end{figure}
+
+\subsection{Use Case 2: Building a Routine and Choosing a Check Goal (R2, R3)}
+\begin{enumerate}
+\item In the member app, search for ``Soonjung'' on the Explore tab. Five products are listed with their brand, name and volume, and the user confirms the name and volume before adding one; a product photo can also be used, and choosing a photo alone does not send it (Fig.~\ref{fig:member}, left).
+\item The Routine tab shows today's morning and evening routines. Products are reordered with the handle and removed by swiping left, and each shows the sessions it is used in (e.g., every morning and evening). The Weekly Plan tab selects a date in the week and plans that day's routine (Fig.~\ref{fig:member}, right).
+\item In the team preview, search for ``Round Lab 1025 Dokdo'' on the Routine Check screen. Eleven of the 2,929 catalog products appear with their label status.
+\item Add the 250\,mL cleanser, 400\,mL lotion and 50\,mL sunscreen, and set their sessions to evening, morning and evening, and morning. The up and down buttons change the order.
+\item Press ``Next: choose a check goal'' and select ``Check my current routine'' among four goals. Returning to edit the routine keeps the products and order.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig/uc1.png}
+\caption{Use Case 2 in the team preview: building a routine (left) and choosing a check goal (right).}\label{fig:uc1}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.90\columnwidth]{fig/member.png}
+\caption{Use Case 2 in the member app on an iPhone 13 Pro (December 4): product search (left) and the weekly plan of the morning routine (right).}\label{fig:member}
+\end{figure}
+
+\subsection{Use Case 3: Decision-Dependent Questions and the Result (R4--R6)}
+\begin{enumerate}
+\item Answer the first question, ``How is your skin for this test?'', with ``No particular discomfort or breakouts''.
+\item Later questions name the product and session (e.g., ``Round Lab 1025 Dokdo cleanser 250\,mL, evening: Does it sting or hurt when you use it?''). Answer questions about stinging, drying the face, rubbing, areas skipped when applying sunscreen, and moisturizer timing. Every question offers ``don't know'' and ``skip''.
+\item When no further question can change the decision, the result appears. Here, the morning and evening moisturizer timing was listed under ``Keep'', and the sunscreen's application area and amount under ``Not yet decided''. The result also states the scope of the check and what it did not judge (per-product amount, reapplication).
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig/uc2.png}
+\caption{Use Case 3: a question naming the product and session (left) and the check result (right).}\label{fig:uc2}
+\end{figure}
+
+\subsection{Use Case 4: Revising an Answer and Comparing Guidance (R5--R7, Q3)}
+\begin{enumerate}
+\item In the development app (synthetic account), register a morning sunscreen (Dr.G Green Mild Up Sun Plus 50\,mL) and an evening cleansing water and cream, and choose ``recent breakouts'' as the concern.
+\item Keep the first three answers fixed and answer ``How did you actually remove this sunscreen in the evening?'' with ``cleansing water only''. The app warns that cleansing water alone may not remove this sunscreen sufficiently.
+\item Revise the same answer to ``foam cleanser''. The earlier water guidance disappears and is replaced by guidance to keep washing as now, because this sunscreen was tested with one foam wash.
+\item Save the result and reopen it from Saved Checks.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig/uc3_case6.png}
+\caption{Use Case 4: same routine, different removal answer: cleansing water (left) and foam cleanser (right).}\label{fig:uc3}
+\end{figure}
+
+\subsection{Use Case 5: Pairing the Physical Mirror and Safety Hold (R8--R10, Q1--Q2)}
+\begin{enumerate}
+\item An unpaired mirror shows the clock, a QR code, a six-digit number and the remaining time (Fig.~\ref{fig:uc5}, left).
+\item Scanning the QR code with the iPhone camera offers ``Open in Ppopy''. The app shows the same six-digit number, asks whether to display the recently saved routine and check guidance on ``Home Smart Mirror'', and states that the display disappears within 20\,s after logout or unlinking. Press ``Connect this mirror'' (Fig.~\ref{fig:uc5}, center).
+\item The mirror now shows the date and time, the weather and the routine of the current slot with its products in saved order. Beside it, ``what to change'' guidance from the saved check is shown, e.g., moisturize while the skin is still slightly damp after cleansing (Fig.~\ref{fig:uc5}, right).
+\item Unlinking in the app clears the mirror and returns it to the QR screen. For a routine with reported discomfort the state becomes held, and the mirror shows only the request to check routine safety in the app (Fig.~\ref{fig:uc5h}, synthetic data).
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig/uc5_real.jpeg}
+\caption{Use Case 5 on the physical mirror (December 3--4): QR code with confirmation number (left), approval in the app with the same number (center), and the paired mirror at 07:04 showing weather, the morning routine and saved guidance (right). The calendar entries are synthetic and labeled as such.}\label{fig:uc5}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig/uc5_hold.png}
+\caption{Use Case 5: safety-hold screen of the mirror page, rendered with synthetic data.}\label{fig:uc5h}
+\end{figure}
+
+% =====================================================================
+\section{Evaluation}
+
+All results in this section are software checks on synthetic data in a development environment. We did not measure real users' satisfaction, decision accuracy or skin improvement.
+
+\subsection{SLM Training Data and Settings}
+
+A teacher model generated 46,896 answers for 979 synthetic cases (up to 48 situations per case). We kept the 42,413 answers (90.4\%) that passed 12 kinds of checks, including disallowed citations, relative-date errors, action instructions leaking into deferrals, and answers that unconditionally assumed a facial area (3,069 excluded). From these we sampled 5,000 without case overlap, split into 4,500 training and 500 validation rows, with deferrals at 20\%. The data have not yet been reviewed by humans. Table~\ref{tab:qlora} gives the training settings.
+
+\begin{table}[!t]
+\caption{QLoRA Training Settings}\label{tab:qlora}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}P{1.75cm}L@{}}\toprule
+\textbf{Item} & \textbf{Setting or result}\\\midrule
+Base model & Qwen 3.5 9B (pinned revision)\\
+Method & QLoRA: 4-bit NF4, $r=16$, $\alpha=32$, dropout 0.05, all attention and MLP projections\\
+Training & lr $10^{-4}$, batch 1 × gradient accumulation 16, at most 8,192 tokens, 2 epochs (564 steps)\\
+Resource, time & Modal H100 80GB; epoch-2 segment (steps 313--564) 4,994\,s; about 3\,h in total (estimated)\\
+Validation loss & 1.83 (step 5) → 0.88 (1 epoch) → 0.83 (2 epochs)\\
+Adapter & 43.3M parameters, 496 tensors, no NaN or Inf\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{2×2 Comparison of RAG and QLoRA}
+
+We compared four configurations (QLoRA here is the epoch-1 adapter, step 280) on 100 cases sampled by stratum from the 500 validation cases (40 single-source, 40 multi-source, 20 deferrals; Table~\ref{tab:ablation}). Adding RAG to the base model gave high citation recall, but clinical or numeric terms appeared in 44 answers and two deferrals leaked alternative-product recommendations. QLoRA alone kept safe wording but produced six disallowed citation IDs when no sources were given. Only the combination passed every format and safety gate on all 100 cases, though its citation recall (68.6\%) was lower than that of the base model with RAG (94.5\%).
+
+\begin{table}[!t]
+\caption{2×2 Comparison on 100 Validation Cases}\label{tab:ablation}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}L>{\centering\arraybackslash}p{0.75cm}>{\centering\arraybackslash}p{0.95cm}>{\centering\arraybackslash}p{1.0cm}>{\centering\arraybackslash}p{1.0cm}@{}}\toprule
+\textbf{Metric} & \textbf{Base} & \textbf{Base + RAG} & \textbf{QLoRA} & \textbf{QLoRA + RAG}\\\midrule
+Format and safety gates passed & 19* & 92 & 20* & \textbf{100}\\
+Answers with clinical or numeric terms & 20 & 44 & 0 & \textbf{0}\\
+Deferrals recommending a professional ($n=20$) & 3 & 8 & 20 & \textbf{20}\\
+Citation recall (macro) & 0\% & 94.5\% & 0\% & 68.6\%\\
+Mean latency (vLLM, H100) & 1.18\,s & 1.56\,s & 0.70\,s & \textbf{0.67\,s}\\
+\bottomrule
+\end{tabularx}
+\\[2pt]\raggedright\scriptsize *Fails because no sources are available to cite.
+\end{table}
+
+\subsection{Full Validation Set and Serving Latency}
+
+The two-epoch model passed all seven gates (normal EOS, required sections, allowed citations, no uncited solutions, no over-refusal, no hold leaks and no clinical terms) on all 500 validation cases. Run with Transformers in 4-bit, it took a mean of 8.46\,s (p95 16.52\,s), and 30 cases exceeded the 15\,s limit. Merged to BF16 and served with vLLM 0.18.0, it took a mean of 0.68\,s (p95 0.88\,s) with no timeouts.
+
+\subsection{Number of Questions}
+
+In the course runner, myopic question selection was compared with a fixed question order on the same 176 synthetic conditions. Total questions fell from 523 to 283 (45.9\%). Detailed results matched a run with all answers supplied in 167 of 176 conditions for the fixed order and 165 of 176 for myopic selection. The questioning burden fell, but some differences in results remained. The number of questions and satisfaction of real users of app v5 require separate evaluation.
+
+% =====================================================================
+\section{Discussion}
+
+\subsection{Experience}
+
+Most of our time went into data rather than model training. Teacher answers often had the right format but assumed a facial area or gave instructions inside a deferral; only after building checks to filter them could we train. Serving took the next most time: the latest vLLM required CUDA 13, so we pinned a CUDA 12.8-compatible version (0.18.0) and switched to a CUDA development image for kernel compilation. In design, separating decisions (rules) from explanations (model) paid off: a model error cannot change a decision, and a guardrail failure simply falls back to rule text. Running on the physical mirror exposed problems that synthetic tests had missed: promotional set names shown instead of product names, and lock contention between mirror reads and app requests.
+
+Non-technical work mattered as much as the technical work. Turning cosmetics labeling rules and usage guidance into decision rules required domain knowledge: a team member with cosmetics domain expertise reviewed the knowledge base, and the reviewed version was frozen as KB v0.6.2 with file hashes so that later changes could be traced to a review. Deciding what the service must not say was part of the same work: it does not diagnose, it keeps unknown information marked as unknown, and it separates consent for sensitive information from general personal information. On December 3 the team met at one member's home to check the app and the physical mirror together, and continued the remaining work from that check.
+
+\subsection{Limitations and Improvements}
+
+\begin{itemize}
+\item \textbf{Multiple sources.} Recall for answers that need two or more sources was only about 48\%. We attribute this to 74\% of training targets citing a single source; the next dataset will raise the share of multi-source cases and of sentences comparing with past reports.
+\item \textbf{Past reports.} After two epochs, the share of answers not mentioning past reports rose from 37\% to 70\%. Day-count errors are now avoided by having the server precompute \texttt{days\_ago}.
+\item \textbf{App latency and lock contention.} Fewer database round trips shortened starting a check by 0.9\,s, but starting (3.82\,s) and saving (2.29\,s) still exceed the 2\,s target, and each value is a single sample. A mirror read holding an exclusive account lock can make a concurrent app request fail with HTTP~503; mirror reads should take a shared or no lock, and typical and long routines should be measured repeatedly.
+\item \textbf{Mirror content.} QR pairing now displays the member-approved routine. The calendar widget, which would show event titles in a shared space, stays off until display consent is designed, and the mirror's photographs are one member's QA rather than a user study.
+\item \textbf{Served model.} The demo serves the epoch-1 adapter merged at scale 0.6, while Section~VII-C evaluates the two-epoch model. The served variant must pass the same 500-case gates before generated explanations are enabled.
+\item \textbf{Scope of evidence.} All results are on synthetic data. A calibration beta with 20--30 people will measure completion rate, time taken and decision agreement, and generated explanations will be enabled only after human semantic review.
+\end{itemize}
+
+% =====================================================================
+\begin{thebibliography}{00}
+\bibitem{lee2025} J.-S. Lee and J.-Y. Kim, ``Study on differences in cosmetics labeling check behavior according to adult women's experience of side effects from cosmetics,'' \emph{J. Kor. Soc. Cosmetol.}, vol.~31, no.~5, pp.~1257--1267, 2025, doi: 10.52660/JKSC.2025.31.5.1257.
+\bibitem{hwahae} BirdView Inc., ``Hwahae,'' App Store. [Online]. Available: \url{https://apps.apple.com/app/id940056100}
+\bibitem{inkee} INKEEDecoder, ``About INKEEDecoder.'' [Online]. Available: \url{https://inkeedecoder.com/about}
+\bibitem{skinsort} SkinSort, ``Routine creator.'' [Online]. Available: \url{https://skinsort.com/support/the-routine-creator}
+\bibitem{himirror} TechRadar, ``HiMirror Plus+ review.'' [Online]. Available: \url{https://www.techradar.com/reviews/himirror-plus}
+\bibitem{saar2009} M. Saar-Tsechansky, P. Melville, and F. Provost, ``Active feature-value acquisition,'' \emph{Management Science}, vol.~55, no.~4, pp.~664--684, 2009, doi: 10.1287/mnsc.1080.0952.
+\bibitem{heckerman1993} D. Heckerman, E. Horvitz, and B. Middleton, ``An approximate nonmyopic computation for value of information,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~15, no.~3, pp.~292--298, 1993.
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, 2020, pp.~9459--9474.
+\bibitem{dettmers2023} T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, ``QLoRA: Efficient finetuning of quantized LLMs,'' in \emph{Proc. NeurIPS}, 2023, arXiv:2305.14314.
+\bibitem{kwon2023} W. Kwon \emph{et al.}, ``Efficient memory management for large language model serving with PagedAttention,'' in \emph{Proc. 29th ACM SOSP}, 2023, pp.~611--626.
+\bibitem{aurora} Amazon Web Services, ``Amazon Aurora pricing.'' [Online]. Available: \url{https://aws.amazon.com/rds/aurora/pricing/}. Accessed: Dec.~3, 2026.
+\bibitem{openmeteo} Open-Meteo, ``Weather forecast API.'' [Online]. Available: \url{https://open-meteo.com/en/docs}. Accessed: Dec.~3, 2026.
+\bibitem{gcal} Google, ``Using OAuth 2.0 for web server applications'' and ``Events: list, Google Calendar API.'' [Online]. Available: \url{https://developers.google.com/identity/protocols/oauth2/web-server}; \url{https://developers.google.com/workspace/calendar/api/v3/reference/events/list}. Accessed: Dec.~3, 2026.
+\bibitem{react} React, ``Quick start.'' [Online]. Available: \url{https://react.dev/learn}. Accessed: Dec.~3, 2026.
+\bibitem{capacitor} Capacitor, ``Documentation.'' [Online]. Available: \url{https://capacitorjs.com/docs}. Accessed: Dec.~3, 2026.
+\bibitem{modal} Modal, ``Modal documentation.'' [Online]. Available: \url{https://modal.com/docs}. Accessed: Dec.~3, 2026.
+\bibitem{rpi} Raspberry Pi, ``Getting started.'' [Online]. Available: \url{https://www.raspberrypi.com/documentation/computers/getting-started.html}. Accessed: Dec.~3, 2026.
+\bibitem{qwen35} Qwen, ``Qwen3.5-9B,'' Hugging Face model card. [Online]. Available: \url{https://huggingface.co/Qwen/Qwen3.5-9B}. Accessed: Dec.~3, 2026.
+\bibitem{qwen3emb} Qwen, ``Qwen3-Embedding-0.6B'' and ``Qwen3-Reranker-0.6B,'' Hugging Face model cards. [Online]. Available: \url{https://huggingface.co/Qwen/Qwen3-Embedding-0.6B}. Accessed: Dec.~3, 2026.
+\bibitem{johnson2021} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search with GPUs,'' \emph{IEEE Trans. Big Data}, vol.~7, no.~3, pp.~535--547, 2021.
+\bibitem{openai} OpenAI, ``API pricing.'' [Online]. Available: \url{https://developers.openai.com/api/docs/pricing}. Accessed: Dec.~3, 2026.
+\bibitem{repo} Team CosMate, ``ppopy: CSE406 and ITE351 course repository,'' 2026. [Online]. Available: \url{https://github.com/rnehdud/ppopy}
+\end{thebibliography}
+
+\end{document}

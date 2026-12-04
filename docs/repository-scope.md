@@ -46,3 +46,9 @@ The user subsequently requested sharing the local preview with its catalog on a 
 ## App field integration ownership correction (2026-11-30)
 
 The user explicitly requested the v2 AFA/SLM field proposal, actual implementation, deployment follow-up and verification to be published in **ppopy**, correcting the earlier SkinAnalysis remote publication. [app-integration](../app-integration/README.md) is the shared source for this change: an exact, hash-listed backend/frontend overlay, synthetic regression sources and offline package checks. This supersedes the previous no-application-source scope for these selected files. Existing team preview and Plan-free contracts remain unchanged. Cloud credentials, native authentication bindings, personal records and complete operational archives remain outside the public repository.
+
+## User-selected final submission (2026-12-04)
+
+The user requested publishing the selected final PDF, presentation and architecture SVG and an editable LaTeX version to ppopy. They are grouped under the [final course submission](../courses/software-engineering/submissions/final/2026-12-04/README.md). The original PDF/PPTX/SVG bytes are preserved; the LaTeX source reconciles the adjacent earlier source package with the final PDF, retaining its text, tables, pseudocode and nine extracted figures. Provenance and the distinction between the original PDF and rebuilt output are recorded with the submission. This handoff publishes course documents, not private operational records or a production release.
+
+The [repository layout](repository-layout.md) and [move record](structure-changes-20261204.json) describe the root cleanup. Initial proposal wording and team information are preserved in the root team tables and the [archived overview](history/overview-before-20261204.md).
