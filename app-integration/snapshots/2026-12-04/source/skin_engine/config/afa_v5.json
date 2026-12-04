@@ -1,0 +1,219 @@
+{
+  "version": "ppopy-afa-v5-candidate-4",
+  "member_version": "member-whole-afa-v10",
+  "member_default_enabled": false,
+  "default_rank": "P1",
+  "default_gate": "G1",
+  "rho": {
+    "numerator": 1,
+    "denominator": 4
+  },
+  "epsilon": 2,
+  "tau": {
+    "numerator": 3,
+    "denominator": 4
+  },
+  "operating_limits": {
+    "questions": 24,
+    "burden": 48
+  },
+  "value_status": "design_candidate_not_measured_or_production_validated",
+  "value_source": "ppopy_AFA_CODEX_FINAL_INSTRUCTIONS_20261128_v5.md sections 3, 6, 7",
+  "limit_reason": "Development safety fuse; adaptive completion, not a target questionnaire length. Production limits require measured validation.",
+  "question_costs": {
+    "method.friction": {
+      "cost": 1,
+      "reason": "Present habitual action with concrete choices"
+    },
+    "method.drying": {
+      "cost": 1,
+      "reason": "Present habitual action with concrete choices"
+    },
+    "method.water_temperature": {
+      "cost": 1,
+      "reason": "Observed water temperature category, not a numeric estimate"
+    },
+    "method.tools": {
+      "cost": 1,
+      "reason": "Identify the tool actually used"
+    },
+    "moisturizing.after_wash_delay": {
+      "cost": 1,
+      "reason": "Usual timing category"
+    },
+    "skin.dryness": {
+      "cost": 1,
+      "reason": "Current observed discomfort category"
+    },
+    "moisturizing.comfort": {
+      "cost": 2,
+      "reason": "Distinguish this product's repeated experience"
+    },
+    "dose.proxy_amount": {
+      "cost": 2,
+      "reason": "Compare reported use to the label; no invented numeric dose"
+    },
+    "sun.coverage_gaps": {
+      "cost": 1,
+      "reason": "Ask deliberate omission only, never unnoticed missed spots"
+    },
+    "sun.outdoor_time": {
+      "cost": 1,
+      "reason": "Observed exposure category"
+    },
+    "sun.reapplication": {
+      "cost": 1,
+      "reason": "Actual reapplication behavior"
+    },
+    "sun.water_contact": {
+      "cost": 1,
+      "reason": "Observed contact"
+    },
+    "sun.sweat": {
+      "cost": 1,
+      "reason": "Observed sweating"
+    },
+    "sun.towel_contact": {
+      "cost": 1,
+      "reason": "Observed wiping"
+    },
+    "context.ordinary_cleansing": {
+      "cost": 1,
+      "reason": "Current scoped exception confirmation"
+    },
+    "context.ordinary_moisturizer": {
+      "cost": 1,
+      "reason": "Current scoped exception confirmation"
+    },
+    "context.ordinary_sunscreen": {
+      "cost": 1,
+      "reason": "Current scoped exception confirmation"
+    },
+    "actual_use": {
+      "cost": 1,
+      "reason": "Confirm actual use of a registered episode"
+    },
+    "safety": {
+      "cost": 1,
+      "reason": "Current observable discomfort or actual individual instruction"
+    },
+    "breakout_focus": {
+      "cost": 1,
+      "reason": "Recall an observable recent change category"
+    },
+    "breakout_changes": {
+      "cost": 2,
+      "reason": "Distinguish several actual recent changes"
+    },
+    "breakout_contact": {
+      "cost": 1,
+      "reason": "Observable repeated contact"
+    },
+    "breakout_product": {
+      "cost": 2,
+      "reason": "Recall which owned product was newly introduced"
+    },
+    "breakout_catalog": {
+      "cost": 3,
+      "reason": "Find an exact product in the existing catalog"
+    },
+    "avoid_fragrance": {
+      "cost": 1,
+      "reason": "Known preference after an exact disclosed ingredient fact"
+    },
+    "product_comfort": {
+      "cost": 2,
+      "reason": "Repeated experience linked to this actual product"
+    },
+    "removal_product": {
+      "cost": 2,
+      "reason": "Recall the product used in a particular episode"
+    },
+    "removal_label": {
+      "cost": 3,
+      "reason": "Look up the actual product removal directions"
+    },
+    "removal_method": {
+      "cost": 2,
+      "reason": "Recall actual removal in the selected episode"
+    },
+    "milk_directions": {
+      "cost": 3,
+      "reason": "Inspect the used cleanser label"
+    },
+    "state": {
+      "cost": 1,
+      "reason": "Observable current face condition, never barrier diagnosis"
+    },
+    "state_use": {
+      "cost": 1,
+      "reason": "Actual application on the affected site and individual instruction"
+    },
+    "plan_single": {
+      "cost": 3,
+      "reason": "Recall a prior complete single-product moisturizing experience"
+    },
+    "plan_feasible": {
+      "cost": 3,
+      "reason": "Identify an available previously sufficient owned alternative after baseline becomes infeasible"
+    },
+    "state_moisturizer": {
+      "cost": 2,
+      "reason": "Confirm currently tolerated available moisture function when a paused cosmetic also supplied it"
+    }
+  },
+  "decision_defaults": {
+    "obligation": "REQUIRED",
+    "weight": 2,
+    "tier": 1
+  },
+  "guard_defaults": {
+    "obligation": "REQUIRED",
+    "weight": 3,
+    "tier": 0
+  },
+  "coverage": {
+    "routine_cards": [
+      "B-C02",
+      "B-M01",
+      "B-M02",
+      "B-P02",
+      "B-P03"
+    ],
+    "finite_extensions": [
+      "sunscreen_removal_review",
+      "existing_recent_breakout_care",
+      "reviewed_state_role_pause",
+      "owned_moisturizer_pair_plan"
+    ],
+    "not_claimed": [
+      "complete_KB_coverage",
+      "validated_product_substitution_graph",
+      "functional_label_based_restriction"
+    ],
+    "unmapped_future_flow": "recent_change_full_dependency_registry",
+    "action_burden_status": "Reviewed recurring application-step grades only for confirmed owned moisturizer pair; all other dimensions UNKNOWN"
+  },
+  "action_intents": {
+    "reduce_hot_water": "cleansing_temperature",
+    "reduce_rubbing": "cleansing_friction",
+    "pat_dry": "drying_friction",
+    "moisturize_before_dry": "moisturizer_timing",
+    "review_blanket_moisturizer_reduction": "moisturizer_amount",
+    "cover_exposed_gaps": "sunscreen_deliberate_coverage",
+    "use_label_sunscreen_amount": "sunscreen_amount",
+    "reapply_after_outdoor_time": "sunscreen_reapplication",
+    "reapply_after_water_contact": "sunscreen_reapplication",
+    "reapply_after_sweat": "sunscreen_reapplication",
+    "reapply_after_towel_contact": "sunscreen_reapplication"
+  },
+  "state_restriction_status": "Use existing reviewed product rules only; functional labeling alone never implies a restriction",
+  "research": {
+    "stage": "B0_preparation",
+    "runtime_authority": "app_data_use_release_policy.json",
+    "allowed_nonpersonal_origins": [
+      "synthetic_no_personal_lineage",
+      "permitted_public"
+    ]
+  }
+}

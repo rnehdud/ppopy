@@ -14,6 +14,7 @@ The final report covers requirements R1–R10 and Q1–Q3, implementation module
 
 | Area | Entry point |
 | --- | --- |
+| Current app source and executed checks | [Final app](../../app-integration/FINAL_APP.md) · [December 4 handoff](../../docs/project-progress-2026-12-04.md) |
 | Selected application integration source | [app-integration](../../app-integration/README.md) |
 | Runnable team app preview | [app-preview](../../app-preview/README.md) |
 | KB and Python preview | [KB](../../KB/README.md) · [skin_engine/kb_preview](../../skin_engine/kb_preview/README.md) |

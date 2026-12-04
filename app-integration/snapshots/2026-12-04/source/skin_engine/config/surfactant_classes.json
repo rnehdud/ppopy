@@ -1,0 +1,200 @@
+{
+  "_comment": "계면활성제 분류. 용도가 둘 — ①폼클렌저 카테고리의 제형 베이스 제외(계면활성제가 상위를 구조적으로 점유하므로) ②⭐ WP2.2 세안 게이트의 세정제 타입 자동 판정. 후자가 핵심이다: 세안 게이트 입력 '고세정력 알칼리성 vs 약산성'이 현재 사용자 자가보고인데, 자기 클렌저가 알칼리성인지 아는 사용자는 거의 없다. 전성분에서 자동 판정하면 원칙 1(측정/추론 분리)에서 추론을 측정 쪽으로 옮기게 된다. ⚠️ [본인] 검증 대기.",
+  "version": "0.2.1-draft",
+  "status": "awaiting_owner_review",
+  "last_updated": "2026-11-22",
+  "taxonomy_revision": "이세티오네이트·타우레이트·설포석시네이트를 아미노산 카복실레이트 계열에서 분리했다. 기존 카탈로그의 제형 베이스 제외 용어는 유지한다. 아래 7월 초안의 계열별 pH·자극 경향은 B-C04 제품별 사실로 사용하지 않는다.",
+  "owner_input_applied": "2026-07-28 — [본인] 제공 비누베이스 판정 규칙(6단계 등급) 및 세정력·자극도 통상 분포 반영",
+
+  "scope_guard": {
+    "_comment": "⚠️ 중요 — 계면활성제 판정은 **클렌저 카테고리에서만** 수행한다.",
+    "applies_to_categories": ["cleanser"],
+    "rationale": "스테아릭애씨드·팔미틱애씨드 등 지방산은 크림 제형의 유화제로 매우 흔하다. 카테고리 구분 없이 비누베이스 판정을 돌리면 일반 크림이 비누로 오판된다. [본인] 규칙에도 '클렌저 제품임' 조건이 일부 등급에 있었는데, 이를 전체 전제로 올린다."
+  },
+
+  "naming_note": {
+    "_comment": "⚠️ 용어 정리. '음이온성 > 아미노산계'라는 통상 표현에서 '음이온성'은 설페이트·비누를 뜻하지만, **아미노산계도 화학적으로는 음이온성**이다(소듐코코일글루타메이트 등). 혼동을 막기 위해 클래스명에 이온성을 접미로 명시한다.",
+    "ionic_type_is_not_class": "ionic_type은 화학적 사실, class는 실무적 분류. 둘을 섞지 않는다."
+  },
+
+  "classes": {
+    "soap_anionic": {
+      "display": "비누베이스(지방산 + 알칼리)",
+      "ionic_type": "anionic",
+      "ph_range": "9~10",
+      "cleansing_power": "high",
+      "irritation": "high",
+      "gate_signal": "alkaline_high_cleansing",
+      "detection": "아래 soap_base_determination 절차를 따른다(단순 키워드 매칭이 아님)"
+    },
+    "sulfate_anionic": {
+      "display": "음이온 계면활성제(설페이트류)",
+      "ionic_type": "anionic",
+      "ph_range": "5~7",
+      "cleansing_power": "high",
+      "irritation": "high",
+      "gate_signal": "high_cleansing",
+      "detection": {
+        "exact": ["소듐라우릴설페이트", "소듐라우레스설페이트", "암모늄라우릴설페이트", "암모늄라우레스설페이트"],
+        "contains": ["라우릴설페이트", "라우레스설페이트"]
+      }
+    },
+    "amino_acid_anionic": {
+      "display": "아미노산계",
+      "ionic_type": "anionic",
+      "ph_range": "5~6",
+      "cleansing_power": "mid",
+      "irritation": "mid",
+      "gate_signal": "mild_acidic",
+      "irritation_note": "⚠️ 2026-07-28 low → mid 조정. [본인] 제시 통상 분포에서 자극도가 양쪽성·비이온성보다 위에 있다. 약산성이지만 세정력 편차가 커서 제품별 차이가 크다.",
+      "detection": {
+        "contains": ["코코일글리시네이트", "코코일글루타메이트", "라우로일글루타메이트", "코코일알라니네이트", "코코일사코시네이트", "라우로일메칠알라니네이트"]
+      }
+    },
+    "isethionate_anionic": {
+      "display": "이세티오네이트계",
+      "ionic_type": "anionic",
+      "detection": {"contains": ["코코일이세치오네이트"]}
+    },
+    "taurate_anionic": {
+      "display": "타우레이트계",
+      "ionic_type": "anionic",
+      "detection": {"contains": ["코코일타우레이트"]}
+    },
+    "sulfosuccinate_anionic": {
+      "display": "설포석시네이트계",
+      "ionic_type": "anionic",
+      "detection": {"contains": ["설포석시네이트"]}
+    },
+    "amphoteric": {
+      "display": "양쪽성",
+      "ionic_type": "amphoteric",
+      "cleansing_power": "low",
+      "irritation": "low",
+      "gate_signal": "mild",
+      "detection": {
+        "contains": ["코카미도프로필베타인", "코카미도프로필하이드록시설테인", "라우로암포아세테이트", "코코암포아세테이트"]
+      },
+      "note": "단독 주계면활성제보다 보조로 배합되는 경우가 많다 → 순위가 높아도 단독 판정 근거로는 약함"
+    },
+    "nonionic": {
+      "display": "비이온성",
+      "ionic_type": "nonionic",
+      "cleansing_power": "low",
+      "irritation": "lowest",
+      "gate_signal": "mild",
+      "detection": {
+        "contains": ["데실글루코사이드", "라우릴글루코사이드", "코코글루코사이드", "폴리소르베이트"]
+      },
+      "note": "폴리소르베이트류는 세정이 아니라 가용화제로 배합되는 경우가 많다 → 클렌저 카테고리에서만 세정 신호로 해석"
+    }
+  },
+
+  "severity_order": {
+    "_comment": "[본인] 제시 통상 분포(2026-07-28). soap_anionic·sulfate_anionic을 묶어 '음이온성'으로 표현한 것.",
+    "cleansing_power": ["soap_anionic ≒ sulfate_anionic", "amino_acid_anionic", "amphoteric ≒ nonionic"],
+    "irritation": ["soap_anionic ≒ sulfate_anionic", "amino_acid_anionic", "amphoteric", "nonionic"]
+  },
+
+  "parsing_pitfalls": {
+    "_comment": "⚠️ 실재하는 오탐 위험. 부분 문자열 매칭이 정반대 제품을 잡을 수 있다.",
+    "items": [
+      {
+        "confusable": ["소듐코코에이트", "소듐코코일이세치오네이트"],
+        "issue": "앞은 비누염(고세정력·알칼리), 뒤는 합성 계면활성제(저자극·약산성)로 성격이 정반대인데 이름이 비슷하다",
+        "rule": "비누염 판정은 **정확 일치**로만 한다. `코코에이트`를 부분 문자열로 매칭하지 않는다.",
+        "guard_regex_note": "`코코일`이 포함되면 비누염 후보에서 제외한다(코코일~ 계열은 아실 유도체 = 합성 계면활성제)"
+      },
+      {
+        "confusable": ["소듐라우레이트", "소듐라우레스설페이트", "소듐라우로일사코시네이트"],
+        "issue": "`라우` 접두만으로 묶으면 비누염·설페이트·아미노산계가 뒤섞인다",
+        "rule": "각 클래스는 접미까지 포함한 정확 일치 또는 충분히 긴 부분 문자열로만 매칭한다"
+      }
+    ]
+  },
+
+  "soap_base_determination": {
+    "_comment": "⭐ [본인] 작성 규칙(2026-07-28)을 그대로 채택하고 함정 보완만 추가했다. 핵심 원칙: 지방산 + 알칼리는 **필요조건이지 충분조건이 아니다** — 지방산이 유화제·점도조절제로, 알칼리가 pH 조절제로만 쓰였을 수 있다.",
+    "fatty_acids": [
+      {"name": "라우릭애씨드", "en": "Lauric Acid"},
+      {"name": "미리스틱애씨드", "en": "Myristic Acid"},
+      {"name": "팔미틱애씨드", "en": "Palmitic Acid"},
+      {"name": "스테아릭애씨드", "en": "Stearic Acid"},
+      {"name": "올레익애씨드", "en": "Oleic Acid", "weight": 0.5, "weight_note": "⚠️ 가중치 하향 — 비누베이스보다 에몰리언트로 쓰이는 경우가 많고, 코메도제닉으로도 알려져 있어 avoidance_rules.json과 교차한다"}
+    ],
+    "alkali": [
+      {"name": "포타슘하이드록사이드", "en": "Potassium Hydroxide / KOH"},
+      {"name": "소듐하이드록사이드", "en": "Sodium Hydroxide / NaOH"},
+      {"name": "트라이에탄올아민", "en": "Triethanolamine / TEA", "aliases": ["트리에탄올아민"]},
+      {"name": "아미노메틸프로판올", "en": "Aminomethyl Propanol / AMP"}
+    ],
+    "explicit_soap_salts": {
+      "note": "이 성분이 있으면 비누베이스 가능성을 매우 높게 본다. ⚠️ parsing_pitfalls에 따라 정확 일치로만 매칭.",
+      "items": ["포타슘스테아레이트", "소듐스테아레이트", "포타슘라우레이트", "소듐라우레이트", "포타슘미리스테이트", "소듐미리스테이트", "포타슘팔미테이트", "소듐팔미테이트", "포타슘코코에이트", "소듐코코에이트"]
+    },
+    "likelihood_levels": {
+      "확정": "명시적 비누염 검출 / 또는 지방산 복수 + 알칼리가 모두 전성분 앞쪽 + 클렌저 제품",
+      "높음": "지방산 2개 이상 + 알칼리 검출 + 지방산 상위권 + (pH 알칼리성 또는 미공개) + 폼클렌저·크림폼·딥클렌징 계열",
+      "가능성 있음": "지방산 + 알칼리 함께 검출되나 지방산이 중후반부이거나, 합성계면활성제가 주 세정축으로 보이거나, 지방산이 유화·제형 안정 목적일 가능성",
+      "낮음": "지방산 또는 알칼리 중 하나만 / 주 세정축이 이세티오네이트·설포석시네이트·아미노산·글루코사이드계로 명확 / 지방산이 후반부 보조",
+      "아님": "지방산+알칼리 조합 없음 + 명시적 비누염 없음 + 합성계면활성제 기반 구조 명확",
+      "확인 필요": "성분명 파싱 불확실 / pH·전성분 위치·계면활성제 구조가 애매 / 제품 설명상 비누베이스 claim은 있으나 전성분으로 확인 어려움"
+    },
+    "record_fields": [
+      "fatty_acid_detected", "alkali_detected", "explicit_soap_salt_detected",
+      "fatty_acid_position", "alkali_position", "main_surfactant_system",
+      "pH_value", "soap_base_likelihood", "soap_base_note"
+    ],
+    "gate_binarization": {
+      "_comment": "⭐ 6단계 판정을 세안 게이트로 넘길 때의 이진화 기준. 게이트는 이진 입력을 받으므로 어디서 자를지 정해야 한다.",
+      "확정": "alkaline_high_cleansing",
+      "높음": "alkaline_high_cleansing",
+      "가능성 있음": "alkaline_high_cleansing (보수적 선택 — 안전 우선)",
+      "낮음": "주 계면활성제 클래스의 gate_signal을 따름",
+      "아님": "주 계면활성제 클래스의 gate_signal을 따름",
+      "확인 필요": "자가보고 폴백"
+    }
+  },
+
+  "gate_resolution": {
+    "_comment": "제품 1건의 세정제 타입 판정 → WP2.2 세안 게이트 입력.",
+    "rule": "검출된 클래스 중 전성분 순위가 가장 앞선 것을 주계면활성제로 본다. 단 amphoteric·nonionic은 보조 배합이 많아 이들만 검출되면 mild로 판정하되 신뢰도를 낮춘다.",
+    "priority_override": "soap_base_likelihood가 '확정' 또는 '높음'이면 순위와 무관하게 우선 판정한다 — 지방산이 알칼리와 중화되어 비누가 되는 구조라 순위 해석이 다르기 때문.",
+    "output": {
+      "surfactant_class": "판정된 주계면활성제 클래스",
+      "soap_base_likelihood": "6단계 중 하나",
+      "cleansing_power": "high | mid | low",
+      "estimated_ph_class": "alkaline | neutral | acidic",
+      "confidence": "high | mid | low"
+    }
+  },
+
+  "conflict_with_self_report": {
+    "_comment": "⭐ 2026-07-28 정교화. 자동 판정과 자가보고가 어긋날 때 '항상 보수적'이 아니라 **방향별로 다르게** 해석한다. 두 경우 모두 고세정력 쪽으로 수렴하지만 **원인이 정반대라 안내 문구가 달라야 한다** — 두 번째 경우에 제품을 바꾸라고 하면 엉뚱한 처방이 된다.",
+    "cases": [
+      {
+        "case": "자동=고세정력 / 자가보고=약산성·순함",
+        "interpretation": "사용자가 자기 제품의 성격을 잘못 알고 있다",
+        "gate_input": "고세정력",
+        "guidance_type": "product_change",
+        "guidance_gist": "현재 쓰는 세정제가 생각보다 세정력이 강한 유형임을 알리고 제품 교체를 안내"
+      },
+      {
+        "case": "자동=약산성·순함 / 자가보고=당김 심함·과세정 신호",
+        "interpretation": "제품은 순한데 실제 자극이 있다 → 원인이 제품이 아니라 습관(횟수·물 온도·문지름·이중세안)일 가능성",
+        "gate_input": "고세정력",
+        "guidance_type": "habit_correction",
+        "guidance_gist": "제품 교체가 아니라 세안 습관 교정을 안내"
+      }
+    ],
+    "logging": "어긋남 발생 빈도와 방향을 로깅한다(WP4.3 지표). 세안 게이트는 활성 추천을 억제하는 상위 게이트라 오발동 비용이 크므로, 축적 데이터로 임계를 조정한다.",
+    "fallback": "판정 불가 시 자가보고를 그대로 사용한다. 자동 판정은 자가보고를 **대체**하는 것이 아니라 **보강**한다."
+  },
+
+  "owner_open_questions": [
+    "지방산 가중치 — 올레익애씨드 0.5 하향이 적절한가? 다른 지방산도 차등이 필요한가?",
+    "아미노산계 자극도를 low → mid로 올린 것이 맞는가?",
+    "'가능성 있음'을 고세정력으로 보수 판정하는 것이 과한 개입은 아닌가? (세안 게이트가 활성 추천을 억제하므로 오발동 비용이 있음)",
+    "자가보고 충돌 시 두 케이스의 안내 문구 방향(제품 교체 vs 습관 교정)이 타당한가?"
+  ]
+}

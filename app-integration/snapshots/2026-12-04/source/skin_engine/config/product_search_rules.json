@@ -1,0 +1,64 @@
+{
+  "_comment": "제품 사진 또는 직접 입력이 만든 문구를 같은 후보 검색기로 처리한다. 어느 경로도 사용자 확인과 전성분 owner 검증을 대체하지 않는다.",
+  "version": "0.3.0-fallback-benchmark",
+  "normalization": {
+    "unicode_form": "NFKC",
+    "token_alias_groups": [
+      ["선크림", "썬크림", "선세럼"],
+      ["세럼", "앰플"],
+      ["젤", "겔"],
+      ["모공", "포어"],
+      ["수분", "모이스처"],
+      ["어성초", "하트리프"],
+      ["나이아신", "나이아신아마이드"],
+      ["트라넥사믹애씨드", "txa"],
+      ["아하", "aha"],
+      ["바하", "bha"],
+      ["파하", "pha"]
+    ],
+    "product_identity_aliases": [
+      {
+        "brand": "라운드랩",
+        "brand_aliases": ["ROUND LAB"],
+        "name": "1025 독도 로션",
+        "name_aliases": ["1025 Dokdo Lotion", "독도 로션", "Dokdo Lotion"]
+      }
+    ]
+  },
+  "ranking": {
+    "exact_score": 1.0,
+    "prefix_score": 0.92,
+    "substring_score": 0.84,
+    "all_tokens_score": 0.78,
+    "fuzzy_weight": 0.72,
+    "fuzzy_min_ratio": 0.72,
+    "verified_tie_breaker": true,
+    "brand_category_score": 0.68,
+    "brand_category_content_bonus": 0.16
+  },
+  "category_terms": {
+    "serum": ["세럼", "앰플"],
+    "moisturizer": ["크림", "로션", "젤크림", "수분크림"],
+    "sunscreen": ["선크림", "썬크림", "선세럼"],
+    "cleanser": ["클렌저", "클렌징폼", "팩클렌저", "팩폼", "세안제"],
+    "spot": ["스팟", "스팟젤", "스팟겔"],
+    "toner": ["토너", "패드"]
+  },
+  "defaults": {
+    "limit": 5,
+    "min_score": 0.5
+  },
+  "mvp_input": {
+    "required_path": "direct_search",
+    "user_facing_priority": "front_photo_assisted_first",
+    "direct_search_ui_priority": "deferred_after_photo_provider_gate",
+    "planned_default_path_after_gate": "front_photo_assisted_search",
+    "direct_search_fallback_required": true,
+    "camera_capture_poc_enabled": true,
+    "camera_ocr_enabled": false,
+    "barcode_enabled": false,
+    "back_label_ocr_enabled": false,
+    "photo_candidate_auto_confirmation_allowed": false,
+    "activation_gate": "P1-A03"
+  }
+}

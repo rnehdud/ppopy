@@ -79,8 +79,9 @@ class ProactiveDailyService:
         return [RoutineUse(
             product_id=row["product_id"], version=session.doc["product_versions"][row["product_id"]],
             name=catalog[row["product_id"]]["name"], schedule=row["schedule"],
-            order=row.get("order", index),
-        ) for index, row in enumerate(session.doc["rows"], start=1)]
+            order=row.get("order"),
+            period_orders=(row.get("period_orders") or {}) if row.get("confirmation", {}).get("period_orders", {}).get("value") == row.get("period_orders") else {},
+        ) for row in session.doc["rows"]]
 
     def observations(self, weather, hint):
         slots = {}
