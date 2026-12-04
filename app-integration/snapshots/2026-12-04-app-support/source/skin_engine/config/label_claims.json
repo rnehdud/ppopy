@@ -1,0 +1,351 @@
+{
+  "_comment": "⭐ 표시 클레임 축(2026-08-03 신설, 결정 ⑲). 전성분에 **적혀 있지 않아** 자동 추출이 불가능한 정보를 손입력으로 받는다. 저자극·논코메도제닉 테스트 표기, 워터프루프, 무향·오일프리 등이 여기 속한다. ⚠️ 이 축은 3축 분리(매칭 / 농도근거 / 클레임)의 **세 번째 축**이며, 시험 표기에는 점수를 부여하지 않는다. B-G01의 명시적 무향료 표기는 용도·성분 충족도가 같은 후보의 선택 순서에만 적용한다.",
+  "version": "0.3.0-evidence-scope",
+  "status": "awaiting_owner_review",
+  "last_updated": "2026-08-03",
+  "policy": {
+    "ranking_weight": 0,
+    "ranking_weight_rationale": [
+      "⚠️ **시험 표기는 변별력이 거의 없다.** 인체적용시험은 제조사가 자율 발주하고 피험자 수·판정 기준·시험기관이 제각각이다. '완료'라는 사실이 저자극을 보장하지 않는다.",
+      "⚠️ 실제로 시중 제품 대다수가 저자극·논코메도제닉 표기를 붙이고 있어 **필터로 쓰면 거의 걸러지지 않는다.**",
+      "⚠️ 우리가 이 표기를 추천 근거로 제시하면, 검증하지 않은 제3자 시험 결과를 우리 판단으로 재진술하는 셈이라 **표시광고 리스크**가 생긴다.",
+      "→ 따라서 **수집은 하되 랭킹 가중치는 0**으로 둔다([본인] 결정 2026-08-03). 시험 표기로 임상 효능을 추정하지 않는다. 동등 후보의 무향료 우선은 B-G01의 정확한 표시 원문 기준을 따른다."
+    ],
+    "display_rule": "항상 **주체를 명시**한다 — '저자극 제품입니다'(❌) 가 아니라 '제조사가 저자극 테스트를 표기하고 있습니다'(✅). 우리가 검증한 것이 아니다.",
+    "collection_rationale": "지금 수집하는 이유는 **재수집 비용의 비대칭** 때문이다. 상세페이지를 이미 열어둔 상태에서는 몇 초지만, 나중에 필요해지면 전 제품을 다시 방문해야 한다. 전성분을 통째로 보존하는 것과 같은 논리인데, 표시 클레임은 전성분에 없어서 그 보존이 안 된다.",
+    "input_format": "세미콜론(;) 구분 목록. 예: `저자극테스트;논코메도제닉;무향`. 인식되지 않는 값은 경고만 내고 원문 그대로 보존한다(나중에 키를 추가하면 재빌드로 살아난다)."
+  },
+  "claims": {
+    "low_irritation_test": {
+      "label_ko": "저자극 테스트",
+      "aliases": [
+        "저자극테스트",
+        "저자극",
+        "피부저자극테스트",
+        "저자극 테스트 완료",
+        "피부 저자극 테스트 완료"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "제조사가 저자극 테스트를 표기하고 있습니다",
+      "caveat": "시험 기관·피험자 수·판정 기준은 제품마다 다릅니다",
+      "evidence_scope": "exact_product_declared",
+      "test_type": "low_irritation",
+      "endpoint_status": "declared_specific"
+    },
+    "human_application_test_unspecified": {
+      "label_ko": "인체적용시험",
+      "aliases": [
+        "인체적용시험",
+        "인체 적용 시험",
+        "인체적용시험 완료"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "제조사가 인체적용시험을 표기하고 있습니다",
+      "caveat": "확인된 endpoint가 없어 저자극·보습·주름 등 구체 시험으로 분류하지 않습니다",
+      "evidence_scope": "exact_product_declared",
+      "test_type": "generic_human_application",
+      "endpoint_status": "unknown"
+    },
+    "sensitive_skin_tested": {
+      "label_ko": "민감성 피부 테스트",
+      "aliases": [
+        "민감성피부테스트",
+        "민감성 피부 테스트",
+        "민감성 피부 테스트 완료",
+        "민감성테스트"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "제조사가 민감성 피부 대상 테스트를 표기하고 있습니다",
+      "caveat": "시험 대상·기관·판정 기준은 제품마다 다르며 무자극을 뜻하지 않습니다"
+    },
+    "non_comedogenic_test": {
+      "label_ko": "논코메도제닉 테스트",
+      "aliases": [
+        "논코메도제닉",
+        "논코메도제닉테스트",
+        "논코메도제닉 테스트 완료",
+        "모공막힘 테스트"
+      ],
+      "applies_to": [
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen",
+        "cleanser",
+        "toner"
+      ],
+      "display_text": "제조사가 논코메도제닉 테스트를 표기하고 있습니다",
+      "caveat": "코메도제닉 평가는 방법론 논쟁이 있습니다. 전성분 기반 회피 축(avoidance_rules.json)이 별도로 작동합니다",
+      "cross_check": "comedogenic_ingredients"
+    },
+    "dermatologist_tested": {
+      "label_ko": "피부과 테스트",
+      "aliases": [
+        "피부과테스트",
+        "더마테스트",
+        "피부과 전문의 테스트"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "제조사가 피부과 테스트를 표기하고 있습니다",
+      "caveat": "'피부과 테스트'는 법정 용어가 아니며 내용이 표준화되어 있지 않습니다"
+    },
+    "waterproof": {
+      "label_ko": "워터프루프",
+      "aliases": [
+        "워터프루프",
+        "내수성",
+        "지속내수성",
+        "워터리지스턴트"
+      ],
+      "applies_to": [
+        "sunscreen"
+      ],
+      "display_text": "워터프루프 표기 제품입니다",
+      "gate_linkage": "⭐ WP2.2 세안 게이트로 넘긴다. 워터프루프는 세정 부담을 올려 **과세정 위험**으로 이어진다(avoidance_rules.json waterproof_indicators 참조). 단 선크림 자체를 회피시키지는 않는다 — 자외선 차단은 안전 사안이다.",
+      "evidence_priority": "declared_over_inferred"
+    },
+    "oil_free": {
+      "label_ko": "오일프리",
+      "aliases": [
+        "오일프리",
+        "무오일",
+        "오일 프리"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "오일프리 표기 제품입니다",
+      "cross_check": "oil_ingredients"
+    },
+    "fragrance_free": {
+      "selection_labels": ["무향료", "향료 무첨가", "향료무첨가", "fragrance-free", "fragrance free"],
+      "label_ko": "무향",
+      "aliases": [
+        "무향",
+        "무착향",
+        "향료무첨가",
+        "향료 무첨가",
+        "무향료",
+        "fragrance-free",
+        "fragrance free"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "향료 무첨가 표기 제품입니다",
+      "cross_check": "fragrance_ingredients"
+    },
+    "alcohol_free": {
+      "label_ko": "무알코올",
+      "aliases": [
+        "무알콜",
+        "무알코올",
+        "알코올프리",
+        "에탄올무첨가",
+        "에탄올 무첨가"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "알코올(에탄올) 무첨가 표기 제품입니다",
+      "cross_check": "alcohol_ingredients"
+    },
+    "colorant_free": {
+      "label_ko": "무색소",
+      "aliases": [
+        "무색소",
+        "색소무첨가",
+        "무타르색소",
+        "타르색소무첨가"
+      ],
+      "applies_to": [
+        "cleanser",
+        "toner",
+        "serum",
+        "moisturizer",
+        "spot",
+        "sunscreen"
+      ],
+      "display_text": "색소 무첨가 표기 제품입니다",
+      "cross_check": "colorant_ingredients",
+      "_added": "2026-08-03 — 실제 시딩 제품에서 발견"
+    }
+  },
+  "cross_checks": {
+    "_comment": "⭐ 표시 클레임과 전성분이 **서로 모순**되는 경우를 자동으로 잡는다. 이건 손입력 오류 검출이자, 드물게 제조사 표기 오류 검출이기도 하다. 클레임을 랭킹에 안 쓰기로 했어도 이 검사는 가치가 있다 — 손입력 신뢰도를 지켜주기 때문.",
+    "policy": "warning_only",
+    "fragrance_ingredients": {
+      "note": "향료 및 착향제 유래 알레르기 유발물질(EU 26종 중 국내 표시 대상). 이게 있으면 '무향' 표기와 모순.",
+      "contains": [
+        "향료",
+        "퍼퓸",
+        "프래그런스",
+        "리모넨",
+        "리날룰",
+        "시트로넬올",
+        "제라니올",
+        "시트랄",
+        "유제놀",
+        "쿠마린",
+        "벤질알코올",
+        "벤질살리실레이트",
+        "헥실신남알",
+        "부틸페닐메틸프로피오날"
+      ]
+    },
+    "alcohol_ingredients": {
+      "note": "⚠️ **세틸알코올·스테아릴알코올 등 고급지방알코올은 제외해야 한다.** 이름에 '알코올'이 붙지만 에탄올과 성질이 전혀 다르고 자극원이 아니다. 이 구분을 놓치면 거의 모든 크림이 '무알코올 모순'으로 걸린다. (2026-08-03: 올레일알코올 등 6종 추가 — 실제 시딩 제품에서 발견)",
+      "exact": [
+        "알코올",
+        "에탄올",
+        "변성알코올",
+        "알코올변성",
+        "에틸알코올",
+        "sd알코올",
+        "sd알코올40",
+        "sd알코올40-b"
+      ],
+      "must_not_match": [
+        "세틸알코올",
+        "스테아릴알코올",
+        "세테아릴알코올",
+        "베헤닐알코올",
+        "미리스틸알코올",
+        "라우릴알코올",
+        "세틸스테아릴알코올",
+        "올레일알코올",
+        "아라키딜알코올",
+        "C12-15알킬알코올",
+        "옥틸도데칸올",
+        "헥사데칸올",
+        "스테아릴헵타노에이트"
+      ]
+    },
+    "oil_ingredients": {
+      "note": "제품명에 '오일'이 들어가는 성분 + 대표 식물성 오일. 에스터·실리콘은 오일프리 표기와 충돌하지 않는 것이 관행이라 제외한다.",
+      "contains": [
+        "오일",
+        "버터",
+        "왁스"
+      ],
+      "must_not_match": [
+        "오일프리",
+        "실리콘오일"
+      ]
+    },
+    "comedogenic_ingredients": {
+      "note": "avoidance_rules.json 의 comedogenic 목록(risk=high)과 대조. '논코메도제닉' 표기인데 high 위험 성분이 상위에 있으면 [본인] 확인 대상.",
+      "source": "avoidance_rules.comedogenic.ingredients",
+      "risk_filter": "high"
+    },
+    "colorant_ingredients": {
+      "note": "타르색소(CI 번호)·착색 산화철 등. '무색소' 표기와 모순되는지 검사한다. ⚠️ 이산화티탄·산화아연은 자외선차단 목적으로도 쓰이므로 제외한다.",
+      "contains": [
+        "ci 1",
+        "ci 2",
+        "ci 4",
+        "ci 5",
+        "ci 6",
+        "ci 7",
+        "적색",
+        "황색",
+        "청색",
+        "녹색",
+        "흑색",
+        "타르색소",
+        "카민"
+      ],
+      "must_not_match": [
+        "티타늄디옥사이드",
+        "징크옥사이드",
+        "이산화티탄",
+        "산화아연"
+      ]
+    }
+  },
+  "irritant_tension_checks": {
+    "_comment": "직접 모순이 아니라 표시와 처방의 긴장을 보는 약한 신호. 완제품 시험을 개별 성분만으로 부정할 수 없으므로 info로만 기록하며 랭킹·배제·안전 게이트 입력으로 쓰지 않는다.",
+    "claim_keys": [
+      "low_irritation_test",
+      "sensitive_skin_tested"
+    ],
+    "signals": [
+      {
+        "type": "ethanol_top_rank",
+        "max_rank": 5
+      },
+      {
+        "type": "essential_oil_count",
+        "min": 3,
+        "detection": {
+          "exact": [
+            "스타아니스열매/씨오일",
+            "서양측백나무잎오일",
+            "아틀라스시다나무껍질오일",
+            "라반딘오일",
+            "라임전초오일",
+            "페퍼민트오일",
+            "구주소나무잎오일",
+            "로즈마리잎오일",
+            "터펜틴"
+          ]
+        }
+      },
+      {
+        "type": "sulfate_surfactant_top_rank",
+        "max_rank": 5
+      }
+    ],
+    "severity": "info",
+    "ranking_effect": 0
+  },
+  "owner_open_questions": [
+    "클레임 키 8종이 적절한가? 시딩하면서 자주 보이는데 빠진 표기가 있으면 추가",
+    "무향 교차검사의 향료 성분 목록(14종)이 조제관리사 관점에서 타당한가?",
+    "'피부과 테스트' 표기를 수집 대상에 남길지 — 법정 용어가 아니라 내용이 제각각",
+    "오일프리 교차검사에서 실리콘·에스터를 제외하는 관행이 맞는가?"
+  ]
+}
