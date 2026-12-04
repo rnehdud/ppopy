@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ppopy:explanation:v1",
+  "description": "SkinAnalysis explanation-only contract. Per-unit scope, references and latest-state checks remain runtime obligations. This schema does not validate meaning.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "prompt_version",
+        "plan_id",
+        "plan_revision",
+        "units"
+      ],
+      "properties": {
+        "contract": {
+          "const": "poppy-explanation-v1"
+        },
+        "prompt_version": {
+          "const": "poppy-explanation-prompt-v1"
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "plan_revision": {
+          "type": "string"
+        },
+        "units": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit_id",
+              "core",
+              "facts",
+              "allowed_claims",
+              "evidence",
+              "max_chars"
+            ],
+            "properties": {
+              "unit_id": {
+                "type": "string"
+              },
+              "core": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "core_text",
+                  "target",
+                  "decision_status",
+                  "execution_stage",
+                  "execution_binding",
+                  "conditions",
+                  "exceptions",
+                  "relations"
+                ],
+                "properties": {
+                  "core_text": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "array"
+                  },
+                  "decision_status": {
+                    "type": "string"
+                  },
+                  "execution_stage": {
+                    "type": "string"
+                  },
+                  "execution_binding": {
+                    "type": "object"
+                  },
+                  "conditions": {
+                    "type": "object"
+                  },
+                  "exceptions": {
+                    "type": "object"
+                  },
+                  "relations": {
+                    "type": "array"
+                  }
+                }
+              },
+              "facts": {
+                "type": "object"
+              },
+              "allowed_claims": {
+                "type": "array"
+              },
+              "evidence": {
+                "type": "array"
+              },
+              "max_chars": {
+                "const": 500
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "plan_revision",
+        "explanations"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "plan_revision": {
+          "type": "string"
+        },
+        "explanations": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit_id",
+                  "status",
+                  "text",
+                  "used_fact_ids",
+                  "used_evidence_ids"
+                ],
+                "properties": {
+                  "unit_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "const": "ok"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "used_fact_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "used_evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit_id",
+                  "status",
+                  "used_fact_ids",
+                  "used_evidence_ids",
+                  "reason"
+                ],
+                "properties": {
+                  "unit_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "const": "unavailable"
+                  },
+                  "used_fact_ids": {
+                    "const": []
+                  },
+                  "used_evidence_ids": {
+                    "const": []
+                  },
+                  "reason": {
+                    "const": "insufficient_explanation_support"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

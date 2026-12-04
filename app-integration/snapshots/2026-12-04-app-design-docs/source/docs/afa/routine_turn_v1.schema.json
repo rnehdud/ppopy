@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:ppopy:design:routine-turn:1",
+  "title": "Proposed server-internal decision passed from the turn controller to the response composer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "snapshot_id", "versions", "step", "request_results", "acquisition", "next", "operation", "saved"],
+  "properties": {
+    "contract": {"const": "ppopy-decision-turn-draft1"},
+    "snapshot_id": {"$ref": "#/definitions/sha"},
+    "versions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kb_sha256", "catalog_sha256", "portfolio_revision", "policy", "editorial"],
+      "properties": {
+        "kb_sha256": {"$ref": "#/definitions/sha"},
+        "catalog_sha256": {"anyOf": [{"$ref": "#/definitions/sha"}, {"type": "null"}]},
+        "portfolio_revision": {"type": ["integer", "null"], "minimum": 0},
+        "policy": {"$ref": "#/definitions/id"},
+        "editorial": {"$ref": "#/definitions/id"}
+      }
+    },
+    "step": {"type": "integer", "minimum": 0},
+    "request_results": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request", "support", "actions", "limits"],
+        "properties": {
+          "request": {"$ref": "#/definitions/id"},
+          "support": {"enum": ["supported", "partial", "unsupported", "conflicted", "safety_hold"]},
+          "actions": {"type": "array", "items": {"$ref": "#/definitions/action"}},
+          "limits": {"$ref": "#/definitions/ids"}
+        },
+        "allOf": [
+          {"if": {"properties": {"support": {"enum": ["unsupported", "conflicted", "safety_hold"]}}},
+           "then": {"properties": {"actions": {"maxItems": 0}}}},
+          {"if": {"properties": {"support": {"enum": ["partial", "unsupported", "conflicted", "safety_hold"]}}},
+           "then": {"properties": {"limits": {"minItems": 1}}}}
+        ]
+      }
+    },
+    "acquisition": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "request", "path", "scope", "choices"],
+         "properties": {"kind": {"const": "ask"}, "request": {"$ref": "#/definitions/id"}, "path": {"$ref": "#/definitions/id"},
+           "scope": {"$ref": "#/definitions/id"}, "choices": {"$ref": "#/definitions/choices"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "reason"],
+         "properties": {"kind": {"const": "stop"}, "reason": {"enum": ["supported_scope", "no_useful_question", "budget", "user_stopped", "safety", "evidence_unavailable"]}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "resource", "scope"],
+         "properties": {"kind": {"const": "lookup"}, "resource": {"enum": ["catalog_label", "kb_reference"]}, "scope": {"$ref": "#/definitions/id"}}}
+      ]
+    },
+    "next": {"enum": ["ask_feature", "clarify_request", "lookup", "explain", "explain_partial", "hold"]},
+    "operation": {"enum": ["ok", "degraded"]},
+    "saved": {"const": false}
+  },
+  "allOf": [
+    {"if": {"properties": {"next": {"enum": ["ask_feature", "clarify_request"]}}},
+     "then": {"properties": {"acquisition": {"properties": {"kind": {"const": "ask"}}}}}},
+    {"if": {"properties": {"next": {"const": "lookup"}}},
+     "then": {"properties": {"acquisition": {"properties": {"kind": {"const": "lookup"}}}}}},
+    {"if": {"properties": {"next": {"enum": ["explain", "explain_partial", "hold"]}}},
+     "then": {"properties": {"acquisition": {"properties": {"kind": {"const": "stop"}}}}}},
+    {"if": {"properties": {"request_results": {"contains": {"properties": {"support": {"const": "safety_hold"}}}}}},
+     "then": {"properties": {"next": {"const": "hold"}, "acquisition": {"properties": {"reason": {"const": "safety"}}},
+       "request_results": {"items": {"properties": {"actions": {"maxItems": 0}}}}}}},
+    {"if": {"properties": {"next": {"const": "explain"}}},
+     "then": {"properties": {"request_results": {"items": {"properties": {"support": {"const": "supported"}}}}}}},
+    {"if": {"properties": {"next": {"const": "explain_partial"}}},
+     "then": {"properties": {"request_results": {"allOf": [
+       {"contains": {"properties": {"support": {"enum": ["supported", "partial"]}}}},
+       {"contains": {"properties": {"support": {"enum": ["partial", "unsupported", "conflicted"]}}}}
+     ]}}}},
+    {"if": {"properties": {"next": {"const": "hold"}}},
+     "then": {"properties": {"request_results": {"items": {"properties": {"actions": {"maxItems": 0}}},
+       "contains": {"properties": {"support": {"enum": ["unsupported", "conflicted", "safety_hold"]}}}}}}},
+    {"if": {"properties": {"acquisition": {"required": ["reason"], "properties": {"reason": {"const": "safety"}}}}},
+     "then": {"properties": {"request_results": {"contains": {"properties": {"support": {"const": "safety_hold"}}}}}}},
+    {"if": {"properties": {"acquisition": {"required": ["reason"], "properties": {"reason": {"const": "supported_scope"}}}}},
+     "then": {"properties": {"next": {"const": "explain"}}}}
+  ],
+  "definitions": {
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,159}$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/id"}},
+    "choices": {"allOf": [{"$ref": "#/definitions/ids"}, {"minItems": 2}]},
+    "action": {
+      "type": "object", "additionalProperties": false, "required": ["id", "scope", "cards", "sources", "facts"],
+      "properties": {"id": {"$ref": "#/definitions/id"}, "scope": {"$ref": "#/definitions/id"},
+        "cards": {"allOf": [{"$ref": "#/definitions/ids"}, {"minItems": 1}]},
+        "sources": {"allOf": [{"$ref": "#/definitions/ids"}, {"minItems": 1}]},
+        "facts": {"$ref": "#/definitions/ids"}}
+    }
+  }
+}

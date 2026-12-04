@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>뽀피 · 화면 디자인 검토 v2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></symbol>
+    <symbol id="bottle" viewBox="0 0 24 24"><path d="M9 3h6v4H9Zm-2 4h10v14H7Z"/><path d="M10 12h4m-4 4h4"/></symbol>
+    <symbol id="routine" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12m-18-12h1m-1 6h1m-1 6h1"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol>
+  </defs></svg>
+  <header class="review-header">
+    <div><span class="review-label">POPPY / UI STUDY 02</span><h1>하루의 루틴을, 더 분명하게.</h1><p>시작 · 홈 · 내 화장품의 새 디자인 방향</p></div>
+    <p class="scope">합성 제품·고정 예시로 만든 화면 검토본입니다.<br>실제 로그인·추천·저장·탈퇴는 실행하지 않습니다.</p>
+  </header>
+  <main class="board">
+    <section class="study" aria-labelledby="start-caption"><h2 id="start-caption"><span>01</span> 시작</h2>
+      <article class="phone start-screen" aria-label="시작 화면 시안">
+        <header class="app-bar"><a class="wordmark" href="#start-caption">뽀피<span></span></a><span class="edition">MY DAILY CARE</span></header>
+        <div class="start-body">
+          <p class="eyebrow">내 화장품을 이해하는 첫걸음</p>
+          <h3>지금 쓰는 제품,<br>나에게 맞는 루틴.</h3>
+          <p class="intro">사용 중인 화장품과 직접 답한 상태를<br>함께 살펴, 다음에 확인할 일을 정리해요.</p>
+          <div class="still-life" aria-hidden="true"><span class="vertical-word">DAILY, SIMPLY.</span><div class="cosmetic tube"><i></i><b>DAILY<br>CARE</b></div><div class="cosmetic pump"><i></i><b>MY<br>ROUTINE</b></div><span class="orbit"></span></div>
+          <div class="login-area"><p>나의 화장품과 루틴을 이어서 관리해요</p>
+            <button class="provider apple" data-consent="Apple"><img class="provider-logo" src="assets/apple-login-logo.png" alt="">Apple로 계속하기</button>
+            <button class="provider" data-consent="Google"><img class="provider-logo" src="assets/google-login-icon.png" alt="">Google로 계속하기</button>
+            <button class="provider kakao" data-consent="카카오"><span class="chat-mark" aria-hidden="true"></span>카카오로 계속하기</button>
+          </div>
+          <p class="footnote">이용 연령과 필수 안내를 확인한 후 시작해요.</p>
+        </div>
+      </article>
+    </section>
+    <section class="study" aria-labelledby="home-caption"><h2 id="home-caption"><span>02</span> 홈</h2>
+      <article class="phone" aria-label="홈 화면 시안">
+        <header class="app-bar"><a class="wordmark" href="#home-caption">뽀피<span></span></a><button class="icon-button" aria-label="내 계정 시안 안내" data-preview-message="계정 화면은 후속 디자인 범위입니다."><svg><use href="#person"/></svg></button></header>
+        <div class="home-intro"><p class="eyebrow"><span class="small-dot"></span> 나의 데일리 케어</p><h3>오늘도,<br>내 피부에 맞춰.</h3><p>지금 쓰는 제품과 현재 상태부터 살펴봐요.</p></div>
+        <section class="check-section"><div class="check-heading"><span class="check-icon"><svg><use href="#sun"/></svg></span><div><h4>현재 상태 확인</h4><p>최근 사용과 불편했던 점을 확인해요</p></div></div><button class="primary" data-preview-message="기존 문진 순서와 저장 동작을 유지해 연결할 예정입니다. 이 검토본에서는 입력·추천을 실행하지 않습니다.">내 상태 확인하기<svg><use href="#arrow"/></svg></button></section>
+        <section class="routine-section"><div class="section-heading"><h4>내가 정한 루틴</h4><button class="text-action" data-preview-message="제품별 실제 사용 기록과 사용자 루틴을 구분해 유지합니다.">전체 보기<svg><use href="#chevron"/></svg></button></div>
+          <div class="time-switch" role="group" aria-label="루틴 시간 예시"><button aria-pressed="true" data-time="아침"><svg><use href="#sun"/></svg>아침</button><button aria-pressed="false" data-time="저녁"><svg><use href="#moon"/></svg>저녁</button></div>
+          <div class="routine-row"><span class="step">01</span><div class="product-shape cleanser" aria-hidden="true"></div><div><p class="product-type">클렌징</p><h5>데일리 클렌저</h5></div><span class="routine-tag">사용 중</span></div>
+          <div class="routine-row"><span class="step">02</span><div class="product-shape cream" aria-hidden="true"></div><div><p class="product-type">보습</p><h5>모이스처 크림</h5></div><span class="routine-tag">사용 중</span></div>
+          <p class="section-note">직접 정한 순서예요. 제품의 적합성 판단과는 달라요.</p>
+        </section>
+        <button class="collection-link" data-scroll="products-caption"><span><span class="eyebrow">MY PRODUCTS</span><strong>내 화장품 <em>3</em></strong></span><svg><use href="#arrow"/></svg></button>
+        <nav class="bottom-tabs" aria-label="홈 시안 하단 메뉴"><button data-scroll="products-caption"><svg><use href="#bottle"/></svg>화장품</button><button data-preview-message="루틴 화면은 후속 디자인 범위입니다."><svg><use href="#routine"/></svg>루틴</button><button aria-current="page"><svg><use href="#home"/></svg>홈</button><button data-preview-message="탐색 화면은 후속 디자인 범위입니다."><svg><use href="#search"/></svg>탐색</button><button data-preview-message="마이 화면은 후속 디자인 범위입니다."><svg><use href="#person"/></svg>마이</button></nav>
+      </article>
+    </section>
+    <section class="study" aria-labelledby="products-caption"><h2 id="products-caption"><span>03</span> 내 화장품</h2>
+      <article class="phone products-screen" aria-label="내 화장품 화면 시안">
+        <header class="app-bar"><span class="page-name">내 화장품</span><button class="icon-button" aria-label="화장품 추가 예시" data-preview-message="제품 검색 → 정확한 후보 확인 → 명시적 등록 순서를 유지합니다. 이 검토본에서는 저장하지 않습니다."><svg><use href="#plus"/></svg></button></header>
+        <div class="products-intro"><p class="eyebrow">나의 화장품 선반</p><h3>지금 쓰는 제품을<br>한눈에 살펴봐요.</h3></div>
+        <div class="search-field"><svg><use href="#search"/></svg><label for="product-search" class="sr-only">예시 화장품 검색</label><input id="product-search" type="search" placeholder="내 화장품 검색" autocomplete="off"></div>
+        <div class="filter-row" role="group" aria-label="예시 목록 필터"><button aria-pressed="true" data-filter="all">전체 <span>3</span></button><button aria-pressed="false" data-filter="used">사용 중 <span>2</span></button><button aria-pressed="false" data-filter="saved">보관 중 <span>1</span></button></div>
+        <div class="product-list">
+          <article class="product-item" data-product="데일리 클렌저" data-state="used"><div class="product-thumb mint"><div class="product-shape cleanser" aria-hidden="true"></div></div><div><span class="product-type">클렌징 · 150ml</span><h4>데일리 클렌저</h4><p>최근 7일 · 주 7일 사용</p><span class="usage-label">아침 · 저녁</span></div></article>
+          <article class="product-item" data-product="모이스처 크림" data-state="used"><div class="product-thumb peach"><div class="product-shape cream" aria-hidden="true"></div></div><div><span class="product-type">보습 · 50ml</span><h4>모이스처 크림</h4><p>최근 7일 · 주 7일 사용</p><span class="usage-label">아침 · 저녁</span></div></article>
+          <article class="product-item" data-product="라이트 세럼" data-state="saved"><div class="product-thumb lavender"><div class="product-shape serum" aria-hidden="true"></div></div><div><span class="product-type">세럼 · 30ml</span><h4>라이트 세럼</h4><p>최근 사용 기록이 없어요</p><span class="usage-label muted">보관 중</span></div></article>
+        </div>
+        <p class="empty-search" hidden>조건에 맞는 예시 제품이 없어요.</p>
+        <p class="section-note products-note">등록한 제품과 실제 사용 기록을 함께 확인해요.<br>목록에 있다는 이유로 사용을 권하는 것은 아니에요.</p>
+        <button class="add-product" data-preview-message="이 검토본에서는 제품을 등록하거나 기기에 기록하지 않습니다."><svg><use href="#plus"/></svg>화장품 추가하기</button>
+        <nav class="bottom-tabs" aria-label="화장품 시안 하단 메뉴"><button aria-current="page"><svg><use href="#bottle"/></svg>화장품</button><button data-preview-message="루틴 화면은 후속 디자인 범위입니다."><svg><use href="#routine"/></svg>루틴</button><button data-scroll="home-caption"><svg><use href="#home"/></svg>홈</button><button data-preview-message="탐색 화면은 후속 디자인 범위입니다."><svg><use href="#search"/></svg>탐색</button><button data-preview-message="마이 화면은 후속 디자인 범위입니다."><svg><use href="#person"/></svg>마이</button></nav>
+      </article>
+    </section>
+  </main>
+  <footer class="review-footer">디자인 제안 v2 · 2026.10.20 · 실제 앱 적용 전 · 제품과 사용 기록은 모두 가상 예시</footer>
+  <dialog id="preview-dialog" aria-labelledby="preview-dialog-title"><h2 id="preview-dialog-title">화면 검토 안내</h2><p></p><button class="primary" autofocus>확인</button></dialog>
+  <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-title" aria-describedby="consent-intro">
+    <button class="consent-close icon-button" aria-label="동의 화면 닫기">×</button>
+    <p class="eyebrow">시작하기 전 확인</p><h2 id="consent-title">내 정보가 어떻게<br>사용되는지 확인해요.</h2>
+    <p id="consent-intro"><span id="selected-provider">Apple</span>로 계속하기 전에 이용 연령과 필수 안내를 확인해 주세요.</p>
+    <div class="consent-checks">
+      <label><input type="checkbox" name="age"><span>만 14세 이상입니다</span></label>
+      <div class="consent-line"><label><input type="checkbox" name="terms"><span>서비스 이용약관 <small>필수</small></span></label><button data-legal-preview="서비스 이용약관">전문 보기</button></div>
+      <div class="consent-line"><label><input type="checkbox" name="general"><span>일반 개인정보 수집·이용 <small>필수</small></span></label><button data-legal-preview="일반 개인정보 수집·이용 안내">전문 보기</button></div>
+      <div class="consent-line"><label><input type="checkbox" name="sensitive" aria-describedby="sensitive-copy"><span>민감정보 수집·이용 <small>필수</small></span></label><button data-legal-preview="민감정보 수집·이용 안내">전문 보기</button></div>
+    </div>
+    <p id="sensitive-copy" class="sensitive-copy">피부 타입·고민, 화장품 자극·알레르기 경험, 피부과 치료 여부와 파생 안전·케어 결과를 개인화 케어에 사용합니다. 일반 개인정보와 별도로 동의받습니다.</p>
+    <div class="consent-action"><p>동의 내역은 이 시안에서 전송·저장하지 않아요.</p><button class="primary" id="consent-continue" disabled>동의하고 계속</button></div>
+  </dialog>
+  <script src="preview.js"></script>
+</body>
+</html>
