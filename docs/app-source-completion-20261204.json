@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-04",
+  "scope": "publication_of_existing_work_not_deployment",
+  "production_enabled": false,
+  "standalone_application": false,
+  "selected_source_files": 504,
+  "composed_files": 902,
+  "source_hashes_checked_against_private_working_files": 504,
+  "source_drift": [],
+  "new_python_syntax_files": 369,
+  "new_json_files": 12,
+  "synthetic_jsonl_rows": 38,
+  "source_groups": {
+    "app-support": {
+      "files": 281,
+      "bytes": 2434219
+    },
+    "catalog-data": {
+      "files": 4,
+      "bytes": 23652204
+    },
+    "app-tooling": {
+      "files": 145,
+      "bytes": 1603977
+    },
+    "app-design-docs": {
+      "files": 74,
+      "bytes": 2990677
+    }
+  },
+  "public_checks": [
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 14, \"files\": 310, \"json\": 36, \"python_syntax\": 173}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-app-design-docs/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 34, \"files\": 74, \"json\": 4, \"jsonl_rows\": 0, \"python_syntax\": 2}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-app-support/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 23, \"files\": 281, \"json\": 1, \"jsonl_rows\": 0, \"python_syntax\": 236}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-app-tooling/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 10, \"files\": 145, \"json\": 3, \"jsonl_rows\": 38, \"python_syntax\": 131}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-catalog-data/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 0, \"files\": 4, \"json\": 4, \"jsonl_rows\": 0, \"python_syntax\": 0}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-final-kb062/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 0, \"files\": 44, \"json\": 14, \"python_syntax\": 30}\nFrozen v0.6.2 KB hashes unchanged",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-mirror-canonical/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 0, \"files\": 2, \"json\": 0, \"python_syntax\": 2}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/snapshots/2026-12-04-review-latency/verify_snapshot.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"example_substitutions_or_patches\": 1, \"files\": 8, \"json\": 0, \"python_syntax\": 7}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/verify_source_manifest.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"checked\": 27, \"failed\": []}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/checks/verify_overlay.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Verified 40 selected files",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/checks/verify_runtime.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Verified 9 current runtime files (2 explicit weather follow-ups)",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/checks/check_final_app.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"files\": 902, \"kb_version\": \"0.6.2-draft\", \"production_enabled\": false}\nKB 0.6.2: 60 cards; explicit historical 0.6; time-only changes withheld; current-policy cases 5/5",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "app-integration/checks/check_shared_catalog.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"canonical_records\": 3225, \"current_sheet_observations_preserved\": 2929, \"historical_sheet_observations_preserved\": 130, \"known_name_link_rejections_preserved\": 3, \"scope\": \"identity_and_history_not_eligibility_or_efficacy\"}",
+      "stderr": ""
+    }
+  ],
+  "pattern_scan": {
+    "scope": "504 new source files",
+    "patterns": [
+      "aws_key",
+      "github_token",
+      "google_key",
+      "private_key_body",
+      "private_path",
+      "cloud_endpoint",
+      "slack_token"
+    ],
+    "findings": []
+  },
+  "limitations": [
+    "Full authenticated app/native/device/DB/cloud tests were not rerun for this source-only publication.",
+    "Catalog identity/history verification is not a rebuild from private deployment archives or product eligibility evidence.",
+    "The frozen 57-case audit retains five documented mismatches.",
+    "Synthetic examples and existing evaluation tooling are not independent labels or new trained-model results.",
+    "No original authoring dates, authorship, deployment approvals or performance claims were rewritten."
+  ]
+}

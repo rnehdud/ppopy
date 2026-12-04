@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>뽀피 화면 디자인과 가상 사례</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cases.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#preview">화면 시안으로 이동</a>
+  <header class="review-header"><a href="index.html" class="review-brand">뽀피 <span>DESIGN STUDY</span></a><p>2026.10.09 · 독립 디자인 검토</p></header>
+  <div class="review-layout">
+    <aside class="review-controls" aria-label="디자인 검토 설정">
+      <p class="eyebrow">메인 개발과 별도 제작</p><h1>지금 쓰는 화장품,<br>다음 행동을 분명하게.</h1>
+      <p class="review-description">현재 기능과 판단의 의미를 유지하며 정보 위계와 시각 표현을 비교해요.</p>
+      <label for="theme">디자인 방향</label><select id="theme"><option value="warm">편안한 루틴 · 권장안</option><option value="clear">선명한 안내</option></select>
+      <label for="screen">핵심 화면</label><select id="screen"><option value="home">홈</option><option value="products">내 화장품</option><option value="question">현재 상태 문진</option><option value="result">점검 결과</option></select>
+      <label for="state">화면 상태</label><select id="state"><option value="normal">기본</option><option value="empty">제품 목록 비어 있음</option><option value="confirm">제품 확인 필요</option><option value="loading">불러오는 중</option><option value="error">저장 결과 미확인</option><option value="hold">판단 보류</option><option value="blocked">다음 단계 진행 불가</option></select>
+      <label for="scenario">가상 사례</label><select id="scenario"><option value="keep">추가 구매 없이 유지</option><option value="adjust">사용 방식 조정</option><option value="hold">정보 부족으로 판단 보류</option></select>
+      <div class="review-buttons"><button type="button" id="compare">두 방향 비교</button><button type="button" id="demo">사례 체험 시작</button><button type="button" id="reset">처음으로</button></div>
+      <p class="review-note">고정 합성 사례만 보여줍니다. 실제 계정·사진·피부정보를 입력하거나 저장하지 않습니다.</p>
+    </aside>
+    <main id="preview" class="preview-stage" tabindex="-1" aria-label="뽀피 디자인 시안"></main>
+  </div>
+  <footer class="review-footer">AI 제작 검토본 · 실앱 적용과 고객 검증은 후속 단계 · 화면 안의 결과는 가상 예시</footer>
+</body>
+</html>

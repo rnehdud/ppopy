@@ -1,0 +1,319 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2280 1610" width="2280" height="1610" role="img" aria-labelledby="drawing-title drawing-desc" font-family="Apple SD Gothic Neo, Pretendard, Noto Sans KR, Malgun Gothic, system-ui, sans-serif">
+<title id="drawing-title">뽀피 AI 에이전트 전체 아키텍처 · 팀 v3 개정안</title>
+<desc id="drawing-desc">원본과 같은 1 채널, 2 입력, 3 제어기, 4 데이터와 도구, 5A 질문 정책, 5B 언어 모델, 5C 안전, 6 승인과 후속 경로를 비교할 수 있다. 각 영역의 v3 수정란과 별도 변경 대조표가 변경 이유를 설명한다.</desc>
+<defs><marker id="arr-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#245a9e"/></marker><marker id="arr-green" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#147357"/></marker><marker id="arr-amber" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94540c"/></marker><marker id="arr-slate" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#345069"/></marker><marker id="arr-violet" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#67489e"/></marker><marker id="arr-red" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9c3c43"/></marker><marker id="arr-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#126d70"/></marker></defs>
+<rect x="0" y="0" width="2280" height="1610" rx="0" fill="#f7f9fc" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="2280" height="114" rx="0" fill="#122035" stroke="none" stroke-width="1"/>
+<text x="44" y="52" font-size="37" font-weight="720" fill="#ffffff" text-anchor="start" data-limit="1060">뽀피 End-to-End AI Agent Architecture</text>
+<text x="46" y="90" font-size="21" font-weight="500" fill="#bed1e3" text-anchor="start" data-limit="1120">팀 v3 개정안  ·  입력 해석에서 루틴 판단, 답 수정, 승인 저장까지</text>
+<text x="2229" y="39" font-size="18" font-weight="620" fill="#e7f1fa" text-anchor="end" data-limit="585">2026.11.22   /   12월 4일 후보 설계</text>
+<text x="2229" y="75" font-size="16.5" font-weight="480" fill="#c4d9ea" text-anchor="end" data-limit="1000">공개 기록  auth32 · AFA v4     /     개발  회원 v7 · KB v0.6.2     /     팀 실험  PR #25 · KB v0.6</text>
+<rect x="44" y="146" width="635" height="294" rx="14" fill="#ebf3fc" stroke="#8fb4de" stroke-width="2"/>
+<rect x="61" y="161" width="31" height="29" rx="7" fill="#245a9e" stroke="none" stroke-width="1"/>
+<text x="76.5" y="182" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">1</text>
+<text x="103" y="183" font-size="24" font-weight="720" fill="#245a9e" text-anchor="start" data-limit="553">Client Channels  ·  앱, CLI, 미러</text>
+<g id="box-1A">
+<title>1A 온보딩과 현재 루틴</title>
+<rect x="61" y="202" width="285" height="130" rx="9" fill="#ffffff" stroke="#8fb4de" stroke-width="1.15"/>
+<text x="75" y="228" font-size="15.5" font-weight="750" fill="#245a9e" text-anchor="start" data-limit="33">1A</text>
+<text x="112" y="228" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="217">온보딩과 현재 루틴</text>
+<text x="76" y="255" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="255">보유 제품과 실제 사용을 구분</text>
+<text x="76" y="278" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="255">아침·저녁, 부위, 순서 연결</text>
+<text x="76" y="301" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="255">현재 사용 중단·정정 반영</text>
+</g>
+<g id="box-1B">
+<title>1B 입력과 대화</title>
+<rect x="359" y="202" width="303" height="130" rx="9" fill="#ffffff" stroke="#8fb4de" stroke-width="1.15"/>
+<text x="373" y="228" font-size="15.5" font-weight="750" fill="#245a9e" text-anchor="start" data-limit="33">1B</text>
+<text x="410" y="228" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="235">입력과 대화</text>
+<text x="374" y="255" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="273">자유문·버튼으로 시작·수정</text>
+<text x="374" y="278" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="273">SLM이 답변·질문·정정을 해석</text>
+<text x="374" y="301" font-size="16.8" font-weight="450" fill="#34485d" text-anchor="start" data-limit="273">포포 설명 + 다음 질문 0~1개</text>
+</g>
+<g id="box-1C">
+<title>1C 스마트 미러</title>
+<rect x="61" y="345" width="601" height="48" rx="9" fill="#ffffff" stroke="#8fb4de" stroke-width="1.15"/>
+<text x="75" y="371" font-size="15.5" font-weight="750" fill="#245a9e" text-anchor="start" data-limit="33">1C</text>
+<text x="112" y="371" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="533">스마트 미러</text>
+<text x="228" y="375" font-size="16" font-weight="500" fill="#34485d" text-anchor="start" data-limit="420">승인된 루틴 표시와 수신 ACK · 질문과 승인은 앱</text>
+</g>
+<line x1="62" y1="408" x2="661" y2="408" stroke="#8fb4de" stroke-width="1"/>
+<text x="62" y="428" font-size="14" font-weight="750" fill="#245a9e" text-anchor="start" data-limit="58">v3 수정</text>
+<text x="125" y="428" font-size="15.4" font-weight="550" fill="#34475b" text-anchor="start" data-limit="534">자유문·버튼 모두 지원 · CLI와 앱에서 동일 코어 검증</text>
+<rect x="728" y="146" width="770" height="294" rx="14" fill="#eaf6ef" stroke="#81c1a9" stroke-width="2"/>
+<rect x="745" y="161" width="31" height="29" rx="7" fill="#147357" stroke="none" stroke-width="1"/>
+<text x="760.5" y="182" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">2</text>
+<text x="787" y="183" font-size="24" font-weight="720" fill="#147357" text-anchor="start" data-limit="688">Ingress  ·  인증과 3단계 NLU</text>
+<g id="box-2A">
+<title>2A Stage 0 · 버튼</title>
+<rect x="746" y="202" width="310" height="190" rx="9" fill="#ffffff" stroke="#81c1a9" stroke-width="1.15"/>
+<text x="760" y="228" font-size="15.5" font-weight="750" fill="#147357" text-anchor="start" data-limit="33">2A</text>
+<text x="797" y="228" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="242">Stage 0 · 버튼</text>
+<text x="761" y="255" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="280">Gateway → 기존 회원 Lambda</text>
+<text x="761" y="280" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="280">토큰·계정·동의와 작업 소유권</text>
+<text x="761" y="305" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="280">operation_ref · step · path · value</text>
+<text x="761" y="330" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="280">표시한 선택지와 수정 범위 확인</text>
+<text x="761" y="355" font-size="16.7" font-weight="650" fill="#147357" text-anchor="start" data-limit="280">버튼은 NLU 생략 · 결과는 SLM</text>
+</g>
+<g id="box-2B">
+<title>2B Stage 1–3 · 자유문</title>
+<rect x="1069" y="202" width="410" height="190" rx="9" fill="#ffffff" stroke="#81c1a9" stroke-width="1.15"/>
+<text x="1083" y="228" font-size="15.5" font-weight="750" fill="#147357" text-anchor="start" data-limit="33">2B</text>
+<text x="1120" y="228" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="342">Stage 1–3 · 자유문</text>
+<text x="1084" y="255" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="380">① 제품 사전·유사 매칭으로 대상 후보 추출</text>
+<text x="1084" y="280" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="380">② N · 5B가 다중 의도와 근거 구간을 1회 추출</text>
+<text x="1084" y="305" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="380">③ 스키마·원문·대상·시간 일관성 검사</text>
+<text x="1084" y="330" font-size="16.7" font-weight="450" fill="#34485d" text-anchor="start" data-limit="380">요청 유지·전환 구분 · 중요 위험 후보 임시 제한</text>
+<text x="1084" y="355" font-size="16.7" font-weight="650" fill="#147357" text-anchor="start" data-limit="380">ParsedTurn → 같은 판단 코어</text>
+</g>
+<line x1="746" y1="408" x2="1478" y2="408" stroke="#81c1a9" stroke-width="1"/>
+<text x="746" y="428" font-size="14" font-weight="750" fill="#147357" text-anchor="start" data-limit="58">v3 수정</text>
+<text x="809" y="428" font-size="15.4" font-weight="550" fill="#34475b" text-anchor="start" data-limit="667">버튼의 ‘0ms’ → NLU 생략으로 표기 · 앱 왕복 시간은 별도 계측</text>
+<rect x="1572" y="146" width="664" height="680" rx="14" fill="#eff4f8" stroke="#9baec0" stroke-width="2"/>
+<rect x="1589" y="161" width="31" height="29" rx="7" fill="#345069" stroke="none" stroke-width="1"/>
+<text x="1604.5" y="182" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">4</text>
+<text x="1631" y="183" font-size="24" font-weight="720" fill="#345069" text-anchor="start" data-limit="582">Data Stores, Tools &amp; Reference RAG</text>
+<g id="box-4A">
+<title>4A Aurora PostgreSQL · RDS Data API</title>
+<rect x="1590" y="202" width="628" height="127" rx="9" fill="#ffffff" stroke="#9baec0" stroke-width="1.15"/>
+<text x="1604" y="228" font-size="15.5" font-weight="750" fill="#345069" text-anchor="start" data-limit="33">4A</text>
+<text x="1641" y="228" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="509">Aurora PostgreSQL · RDS Data API</text>
+<rect x="2160" y="210" width="46" height="22" rx="5" fill="#eff4f8" stroke="none" stroke-width="1"/>
+<text x="2183.0" y="226" font-size="12.8" font-weight="650" fill="#345069" text-anchor="middle" data-limit="40">회원</text>
+<text x="1605" y="255" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">포트폴리오와 revision · 점검 횟수 예약과 정산</text>
+<text x="1605" y="278" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">보호된 단계 이력·최종 결과 · 계정/동의/보관기한 바인딩</text>
+<text x="1605" y="301" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">운영 계측은 명령·지연·호출 수 중심, 합성 TurnTrace는 개발용</text>
+</g>
+<g id="box-4B">
+<title>4B 버전 고정 KB · 단품 카탈로그</title>
+<rect x="1590" y="338" width="628" height="131" rx="9" fill="#ffffff" stroke="#9baec0" stroke-width="1.15"/>
+<text x="1604" y="364" font-size="15.5" font-weight="750" fill="#345069" text-anchor="start" data-limit="33">4B</text>
+<text x="1641" y="364" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="560">버전 고정 KB · 단품 카탈로그</text>
+<text x="1605" y="391" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">개발 v0.6.2 · 카드 60개 / 변수 236개 · B-C04 세정 보강</text>
+<text x="1605" y="414" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">1,977개 제품 ID · 단품 ID와 버전으로 국내 표시·전성분 조회</text>
+<text x="1605" y="437" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">전성분이 없거나 충돌하면 검색 유지 · 해당 성분 판단만 보류</text>
+</g>
+<g id="box-4C">
+<title>4C 기상·제품 찾기</title>
+<rect x="1590" y="478" width="628" height="124" rx="9" fill="#ffffff" stroke="#9baec0" stroke-width="1.15"/>
+<text x="1604" y="504" font-size="15.5" font-weight="750" fill="#345069" text-anchor="start" data-limit="33">4C</text>
+<text x="1641" y="504" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="560">기상·제품 찾기</text>
+<text x="1605" y="531" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">홈 날씨·UV는 Cloudflare → 기상청 경로와 캐시 사용</text>
+<text x="1605" y="554" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">제품 탐색은 카탈로그·기기 OCR, 필요 시 기존 외부 검색</text>
+<text x="1605" y="577" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">해당 화면 또는 필요한 사실만 조회 · 버튼 대기에서 분리</text>
+</g>
+<g id="box-4D">
+<title>4D 문헌 검색 · ReferenceRetriever</title>
+<rect x="1590" y="611" width="628" height="160" rx="9" fill="#ffffff" stroke="#ab95cf" stroke-width="1.15"/>
+<text x="1604" y="637" font-size="15.5" font-weight="750" fill="#67489e" text-anchor="start" data-limit="33">4D</text>
+<text x="1641" y="637" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="496">문헌 검색 · ReferenceRetriever</text>
+<rect x="2147" y="619" width="59" height="22" rx="5" fill="#f2eef9" stroke="none" stroke-width="1"/>
+<text x="2176.5" y="635" font-size="12.8" font-weight="650" fill="#67489e" text-anchor="middle" data-limit="53">개발안</text>
+<text x="1605" y="664" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">허용 출처·카드 → 절 단위 색인 → 관련 대목 최대 3개</text>
+<text x="1605" y="687" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">Mac에서 FAISS·다국어 임베딩 · 공개 자료는 버전 캐시</text>
+<text x="1605" y="710" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">최종 솔루션·지식 답변에 조회 · 출처 ID·절·자료 버전 반환</text>
+<text x="1605" y="733" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="598">근거 범위 안에서 생성 · pgvector 이전은 후속 검토</text>
+</g>
+<line x1="1590" y1="790" x2="2218" y2="790" stroke="#9baec0" stroke-width="1"/>
+<text x="1590" y="810" font-size="14" font-weight="750" fill="#345069" text-anchor="start" data-limit="58">v3 수정</text>
+<text x="1653" y="810" font-size="15.4" font-weight="550" fill="#34475b" text-anchor="start" data-limit="563">EAV 전수·항상 병렬 조회 → 요청별 읽기와 버전별 재사용</text>
+<rect x="44" y="502" width="1454" height="324" rx="14" fill="#fff6e6" stroke="#dbab66" stroke-width="2"/>
+<rect x="61" y="517" width="31" height="29" rx="7" fill="#94540c" stroke="none" stroke-width="1"/>
+<text x="76.5" y="538" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">3</text>
+<text x="103" y="539" font-size="24" font-weight="720" fill="#94540c" text-anchor="start" data-limit="1372">Agent Orchestrator / Control Plane  ·  Python 상태 기계</text>
+<text x="63" y="563" font-size="15" font-weight="500" fill="#455a71" text-anchor="start" data-limit="1416">기존 회원 Lambda와 합성 CLI가 같은 판단 코어를 호출한다. 한 입력 버전의 기준 판단을 질문 정책·포포·검증기가 공유한다.</text>
+<g id="box-3.1">
+<title>3.1 상태 결합</title>
+<rect x="63" y="584" width="270" height="177" rx="9" fill="#ffffff" stroke="#dbab66" stroke-width="1.15"/>
+<text x="77" y="610" font-size="15.5" font-weight="750" fill="#94540c" text-anchor="start" data-limit="42">3.1</text>
+<text x="123" y="610" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="193">상태 결합</text>
+<text x="77" y="637" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">요청 유지·전환·재개 처리</text>
+<text x="77" y="659" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">부가 설명에도 대기 질문 유지</text>
+<text x="77" y="681" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">보고·정정과 실제 회차 결합</text>
+<text x="77" y="703" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">필요한 제품 버전만 읽기</text>
+<line x1="76" y1="727" x2="320" y2="727" stroke="#e8d7b8" stroke-width="1"/>
+<text x="77" y="749" font-size="15.5" font-weight="620" fill="#94540c" text-anchor="start" data-limit="242">산출  TurnInput</text>
+</g>
+<path d="M337 669l6 5 -6 5" fill="none" stroke="#94540c" stroke-width="2"/>
+<g id="box-3.2">
+<title>3.2 공통 KB 판단</title>
+<rect x="349" y="584" width="270" height="177" rx="9" fill="#ffffff" stroke="#dbab66" stroke-width="1.15"/>
+<text x="363" y="610" font-size="15.5" font-weight="750" fill="#94540c" text-anchor="start" data-limit="42">3.2</text>
+<text x="409" y="610" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="193">공통 KB 판단</text>
+<text x="363" y="637" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">현재 입력의 지원 범위 평가</text>
+<text x="363" y="659" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">행동 ID·대상·근거 카드</text>
+<text x="363" y="681" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">공통 확인·선행조건을 후보화</text>
+<text x="363" y="703" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">같은 실제 입력의 기준 1회</text>
+<line x1="362" y1="727" x2="606" y2="727" stroke="#e8d7b8" stroke-width="1"/>
+<text x="363" y="749" font-size="15.5" font-weight="620" fill="#94540c" text-anchor="start" data-limit="242">산출  DecisionSnapshot</text>
+</g>
+<path d="M623 669l6 5 -6 5" fill="none" stroke="#94540c" stroke-width="2"/>
+<g id="box-3.3">
+<title>3.3 질문 선택·종료</title>
+<rect x="635" y="584" width="270" height="177" rx="9" fill="#ffffff" stroke="#dbab66" stroke-width="1.15"/>
+<text x="649" y="610" font-size="15.5" font-weight="750" fill="#94540c" text-anchor="start" data-limit="42">3.3</text>
+<text x="695" y="610" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="193">질문 선택·종료</text>
+<text x="649" y="637" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">요청 범위의 AFA 평가</text>
+<text x="649" y="659" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">답에 따라 바뀔 행동 비교</text>
+<text x="649" y="681" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">질문 예산·탐색 예산 분리</text>
+<text x="649" y="703" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">질문 1개 / 종료 사유</text>
+<line x1="648" y1="727" x2="892" y2="727" stroke="#e8d7b8" stroke-width="1"/>
+<text x="649" y="749" font-size="15.5" font-weight="620" fill="#94540c" text-anchor="start" data-limit="242">산출  Acquisition</text>
+</g>
+<path d="M909 669l6 5 -6 5" fill="none" stroke="#94540c" stroke-width="2"/>
+<g id="box-3.4">
+<title>3.4 포포 응답 구성</title>
+<rect x="921" y="584" width="270" height="177" rx="9" fill="#ffffff" stroke="#dbab66" stroke-width="1.15"/>
+<text x="935" y="610" font-size="15.5" font-weight="750" fill="#94540c" text-anchor="start" data-limit="42">3.4</text>
+<text x="981" y="610" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="193">포포 응답 구성</text>
+<text x="935" y="637" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">질문과 검토된 선택지</text>
+<text x="935" y="659" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">행동·적용 범위·근거 설명</text>
+<text x="935" y="681" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">솔루션은 RAG → SLM</text>
+<text x="935" y="703" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">검증 후 포포의 답변 표시</text>
+<line x1="934" y1="727" x2="1178" y2="727" stroke="#e8d7b8" stroke-width="1"/>
+<text x="935" y="749" font-size="15.5" font-weight="620" fill="#94540c" text-anchor="start" data-limit="242">산출  ResponseEnvelope</text>
+</g>
+<path d="M1195 669l6 5 -6 5" fill="none" stroke="#94540c" stroke-width="2"/>
+<g id="box-3.5">
+<title>3.5 검증·상태 전이</title>
+<rect x="1207" y="584" width="270" height="177" rx="9" fill="#ffffff" stroke="#dbab66" stroke-width="1.15"/>
+<text x="1221" y="610" font-size="15.5" font-weight="750" fill="#94540c" text-anchor="start" data-limit="42">3.5</text>
+<text x="1267" y="610" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="193">검증·상태 전이</text>
+<text x="1221" y="637" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">입력·출력 버전 재확인</text>
+<text x="1221" y="659" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">질문 대기 / 미저장 결과</text>
+<text x="1221" y="681" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">일부 안내 / 안전 보류</text>
+<text x="1221" y="703" font-size="16.6" font-weight="450" fill="#34485d" text-anchor="start" data-limit="242">통신 장애는 복구 상태</text>
+<line x1="1220" y1="727" x2="1464" y2="727" stroke="#e8d7b8" stroke-width="1"/>
+<text x="1221" y="749" font-size="15.5" font-weight="620" fill="#94540c" text-anchor="start" data-limit="242">출력  응답 또는 복구</text>
+</g>
+<line x1="63" y1="790" x2="1478" y2="790" stroke="#dbab66" stroke-width="1"/>
+<text x="63" y="810" font-size="14" font-weight="750" fill="#94540c" text-anchor="start" data-limit="58">v3 수정</text>
+<text x="126" y="810" font-size="15.4" font-weight="550" fill="#34475b" text-anchor="start" data-limit="1350">KB가 현재 입력의 행동·보류·미확인 조건을 평가한다. AFA는 가상 답의 변화를 비교하고 종료는 해당 요청에만 적용한다.</text>
+<rect x="44" y="918" width="2192" height="308" rx="14" fill="#f2eef9" stroke="#ab95cf" stroke-width="2"/>
+<rect x="61" y="933" width="31" height="29" rx="7" fill="#67489e" stroke="none" stroke-width="1"/>
+<text x="76.5" y="954" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">5</text>
+<text x="103" y="955" font-size="24" font-weight="720" fill="#67489e" text-anchor="start" data-limit="2110">Decision, Generation &amp; Safety  ·  제어기가 호출하는 세 모듈</text>
+<g id="box-5A">
+<title>5A AFA · 루틴 전체 질문 선택</title>
+<rect x="62" y="971" width="704" height="232" rx="9" fill="#ffffff" stroke="#8fb4de" stroke-width="1.15"/>
+<text x="76" y="997" font-size="15.5" font-weight="750" fill="#245a9e" text-anchor="start" data-limit="33">5A</text>
+<text x="113" y="997" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="546">AFA · 루틴 전체 질문 선택</text>
+<rect x="669" y="979" width="85" height="22" rx="5" fill="#ebf3fc" stroke="none" stroke-width="1"/>
+<text x="711.5" y="995" font-size="12.8" font-weight="650" fill="#245a9e" text-anchor="middle" data-limit="79">비교 대상</text>
+<text x="79" y="1029" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">이번 요청·공통 확인·선행조건에서 관련 제품·회차 후보를 구성</text>
+<text x="79" y="1055" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">야외 노출 → 땀·물 접촉 → 덧바름처럼 동작을 여는 선행조건도 평가</text>
+<text x="79" y="1081" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">개발 4문항 / 선택당 모의 40회 · 계산 한도는 검토 후보로 복귀</text>
+<text x="79" y="1107" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">안전 → 실천 가능성 → 기대효과 · 미확인 영역은 별도로 표시</text>
+<text x="79" y="1133" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">#25의 v0.6 고정 카드 실험을 회원 정책·고정 순서와 같은 조건에서 비교</text>
+<line x1="78" y1="1168" x2="750" y2="1168" stroke="#8fb4de" stroke-width="1"/>
+<text x="79" y="1191" font-size="15.8" font-weight="620" fill="#245a9e" text-anchor="start" data-limit="670">① 판단·후보 입력    ② 질문 1개 또는 stop(reason) 반환</text>
+</g>
+<g id="box-5B">
+<title>5B SLM · Qwen 추론 서버</title>
+<rect x="781" y="971" width="704" height="232" rx="9" fill="#ffffff" stroke="#ab95cf" stroke-width="1.15"/>
+<text x="795" y="997" font-size="15.5" font-weight="750" fill="#67489e" text-anchor="start" data-limit="33">5B</text>
+<text x="832" y="997" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="546">SLM · Qwen 추론 서버</text>
+<rect x="1388" y="979" width="85" height="22" rx="5" fill="#f2eef9" stroke="none" stroke-width="1"/>
+<text x="1430.5" y="995" font-size="12.8" font-weight="650" fill="#67489e" text-anchor="middle" data-limit="79">통합 대상</text>
+<text x="798" y="1029" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">NLU_MODE는 자유문 구조화 · 질문은 정형 선택지로 표시</text>
+<text x="798" y="1055" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">SOLUTION_MODE는 KB 판단 + 사용자 맥락 + RAG로 생성</text>
+<text x="798" y="1081" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">Mac Qwen3-4B MLX · NLU·생성 / 같은 Mac에 RAG 인덱스</text>
+<text x="798" y="1107" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">Lambda → Access·Tunnel → Mac · 턴 전체 deadline 적용</text>
+<text x="798" y="1133" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="670">외부 호출 중 DB 잠금 없음 · 반환 시 최신 버전 재확인</text>
+<line x1="797" y1="1168" x2="1469" y2="1168" stroke="#ab95cf" stroke-width="1"/>
+<text x="798" y="1191" font-size="15.8" font-weight="620" fill="#67489e" text-anchor="start" data-limit="670">③ 버전·허용 행동·근거 입력    ④ 문구·인용 후보 반환</text>
+</g>
+<g id="box-5C">
+<title>5C Safety &amp; Contract Guardrail</title>
+<rect x="1500" y="971" width="718" height="232" rx="9" fill="#ffffff" stroke="#dba2a5" stroke-width="1.15"/>
+<text x="1514" y="997" font-size="15.5" font-weight="750" fill="#9c3c43" text-anchor="start" data-limit="33">5C</text>
+<text x="1551" y="997" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="560">Safety &amp; Contract Guardrail</text>
+<rect x="2121" y="979" width="85" height="22" rx="5" fill="#fff0f0" stroke="none" stroke-width="1"/>
+<text x="2163.5" y="995" font-size="12.8" font-weight="650" fill="#9c3c43" text-anchor="middle" data-limit="79">강제 검사</text>
+<text x="1517" y="1029" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="684">입력 · 보고의 의미 확인, 중요 미확정 위험과 상충하는 변경 제한</text>
+<text x="1517" y="1055" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="684">출력 · 질문/선택지·행동 ID·제품 버전·인용 주장 일치 검사</text>
+<text x="1517" y="1081" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="684">위반 · 해당 문구 차단 후 검토 문구 또는 안전 보류</text>
+<text x="1517" y="1107" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="684">저장 · 최신 step·계정·동의·수정 충돌 확인 뒤에만 커밋</text>
+<text x="1517" y="1133" font-size="17.5" font-weight="450" fill="#34485d" text-anchor="start" data-limit="684">필수 보류, 근거 부족, 모델 장애를 각각 다른 상태로 구분</text>
+<line x1="1516" y1="1168" x2="2202" y2="1168" stroke="#dba2a5" stroke-width="1"/>
+<text x="1517" y="1191" font-size="15.8" font-weight="620" fill="#9c3c43" text-anchor="start" data-limit="684">⑤ 사전 안전 판정 + 출력 검증 + 저장 직전 권한 확인</text>
+</g>
+<text x="62" y="1220" font-size="14.1" font-weight="600" fill="#67489e" text-anchor="start" data-limit="2140">v3 수정    5A  지정 카드 → 전체 루틴 비교     ·     5B  SLM+RAG 유지 · 입력 해석과 결과 생성 명확화     ·     5C  단일 사후 검사 → 입력·출력·저장 시점별 검사</text>
+<rect x="44" y="1306" width="2192" height="247" rx="14" fill="#eaf6f4" stroke="#75b8b2" stroke-width="2"/>
+<rect x="61" y="1321" width="31" height="29" rx="7" fill="#126d70" stroke="none" stroke-width="1"/>
+<text x="76.5" y="1342" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" data-limit="23">6</text>
+<text x="103" y="1343" font-size="24" font-weight="720" fill="#126d70" text-anchor="start" data-limit="2110">State Persistence, Follow-up &amp; Feedback  ·  저장과 후속 기능</text>
+<g id="box-6A">
+<title>6A 승인·저장·QA 정산 분리</title>
+<rect x="62" y="1359" width="704" height="143" rx="9" fill="#ffffff" stroke="#75b8b2" stroke-width="1.15"/>
+<text x="76" y="1385" font-size="15.5" font-weight="750" fill="#126d70" text-anchor="start" data-limit="33">6A</text>
+<text x="113" y="1385" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="546">승인·저장·QA 정산 분리</text>
+<rect x="669" y="1367" width="85" height="22" rx="5" fill="#eaf6f4" stroke="none" stroke-width="1"/>
+<text x="711.5" y="1383" font-size="12.8" font-weight="650" fill="#126d70" text-anchor="middle" data-limit="79">회원 기반</text>
+<text x="77" y="1412" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">QA는 예약·정산 0 · 점검 전환·부가 질문은 기존 예산 공유</text>
+<text x="77" y="1436" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">최종 문장·행동·근거 저장 후 재생 없이 반환 · 루틴 편집 별도</text>
+<text x="77" y="1460" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">미러에는 승인된 루틴 표시값만 전달하는 후속 경로를 둔다</text>
+</g>
+<g id="box-6B">
+<title>6B EventBridge 후속 알림</title>
+<rect x="781" y="1359" width="704" height="143" rx="9" fill="#ffffff" stroke="#75b8b2" stroke-width="1.15"/>
+<text x="795" y="1385" font-size="15.5" font-weight="750" fill="#126d70" text-anchor="start" data-limit="33">6B</text>
+<text x="832" y="1385" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="585">EventBridge 후속 알림</text>
+<rect x="1427" y="1367" width="46" height="22" rx="5" fill="#eaf6f4" stroke="none" stroke-width="1"/>
+<text x="1450.0" y="1383" font-size="12.8" font-weight="650" fill="#126d70" text-anchor="middle" data-limit="40">후속</text>
+<text x="796" y="1412" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">후속 설계 · 알림 선택, 목적, 취소·파기 조건을 먼저 정한다</text>
+<text x="796" y="1436" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">적용한 루틴 버전과 발송 중복 방지 키를 묶는다</text>
+<text x="796" y="1460" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="674">12월 후보의 점검·저장 경로와 연구 수집은 분리한다</text>
+</g>
+<g id="box-6C">
+<title>6C 유사 사용자 설문·피드백</title>
+<rect x="1500" y="1359" width="718" height="143" rx="9" fill="#ffffff" stroke="#75b8b2" stroke-width="1.15"/>
+<text x="1514" y="1385" font-size="15.5" font-weight="750" fill="#126d70" text-anchor="start" data-limit="33">6C</text>
+<text x="1551" y="1385" font-size="19" font-weight="710" fill="#12283e" text-anchor="start" data-limit="599">유사 사용자 설문·피드백</text>
+<rect x="2160" y="1367" width="46" height="22" rx="5" fill="#eaf6f4" stroke="none" stroke-width="1"/>
+<text x="2183.0" y="1383" font-size="12.8" font-weight="650" fill="#126d70" text-anchor="middle" data-limit="40">후속</text>
+<text x="1515" y="1412" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="688">연구 OFF · 현재 회원 원문과 만족도 자동 수집은 비활성</text>
+<text x="1515" y="1436" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="688">표본 수·대표성·동의·노출 조건을 검증한 뒤 별도 집계</text>
+<text x="1515" y="1460" font-size="17" font-weight="450" fill="#34485d" text-anchor="start" data-limit="688">설문 만족도는 안내의 효과·안전 근거나 AFA 입력으로 사용하지 않는다</text>
+</g>
+<line x1="62" y1="1518" x2="2218" y2="1518" stroke="#75b8b2" stroke-width="1"/>
+<text x="62" y="1538" font-size="14" font-weight="750" fill="#126d70" text-anchor="start" data-limit="58">v3 수정</text>
+<text x="125" y="1538" font-size="15.4" font-weight="550" fill="#34475b" text-anchor="start" data-limit="2091">승인 → 맥락 일괄 갱신·통계 재주입을 변경. 결과 저장, 루틴 편집, 표시 ACK, 연구 참여는 각각 독립 동작이다.</text>
+<g id="connections">
+<path d="M 680 272 H 725" fill="none" stroke="#245a9e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-blue)"/>
+<rect x="687.5" y="240" width="31" height="22" rx="6" fill="#ffffff" stroke="#8fb4de" stroke-width="1"/>
+<text x="703" y="256" font-size="13.2" font-weight="720" fill="#245a9e" text-anchor="middle" data-limit="26">A</text>
+<path d="M 892 442 V 499" fill="none" stroke="#147357" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-green)"/>
+<rect x="843.0" y="459" width="98" height="22" rx="6" fill="#ffffff" stroke="#81c1a9" stroke-width="1"/>
+<text x="892" y="475" font-size="13.2" font-weight="720" fill="#147357" text-anchor="middle" data-limit="93">B1 · 선택값</text>
+<path d="M 1302 442 V 499" fill="none" stroke="#147357" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-green)"/>
+<rect x="1235.5" y="459" width="133" height="22" rx="6" fill="#ffffff" stroke="#81c1a9" stroke-width="1"/>
+<text x="1302" y="475" font-size="13.2" font-weight="720" fill="#147357" text-anchor="middle" data-limit="128">B2 · ParsedTurn</text>
+<path d="M 1501 555 H 1569" fill="none" stroke="#345069" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+<rect x="1519.5" y="526" width="31" height="22" rx="6" fill="#ffffff" stroke="#9baec0" stroke-width="1"/>
+<text x="1535" y="542" font-size="13.2" font-weight="720" fill="#345069" text-anchor="middle" data-limit="26">C</text>
+<path d="M 1501 712 H 1569" fill="none" stroke="#67489e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)" stroke-dasharray="7 5"/>
+<rect x="1519.5" y="680" width="31" height="22" rx="6" fill="#ffffff" stroke="#ab95cf" stroke-width="1"/>
+<text x="1535" y="696" font-size="13.2" font-weight="720" fill="#67489e" text-anchor="middle" data-limit="26">D</text>
+<path d="M 770 830 V 855 H 410 V 914" fill="none" stroke="#245a9e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+<rect x="496.0" y="844" width="164" height="22" rx="6" fill="#ffffff" stroke="#8fb4de" stroke-width="1"/>
+<text x="578" y="860" font-size="13.2" font-weight="720" fill="#245a9e" text-anchor="middle" data-limit="159">①②  판단과 질문 정책</text>
+<path d="M 1058 830 V 872 H 1133 V 914" fill="none" stroke="#67489e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)"/>
+<rect x="990.5" y="856" width="145" height="22" rx="6" fill="#ffffff" stroke="#ab95cf" stroke-width="1"/>
+<text x="1063" y="872" font-size="13.2" font-weight="720" fill="#67489e" text-anchor="middle" data-limit="140">③④  SLM 결과 생성</text>
+<path d="M 1350 830 V 851 H 1860 V 914" fill="none" stroke="#9c3c43" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="1559.5" y="840" width="161" height="22" rx="6" fill="#ffffff" stroke="#dba2a5" stroke-width="1"/>
+<text x="1640" y="856" font-size="13.2" font-weight="720" fill="#9c3c43" text-anchor="middle" data-limit="156">⑤  안전과 출력 검증</text>
+<path d="M 61 1470 H 30 V 370 H 58" fill="none" stroke="#126d70" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-teal)" stroke-dasharray="7 5"/>
+<rect x="17.5" y="458" width="27" height="22" rx="6" fill="#ffffff" stroke="#75b8b2" stroke-width="1"/>
+<text x="31" y="474" font-size="13.2" font-weight="720" fill="#126d70" text-anchor="middle" data-limit="22">M</text>
+<path d="M 44 777 H 18 V 1417 H 40" fill="none" stroke="#126d70" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr-teal)"/>
+<rect x="20.0" y="1254" width="28" height="22" rx="6" fill="#ffffff" stroke="#75b8b2" stroke-width="1"/>
+<text x="34" y="1270" font-size="13.2" font-weight="720" fill="#126d70" text-anchor="middle" data-limit="23">S</text>
+<text x="64" y="1267" font-size="16" font-weight="650" fill="#126d70" text-anchor="start" data-limit="548">S  회원 입력 명령에서만 승인 저장</text>
+<text x="1129" y="1267" font-size="16" font-weight="500" fill="#5b6d7d" text-anchor="middle" data-limit="1050">M  승인 루틴 → 미러 표시 · ACK는 수신 확인     /     후속 알림·집계는 별도</text>
+</g>
+<line x1="44" y1="1572" x2="2236" y2="1572" stroke="#d4dee9" stroke-width="1"/>
+<text x="45" y="1595" font-size="15" font-weight="550" fill="#42586f" text-anchor="start" data-limit="1440">실선  동기 호출·반환     ·     점선  조건부·후속 경로     ·     A–D, N, ①–⑤, S, M은 변경 대조표의 연결 번호</text>
+<text x="2234" y="1595" font-size="15" font-weight="560" fill="#536a80" text-anchor="end" data-limit="660">뽀피  /  ITE 351 · CSE 406</text>
+</svg>
