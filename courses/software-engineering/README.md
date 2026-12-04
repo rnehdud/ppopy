@@ -15,6 +15,7 @@ The final report covers requirements R1–R10 and Q1–Q3, implementation module
 | Area | Entry point |
 | --- | --- |
 | Current app source and executed checks | [Final app](../../app-integration/FINAL_APP.md) · [December 4 handoff](../../docs/project-progress-2026-12-04.md) |
+| Historical iOS source (November 9) | [Inactive source snapshot](../../app-snapshot/README.md) |
 | Selected application integration source | [app-integration](../../app-integration/README.md) |
 | Runnable team app preview | [app-preview](../../app-preview/README.md) |
 | KB and Python preview | [KB](../../KB/README.md) · [skin_engine/kb_preview](../../skin_engine/kb_preview/README.md) |
@@ -26,3 +27,7 @@ The report's synthetic results and team hardware QA are distinct from real-user 
 ## Earlier specifications
 
 The [November course overview](../../docs/history/software-engineering-before-20261204.md) preserves the predicted-start workflow and Mermaid diagram. The [initial proposal](../../docs/history/overview-before-20261204.md#initial-proposal-concept) preserves the presence-triggered concept. Team membership and roles remain in the [root README](../../README.md#teams).
+
+## 앱·실물 미러 사진 기록 (2026-12-04)
+
+[QR 승인, 저장 안내 표시, 루틴 승인 및 재실행 화면 52개](../../docs/media/2026-12-03-04-app-mirror/README.md). 사용자 요청으로 공유한 실제 화면과 실물 사진이며, 가상 일정과 개발 중 오류 화면을 구분해 기록했다.
