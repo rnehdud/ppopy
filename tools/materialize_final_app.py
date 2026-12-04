@@ -15,6 +15,10 @@ LAYERS = (
     "2026-12-04-review-latency",
     "2026-12-04-mirror-canonical",
     "2026-12-04-final-kb062",
+    "2026-12-04-app-support",
+    "2026-12-04-catalog-data",
+    "2026-12-04-app-tooling",
+    "2026-12-04-app-design-docs",
 )
 
 
