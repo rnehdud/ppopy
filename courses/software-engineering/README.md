@@ -26,3 +26,7 @@ The report's synthetic results and team hardware QA are distinct from real-user 
 ## Earlier specifications
 
 The [November course overview](../../docs/history/software-engineering-before-20261204.md) preserves the predicted-start workflow and Mermaid diagram. The [initial proposal](../../docs/history/overview-before-20261204.md#initial-proposal-concept) preserves the presence-triggered concept. Team membership and roles remain in the [root README](../../README.md#teams).
+
+## 앱·실물 미러 사진 기록 (2026-12-04)
+
+[QR 승인, 저장 안내 표시, 루틴 승인 및 재실행 화면 52개](../../docs/media/2026-12-03-04-app-mirror/README.md). 사용자 요청으로 공유한 실제 화면과 실물 사진이며, 가상 일정과 개발 중 오류 화면을 구분해 기록했다.
