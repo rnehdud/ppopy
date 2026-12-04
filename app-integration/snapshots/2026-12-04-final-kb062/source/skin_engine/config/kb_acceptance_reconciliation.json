@@ -1,0 +1,104 @@
+{
+  "version": "kb-acceptance-five-20261204-v1",
+  "source": "KB/Poppy_KB_v0.6.2/Poppy_KB_seed_v0.6.2.json",
+  "source_sha256": "9460048519930f62dccb0143ea4ba061cf903a71096703ee12ca78e473b44a8d",
+  "facts_policy": "exact_original_facts_no_additions",
+  "manufacturing_policy": "skin_engine/config/manufacturing_evidence.json",
+  "cases": [
+    {
+      "revision_of": "T17",
+      "title": "보호 표시·노출은 미확인, 확인된 필터 선호만 일치",
+      "reason": "SPF·UVA·노출 사실을 설명문에서 생성하지 않는다.",
+      "aggregate_comparison": "mixed_by_card",
+      "cards": {
+        "B-P01": {
+          "status": "unknown",
+          "actions": [
+            "retrieve_product_evidence",
+            "inform_next_selection"
+          ]
+        },
+        "B-P05": {
+          "status": "aligned",
+          "actions": [
+            "inform_next_selection"
+          ]
+        }
+      }
+    },
+    {
+      "revision_of": "T20",
+      "title": "기록된 제조업자 의견 대조만 가능, 제품별 우선순위 근거 미확인",
+      "reason": "aligned는 recorded_opinion_only에 한정한다. 이름만으로 가점·품질점수·교체를 만들지 않고 해당 제품에 연결된 검증 근거를 요구한다.",
+      "aggregate_comparison": "aligned",
+      "cards": {
+        "B-P07": {
+          "status": "aligned",
+          "actions": [
+            "inform_next_selection"
+          ],
+          "comparison_scope": "recorded_opinion_only",
+          "policy_conflicts": [
+            "historical_opinion_requires_scoped_manufacturing_evidence"
+          ]
+        }
+      }
+    },
+    {
+      "revision_of": "T37",
+      "title": "면도 준비 유지와 일반 세안 규칙 적용 제외를 함께 기록",
+      "reason": "항목별 판단을 전체 예외 하나로 합치지 않는다.",
+      "aggregate_comparison": "mixed_by_card",
+      "cards": {
+        "B-G09": {
+          "status": "aligned",
+          "actions": [
+            "maintain"
+          ]
+        },
+        "B-C03": {
+          "status": "not_applicable",
+          "actions": [
+            "review_current_label_scope"
+          ]
+        }
+      }
+    },
+    {
+      "revision_of": "T45",
+      "title": "얼굴 세안 규칙은 적용 제외, 손 관리 정보는 미확인",
+      "reason": "적용 제외와 정보 부족을 구별한다.",
+      "aggregate_comparison": "mixed_by_card",
+      "cards": {
+        "B-C03": {
+          "status": "not_applicable",
+          "actions": [
+            "review_exception"
+          ]
+        },
+        "B-M04": {
+          "status": "unknown",
+          "actions": [
+            "ask_targeted_question",
+            "inform_general_practice",
+            "defer_specific_recommendation"
+          ]
+        }
+      }
+    },
+    {
+      "revision_of": "V06-T04",
+      "title": "같은 부위·회차만 확인, 제품 역할·별개 제품 여부 미확인",
+      "reason": "설명문의 레티놀+AHA를 입력 사실로 쓰지 않고 조합 비권장을 확정하지 않는다.",
+      "aggregate_comparison": "unknown",
+      "cards": {
+        "B-G13": {
+          "status": "unknown",
+          "actions": [
+            "retrieve_product_evidence"
+          ]
+        }
+      }
+    }
+  ]
+}

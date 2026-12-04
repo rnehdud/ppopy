@@ -54,6 +54,8 @@ The mirror's detailed display behavior, setup, failure handling, and authorizati
 
 ## Project Progress
 
+**December 4, 2026 — final application-source handoff.** [Current source entry point and executed checks](app-integration/FINAL_APP.md) combines the app screens, catalog/DB/mirror follow-ups and the KB 0.6.2 member decision path. Historical 0.6 recovery and the five current-policy acceptance clarifications are included. Operational bindings and private data remain excluded; the shared source stays inactive.
+
 **December 4, 2026 — app integration handoff.** [Latest source and verification](docs/project-progress-2026-12-04.md) includes the iOS/Lambda worker, encrypted-session recovery, explicit routine approval, mirror pairing, updated screens and the canonical-catalog implementation. The selected application snapshot is separate from the runnable team preview; personal records, operational bindings and private catalog inputs are excluded.
 
 **AFA → SLM field preservation (2026-11-30).** [Actual app integration source, v2 proposal and deployment checks](app-integration/README.md). The selected Lambda/iPhone changes are shared here in ppopy; the separate team preview keeps its Plan-free contract.
