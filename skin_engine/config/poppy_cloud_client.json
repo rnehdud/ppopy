@@ -1,0 +1,102 @@
+{
+  "version": "poppy-cloud-client-v1",
+  "kb_version": "poppy-kb-member-v1",
+  "request_timeout_seconds": 30,
+  "max_request_bytes": 65536,
+  "max_response_bytes": 1048576,
+  "routes": {
+    "session": {
+      "method": "GET",
+      "path": "/api/v1/app/auth/session"
+    },
+    "logout": {
+      "method": "DELETE",
+      "path": "/api/v1/app/auth/session"
+    },
+    "portfolio": {
+      "method": "GET",
+      "path": "/api/v1/app/portfolio"
+    },
+    "save-portfolio": {
+      "method": "PUT",
+      "path": "/api/v1/app/portfolio"
+    },
+    "read": {
+      "method": "POST",
+      "path": "/api/v1/app/kb/read"
+    },
+    "intake": {
+      "method": "POST",
+      "path": "/api/v1/app/kb/intake"
+    },
+    "saved-candidates": {
+      "method": "GET",
+      "path": "/api/v1/app/saved-candidates"
+    },
+    "save-candidates": {
+      "method": "PUT",
+      "path": "/api/v1/app/saved-candidates"
+    },
+    "skin-state": {
+      "method": "POST",
+      "path": "/api/v1/app/skin-state"
+    },
+    "history-consent": {
+      "method": "GET",
+      "path": "/api/v1/app/history-consent"
+    },
+    "set-history-consent": {
+      "method": "POST",
+      "path": "/api/v1/app/history-consent"
+    },
+    "quota": {
+      "method": "GET",
+      "path": "/api/v1/app/quota-status"
+    },
+    "loop-state": {
+      "method": "GET",
+      "path": "/api/v1/app/loop/state"
+    },
+    "registration": {
+      "method": "POST",
+      "path": "/api/v1/app/loop/state/registration"
+    },
+    "actual-use": {
+      "method": "POST",
+      "path": "/api/v1/app/loop/state/actual"
+    },
+    "followup": {
+      "method": "POST",
+      "path": "/api/v1/app/loop/state/followup"
+    },
+    "loop-review": {
+      "method": "GET",
+      "path": "/api/v1/app/loop/review"
+    },
+    "save-loop-review": {
+      "method": "POST",
+      "path": "/api/v1/app/loop/review"
+    },
+    "frequency": {
+      "method": "GET",
+      "path": "/api/v1/app/loop/frequency"
+    },
+    "save-frequency": {
+      "method": "POST",
+      "path": "/api/v1/app/loop/frequency"
+    },
+    "search-catalog": {
+      "method": "POST",
+      "path": "/api/v1/app/products/search"
+    },
+    "search-web": {
+      "method": "POST",
+      "path": "/api/v1/app/products/web-candidates"
+    },
+    "whoami": {
+      "method": "GET",
+      "path": "/api/v1/app/auth/cli/session"
+    }
+  },
+  "portfolio_accept": "application/json; portfolio=1.3.0"
+}
