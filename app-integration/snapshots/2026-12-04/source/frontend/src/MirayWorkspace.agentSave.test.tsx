@@ -1,0 +1,22 @@
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {vi,it,expect} from 'vitest';
+import MirayWorkspace from './MirayWorkspace';
+import type {MirayPortfolio} from './mirayPortfolio';
+vi.mock('./MemberKbPanel',()=>({default:({onRoutineSaved}:{onRoutineSaved:()=>void})=><button onClick={onRoutineSaved}>승인 완료 응답</button>}));
+it('reloads the committed portfolio before allowing edits after agent approval',async()=>{
+ const product={id:'p',name:'합성 앰플',brand:'합성',option:'50mL',category:'serum' as const,evidence_status:'review_required' as const,match_source:'catalog' as const,frequency:'7',depletion_status:'not_tracking' as const,source_url:null,provenance_hash:null};
+ const before:MirayPortfolio={version:'1.3.0',morning_water_only:false,products:[product],periods:{am:['p'],pm:['p']},weekly_plans:{p:{mode:'daily',am:[1,2,3,4,5,6,7],pm:[1,2,3,4,5,6,7]}}};
+ const after:MirayPortfolio={...before,periods:{am:[],pm:[]},weekly_plans:{p:{mode:'unset',am:[],pm:[]}}};
+ let resolveRead:(value:{revision:number;portfolio:MirayPortfolio})=>void=()=>{};
+ const read=vi.fn().mockResolvedValueOnce({revision:28,portfolio:before}).mockImplementationOnce(()=>new Promise(resolve=>{resolveRead=resolve;}));
+ const save=vi.fn();
+ render(<MirayWorkspace settings={null} portfolioStore={{read,save}} memberKbClient={vi.fn()} sensitiveConsentVerified historyStorageConsented/>);
+ const start=await screen.findByRole('button',{name:'루틴 점검하기'});await waitFor(()=>expect(start).toBeEnabled());fireEvent.click(start);
+ fireEvent.click(await screen.findByText('승인 완료 응답'));
+ await waitFor(()=>expect(read).toHaveBeenCalledTimes(2));
+ expect(screen.queryByRole('checkbox',{name:'아침에는 물로만 세안해요'})).toBeNull();
+ resolveRead({revision:29,portfolio:after});
+ await screen.findByRole('heading',{name:'내 루틴'});
+ expect(screen.queryByRole('list',{name:'아침 제품 순서'})).toBeNull();
+ expect(save).not.toHaveBeenCalled();
+});

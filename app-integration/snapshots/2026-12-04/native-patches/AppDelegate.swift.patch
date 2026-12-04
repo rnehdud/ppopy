@@ -1,0 +1,94 @@
+diff --git a/frontend/ios/App/App/AppDelegate.swift b/frontend/ios/App/App/AppDelegate.swift
+index ad192c31..340c8895 100644
+--- a/frontend/ios/App/App/AppDelegate.swift
++++ b/frontend/ios/App/App/AppDelegate.swift
+@@ -1,0 +2 @@ import UIKit
++import CoreLocation
+@@ -66,0 +68 @@ public class SkinAnalysisBridgeViewController: CAPBridgeViewController {
++            bridge?.registerPluginInstance(HomeWeatherLocationPlugin())
+@@ -68,0 +71 @@ public class SkinAnalysisBridgeViewController: CAPBridgeViewController {
++        bridge?.registerPluginInstance(HomeWeatherLocationPlugin())
+@@ -104,0 +108,83 @@ public class SkinAnalysisBridgeViewController: CAPBridgeViewController {
++@objc(HomeWeatherLocationPlugin)
++public final class HomeWeatherLocationPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate {
++    public let identifier = "HomeWeatherLocationPlugin"
++    public let jsName = "HomeWeatherLocation"
++    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)]
++    private lazy var manager: CLLocationManager = {
++        let manager = CLLocationManager()
++        manager.desiredAccuracy = kCLLocationAccuracyKilometer
++        manager.delegate = self
++        return manager
++    }()
++    private var calls: [CAPPluginCall] = []
++    private var waitingForFix = false
++    private var timeout: DispatchWorkItem?
++
++    @objc func locate(_ call: CAPPluginCall) {
++        DispatchQueue.main.async {
++            if self.manager.authorizationStatus == .notDetermined {
++                guard call.getBool("allowPrompt") == true else {
++                    call.resolve(["status": "prompt"])
++                    return
++                }
++                self.calls.append(call)
++                self.manager.requestWhenInUseAuthorization()
++            } else {
++                self.calls.append(call)
++                self.resolveAuthorizedLocation()
++            }
++        }
++    }
++
++    public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
++        if manager.authorizationStatus != .notDetermined { resolveAuthorizedLocation() }
++    }
++
++    private func resolveAuthorizedLocation() {
++        guard !calls.isEmpty else { return }
++        switch manager.authorizationStatus {
++        case .authorizedWhenInUse, .authorizedAlways:
++            if let cached = manager.location, valid(cached) {
++                finish(cached)
++            } else if !waitingForFix {
++                waitingForFix = true
++                let deadline = DispatchWorkItem { [weak self] in self?.finish(nil) }
++                timeout = deadline
++                DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: deadline)
++                manager.requestLocation()
++            }
++        default:
++            finish(nil)
++        }
++    }
++
++    private func valid(_ location: CLLocation) -> Bool {
++        location.horizontalAccuracy >= 0 && location.horizontalAccuracy <= 25000 &&
++            abs(location.timestamp.timeIntervalSinceNow) <= 600
++    }
++
++    public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
++        finish(locations.last(where: valid))
++    }
++
++    public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
++        finish(nil)
++    }
++
++    private func finish(_ location: CLLocation?) {
++        timeout?.cancel()
++        timeout = nil
++        waitingForFix = false
++        let waiting = calls
++        calls.removeAll()
++        for call in waiting {
++            if let location = location {
++                call.resolve(["status": "available", "latitude": location.coordinate.latitude,
++                              "longitude": location.coordinate.longitude])
++            } else {
++                call.resolve(["status": "unavailable"])
++            }
++        }
++    }
++}
++

@@ -1,0 +1,305 @@
+{
+  "version": "0.7-draft.2",
+  "base_version": "0.6.0-draft",
+  "base_sha256": "9460048519930f62dccb0143ea4ba061cf903a71096703ee12ca78e473b44a8d",
+  "production_enabled": false,
+  "development_enabled": true,
+  "rules": [
+    {
+      "id": "B-G04",
+      "revision": "0.7-draft.1",
+      "title": "임의 혼합과 개별 사용",
+      "base_card_id": "B-G04",
+      "related_card_ids": [
+        "B-G16"
+      ],
+      "basis_type": "conservative_service_default_with_limited_source_support",
+      "desired_state": "별도 완제품은 개별 사용을 기본으로 한다.",
+      "conditions": "손바닥 즉석/용기 저장 혼합을 순차 도포와 분리; 정확 혼합 지침의 제품/버전/방법 일치 검증.",
+      "exceptions": "정확 조합·방법을 지정한 검토된 혼합 시스템만 제한 예외. 같은 브랜드나 일반 문구는 불충분.",
+      "source_ids": [
+        "LRP-MIX"
+      ],
+      "comparison_states": [
+        "aligned",
+        "difference",
+        "unknown",
+        "conflicting",
+        "not_applicable",
+        "exception"
+      ],
+      "strength": "guidance_not_medical_contraindication",
+      "production_enabled": false,
+      "implementation": "routine.py",
+      "questions": "routine.py FIELD_OPTIONS and targeted missing fields",
+      "not_claimed": [
+        "clinical_effect",
+        "toxicity",
+        "efficacy_loss",
+        "risk_score"
+      ],
+      "observable_inputs": [
+        "product_id",
+        "version",
+        "mode",
+        "mix_group",
+        "mix_contract",
+        "method",
+        "instruction"
+      ],
+      "source_supported_content": [
+        "선크림·보습제 직접 혼합 회피 안내. 잔존SPF·모든 단계 대기시간으로 확대하지 않음."
+      ],
+      "service_interpretation": "별도 완제품은 개별 사용을 기본으로 한다. 사용자 승인 개발 정책이며 임상적 보편 법칙으로 확장하지 않음.",
+      "unconfirmed_information": "원문·역할·제품버전·사용 응답의 미확인/상충은 해당 부분의 판단만 제한; 미발견을 부재로 처리하지 않음."
+    },
+    {
+      "id": "B-I02",
+      "revision": "0.7-draft.1",
+      "title": "순차 도포의 관찰과 제품별 지침",
+      "base_card_id": "B-I02",
+      "related_card_ids": [
+        "B-M01",
+        "B-I03"
+      ],
+      "basis_type": "conservative_service_default_with_limited_source_support",
+      "desired_state": "부드럽고 고르게 바르고 다음 단계로 진행한다.",
+      "conditions": "밀림·흘러내림·양·간격을 관찰값으로 사용. 완전흡수/고정시간 판정 없음.",
+      "exceptions": "특정 제품 건조/대기 지침과 개별 지시 우선.",
+      "source_ids": [
+        "AAD-MOIST"
+      ],
+      "comparison_states": [
+        "aligned",
+        "difference",
+        "unknown",
+        "conflicting",
+        "not_applicable",
+        "exception"
+      ],
+      "strength": "guidance_not_medical_contraindication",
+      "production_enabled": false,
+      "implementation": "routine.py",
+      "questions": "routine.py FIELD_OPTIONS and targeted missing fields",
+      "not_claimed": [
+        "clinical_effect",
+        "toxicity",
+        "efficacy_loss",
+        "risk_score"
+      ],
+      "observable_inputs": [
+        "mode",
+        "flow",
+        "amount",
+        "order",
+        "wait_minutes",
+        "skin_state",
+        "label_followed",
+        "instruction"
+      ],
+      "source_supported_content": [
+        "건조 피부 보습제를 촉촉할 때 도포. 모든 제품의 건조/대기 지침은 아님."
+      ],
+      "service_interpretation": "부드럽고 고르게 바르고 다음 단계로 진행한다. 사용자 승인 개발 정책이며 임상적 보편 법칙으로 확장하지 않음.",
+      "unconfirmed_information": "원문·역할·제품버전·사용 응답의 미확인/상충은 해당 부분의 판단만 제한; 미발견을 부재로 처리하지 않음."
+    },
+    {
+      "id": "B-G05",
+      "revision": "0.7-draft.1",
+      "title": "목적별 닦기·마찰·붙이기",
+      "base_card_id": "B-G05",
+      "related_card_ids": [
+        "B-C02",
+        "B-M01"
+      ],
+      "basis_type": "conservative_service_default_with_limited_source_support",
+      "desired_state": "손 도포 가능한 일반 보습 토너는 부드러운 손 도포 우선.",
+      "conditions": "일반 보습/메이크업 제거/각질관리/팩 목적과 반복·강한 마찰을 분리.",
+      "exceptions": "리무버 표시 용법·문지르지 않는 팩·제품별 지침을 일반 닦토 금지로 확대하지 않음.",
+      "source_ids": [
+        "AAD-WASH",
+        "AAD-EXFOL"
+      ],
+      "comparison_states": [
+        "aligned",
+        "difference",
+        "unknown",
+        "conflicting",
+        "not_applicable",
+        "exception"
+      ],
+      "strength": "guidance_not_medical_contraindication",
+      "production_enabled": false,
+      "implementation": "routine.py",
+      "questions": "routine.py FIELD_OPTIONS and targeted missing fields",
+      "not_claimed": [
+        "clinical_effect",
+        "toxicity",
+        "efficacy_loss",
+        "risk_score"
+      ],
+      "observable_inputs": [
+        "roles",
+        "action",
+        "tool",
+        "friction",
+        "label_followed",
+        "instruction"
+      ],
+      "source_supported_content": [
+        "부드러운 손 세안·마찰 회피. 모든 토너·화장솜의 직접 임상 시험 아님.",
+        "각질관리 방법과 기존 레티노이드 등 고려. 위험 점수나 개인 원인 판정 아님."
+      ],
+      "service_interpretation": "손 도포 가능한 일반 보습 토너는 부드러운 손 도포 우선. 사용자 승인 개발 정책이며 임상적 보편 법칙으로 확장하지 않음.",
+      "unconfirmed_information": "원문·역할·제품버전·사용 응답의 미확인/상충은 해당 부분의 판단만 제한; 미발견을 부재로 처리하지 않음."
+    },
+    {
+      "id": "B-G18",
+      "revision": "0.7-draft.2",
+      "title": "순수 비타민C와 카퍼펩타이드·각질관리 제품",
+      "base_card_id": null,
+      "related_card_ids": [
+        "B-G13",
+        "B-G14",
+        "B-G15",
+        "B-G16"
+      ],
+      "basis_type": "conservative_service_default_with_limited_source_support",
+      "desired_state": "확인된 별도 관리제품의 같은 부위·같은 회차 중첩은 기본 회피.",
+      "conditions": "vitamin_c_pairs의 확인된 관리 역할 쌍. 성분명 단순 포함·농도 추정으로 발동하지 않음.",
+      "exceptions": "유도체·일반 펩타이드·단일 복합제품에 확대하지 않음; 정확 제품 지침 별도 평가.",
+      "source_ids": [
+        "TO-COPPER",
+        "COSRX-C23-ACIDS",
+        "COSRX-BLUE-C"
+      ],
+      "comparison_states": [
+        "aligned",
+        "difference",
+        "unknown",
+        "conflicting",
+        "not_applicable",
+        "exception"
+      ],
+      "strength": "guidance_not_medical_contraindication",
+      "production_enabled": false,
+      "implementation": "routine.py",
+      "questions": "routine.py FIELD_OPTIONS and targeted missing fields",
+      "not_claimed": [
+        "clinical_effect",
+        "toxicity",
+        "efficacy_loss",
+        "risk_score"
+      ],
+      "observable_inputs": [
+        "roles",
+        "ingredient_identity",
+        "product_id",
+        "version",
+        "site",
+        "session",
+        "mode",
+        "mix_group",
+        "instruction"
+      ],
+      "source_supported_content": [
+        "The Vitamin C 23 FAQ Q7: AHA/BHA 병용 시 자극 우려에 따른 비권장. 해당 제품 안내이며 보편적 금기 아님.",
+        "Blue Peptide Bakuchiol Plump Glow Serum 주의사항: 고함량 Vitamin C 13/23과 병용 회피. 첨부 사용자 이미지에는 아침/저녁 분리 안내. 모든 비타민 C 유도체에 확대하지 않음."
+      ],
+      "service_interpretation": "사용자 요청 2026-11-24: 제조사 지침을 참고한 보수적 동시 중첩 회피 정책. 일반화된 임상적 금기·분해·효능 상쇄 주장이 아님.",
+      "unconfirmed_information": "원문·역할·제품버전·사용 응답의 미확인/상충은 해당 부분의 판단만 제한; 미발견을 부재로 처리하지 않음."
+    }
+  ],
+  "sources": {
+    "AAD-WASH": {
+      "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101",
+      "scope": "부드러운 손 세안·마찰 회피. 모든 토너·화장솜의 직접 임상 시험 아님.",
+      "reviewed_on": "2026-11-05",
+      "reviewer": "Codex AI",
+      "method": "primary_public_page_review",
+      "human_reviewed": false
+    },
+    "AAD-MOIST": {
+      "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin",
+      "scope": "건조 피부 보습제를 촉촉할 때 도포. 모든 제품의 건조/대기 지침은 아님.",
+      "reviewed_on": "2026-11-05",
+      "reviewer": "Codex AI",
+      "method": "primary_public_page_review",
+      "human_reviewed": false
+    },
+    "AAD-EXFOL": {
+      "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home",
+      "scope": "각질관리 방법과 기존 레티노이드 등 고려. 위험 점수나 개인 원인 판정 아님.",
+      "reviewed_on": "2026-11-05",
+      "reviewer": "Codex AI",
+      "method": "primary_public_page_review",
+      "human_reviewed": false
+    },
+    "LRP-MIX": {
+      "url": "https://www.laroche-posay.com.au/blog/should-you-apply-sunscreen-before-or-after-moisturiser.html",
+      "scope": "선크림·보습제 직접 혼합 회피 안내. 잔존SPF·모든 단계 대기시간으로 확대하지 않음.",
+      "reviewed_on": "2026-11-05",
+      "reviewer": "Codex AI",
+      "method": "primary_public_page_review",
+      "human_reviewed": false
+    },
+    "TO-COPPER": {
+      "url": "https://theordinary.com/en-us/multi-peptide-copper-peptides-1-serum-100625.html",
+      "scope": "이 완제품의 direct vitamin C 병용 회피 표시. 모든 제품의 절대 금기 증거 아님.",
+      "reviewed_on": "2026-11-05",
+      "reviewer": "Codex AI",
+      "method": "primary_public_page_review",
+      "human_reviewed": false
+    },
+    "COSRX-C23-ACIDS": {
+      "url": "https://www.cosrx.com/pages/faq_the-vitamin-c-23",
+      "scope": "The Vitamin C 23 FAQ Q7: AHA/BHA 병용 시 자극 우려에 따른 비권장. 해당 제품 안내이며 보편적 금기 아님.",
+      "reviewed_on": "2026-11-24",
+      "reviewer": "Codex AI",
+      "method": "official_web_page_review",
+      "human_reviewed": false
+    },
+    "COSRX-BLUE-C": {
+      "url": "https://b2c.cosrx.com/products/cosrx-the-blue-peptide-bakuchiol-plump-glow-serum",
+      "scope": "Blue Peptide Bakuchiol Plump Glow Serum 주의사항: 고함량 Vitamin C 13/23과 병용 회피. 첨부 사용자 이미지에는 아침/저녁 분리 안내. 모든 비타민 C 유도체에 확대하지 않음.",
+      "reviewed_on": "2026-11-24",
+      "reviewer": "Codex AI",
+      "method": "official_web_page_review",
+      "human_reviewed": false
+    }
+  },
+  "approval": "User request 2026-11-05; local preview only",
+  "vitamin_c_pairs": [
+    {
+      "roles": [
+        "ascorbic_acid_care",
+        "copper_peptide_care"
+      ],
+      "source_ids": [
+        "TO-COPPER",
+        "COSRX-BLUE-C"
+      ],
+      "text": "순수 비타민C 관리제품과 카퍼펩타이드 관리제품은 같은 부위·같은 회차에 겹치지 않는 것을 기본으로 해요. 둘 다 사용하려면 제품 지침에 따라 아침·저녁 등 다른 회차로 나누세요. 순서나 짧은 대기시간만으로 병용 제한이 해소되지는 않아요."
+    },
+    {
+      "roles": [
+        "ascorbic_acid_care",
+        "aha_exfoliating"
+      ],
+      "source_ids": [
+        "COSRX-C23-ACIDS"
+      ],
+      "text": "순수 비타민C 관리제품과 AHA·BHA 각질관리 제품은 같은 부위·같은 회차에 겹치지 않는 것을 기본으로 해요. 제품 지침을 확인해 아침·저녁 또는 다른 날로 나누는 방식을 검토하세요. 분리 사용이 자극이 없다는 보장은 아니에요."
+    },
+    {
+      "roles": [
+        "ascorbic_acid_care",
+        "bha_exfoliating"
+      ],
+      "source_ids": [
+        "COSRX-C23-ACIDS"
+      ],
+      "text": "순수 비타민C 관리제품과 AHA·BHA 각질관리 제품은 같은 부위·같은 회차에 겹치지 않는 것을 기본으로 해요. 제품 지침을 확인해 아침·저녁 또는 다른 날로 나누는 방식을 검토하세요. 분리 사용이 자극이 없다는 보장은 아니에요."
+    }
+  ]
+}

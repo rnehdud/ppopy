@@ -329,4 +329,3 @@
 [원본 크기로 보기](mirror-e2e/11-mirror-final-no-calendar.jpg)
 
 <img src="mirror-e2e/11-mirror-final-no-calendar.jpg" alt="11-mirror-final-no-calendar" width="360">
-

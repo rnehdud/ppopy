@@ -72,7 +72,8 @@ class RoutineUse(Record):
     version: str
     name: str
     schedule: str
-    order: int
+    order: int | None = None
+    period_orders: dict[str, int] = Field(default_factory=dict)
 
 
 class ProactiveMoment(Record):
