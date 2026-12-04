@@ -1,0 +1,146 @@
+{
+  "schema": "ppopy-integration-share-verification/1",
+  "date": "2026-12-04",
+  "timezone": "Asia/Seoul",
+  "public_base_commit": "c1fd971",
+  "private_app_tests": {
+    "environment": "Python 3.12; explicit disposable local PostgreSQL 17; synthetic accounts; fake cloud ports",
+    "command": "POPPY_TEST_PG17_BIN=/path/to/postgresql17/bin uv run --no-project --python 3.12 --with pytest --with cryptography --with numpy --with openpyxl --with pypdf --with requests --with google-auth --with psycopg[binary] --with pgserver --with httpx --with pydantic --with boto3 python -m pytest -q tests/test_app_mirror_connection.py tests/test_app_mirror_http.py tests/test_app_mirror_retention.py tests/test_app_mirror_saved_display.py tests/test_canonical_catalog.py tests/test_catalog_care_roles.py tests/test_field_context.py tests/test_field_context_replay.py tests/test_member_agent_approval.py tests/test_member_agent_daily.py tests/test_member_agent_http.py tests/test_member_agent_jobs.py tests/test_member_agent_migration.py tests/test_member_catalog_refresh.py tests/test_member_catalog_unified.py tests/test_member_dryness_episode.py tests/test_member_focused_questions.py tests/test_member_review_questions.py tests/test_member_sheet_shared_label.py tests/test_member_slm_request.py tests/test_member_slm_result.py tests/test_member_summary_migration_http.py tests/test_member_summary_projection.py tests/test_member_weekly_moisture.py tests/test_public_sdk_transport_reuse.py",
+    "tests": 242,
+    "passed": 242,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": {
+      "local_log": "build/ppopy-sync-20261204-python-final.log",
+      "sha256": "caa40e6f8fad3450201bb694bd7c38d78e066009281c0c6531e377bf45e68b7a"
+    }
+  },
+  "private_app_frontend": {
+    "command": "npx vitest run <15 selected source test files> --reporter=json",
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "src/MemberAgentIntegration.test.tsx",
+      "src/MemberAgentPanel.test.tsx",
+      "src/MemberKbContext.test.tsx",
+      "src/MemberSlmCompanion.test.tsx",
+      "src/MirayExplore.presentation.test.tsx",
+      "src/MirayWorkspace.agentSave.test.tsx",
+      "src/MirayWorkspace.weekly.test.tsx",
+      "src/MirrorConnectionPanel.test.tsx",
+      "src/SwipeReveal.test.tsx",
+      "src/memberSheetCatalog.test.ts",
+      "src/mirrorConnection.transport.test.ts",
+      "src/productSearchIdentity.test.ts",
+      "src/recentProductSearches.test.tsx",
+      "src/routineProductGroups.test.ts",
+      "src/useMirrorConnectionEntry.test.tsx"
+    ],
+    "evidence": {
+      "local_log": "build/ppopy-sync-20261204/frontend.json",
+      "sha256": "d7d25a7cbb73c3f2cecf617a5b2acd0f55b3d81004c133b178739ff713735e71"
+    }
+  },
+  "typescript": {
+    "command": "npx tsc -b",
+    "exit_code": 0,
+    "evidence": {
+      "local_log": "build/ppopy-sync-20261204-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "vite": {
+    "command": "VITE_APP_MODE=app_public_candidate npx vite build --outDir ../build/ppopy-sync-20261204/web",
+    "exit_code": 0,
+    "warning": "Some chunks exceed 500 kB",
+    "evidence": {
+      "local_log": "build/ppopy-sync-20261204-build.log",
+      "sha256": "4129715721e52817eaabb732420be9b70be77347ff17aeb0c58dd6fa9567b297"
+    }
+  },
+  "public_team": {
+    "command": "uv run --locked --python 3.12 --project courses/ai-applications/experiments/cos-agent python -m pytest -q tests/control_plane_preview tests/proactive tests/slm_dev",
+    "passed": 174,
+    "failed": 0,
+    "warning": "Existing Starlette/httpx TestClient deprecation",
+    "evidence": {
+      "local_log": "outputs/sync-team-tests.log",
+      "sha256": "3a45eb98d7621fbd02cccb90701a74c0cfbcabddf8fc1efa505b5261f2b28a34"
+    }
+  },
+  "public_client": {
+    "command": "node --test app-preview/client.test.mjs",
+    "requires": "Run public_team first to generate three ignored synthetic HTTP traces",
+    "passed": 15,
+    "failed": 0,
+    "evidence": {
+      "local_log": "outputs/sync-client-tests.log",
+      "sha256": "66bbeb3013740a19366effb9360de7729559c8c895bf276bb5531e78e3ce473a"
+    }
+  },
+  "native_transport": {
+    "command": "POPPY_PUBLIC_NATIVE_REVIEW_FIXTURE=/path/to/generated-synthetic-fixture.json swift test --package-path frontend/native-review/PublicAppTransport --filter PublicHTTPTests",
+    "passed": 18,
+    "failed": 0,
+    "evidence": {
+      "local_log": "build/ppopy-sync-20261204-swift-transport.log",
+      "sha256": "f53c0a8a5efd9d7dcf80bc1dc5b6f695e94ebbdfe3ba1b7c8e52a7ec664466df"
+    }
+  },
+  "source_integrity": {
+    "historical_november5_files": 27,
+    "historical_november30_files": 40,
+    "new_course_runtime_files": 9,
+    "current_snapshot_files": 310,
+    "python_syntax": 173,
+    "json": 36,
+    "kb_checks_passed": 95,
+    "failed": 0
+  },
+  "source_package": {
+    "command": "python3 tools/package_ios_lambda_runtime.py --output outputs/ios-runtime-source-20261204.zip",
+    "files": 177,
+    "sha256": "384bad500b23cceb4bf927822b925f8a7b09067c150f23518b4c888e4895b139",
+    "dependencies_included": false,
+    "deployed": false
+  },
+  "publication_review": {
+    "reviewed_source_and_patch_files": 319,
+    "credential_pattern_matches": 0,
+    "private_infrastructure_identifier_matches": 0,
+    "manual_review": "Two credential-like string assignments in tests are explicit synthetic fixtures; no live credentials copied",
+    "native_complete_auth_sources_excluded": true,
+    "private_records_and_sheets_excluded": true,
+    "private_catalog_dataset_excluded": true,
+    "raw_third_party_material_excluded": true
+  },
+  "initial_attempts": [
+    {
+      "scope": "Private Python",
+      "observed": "Missing local dependencies; PG17-specific tests skipped until the existing PG17 backend was selected; final corrected-environment run is reported above"
+    },
+    {
+      "scope": "Public browser client",
+      "observed": "One missing ignored HTTP-trace directory failure; original Python tests generated inputs and unchanged client passed"
+    },
+    {
+      "scope": "Swift full suite without required fixtures",
+      "tests": 65,
+      "failed": 52,
+      "observed": "Required synthetic fixtures and app-bundle environment variables absent; no full-native or device pass claimed",
+      "evidence": {
+        "local_log": "build/ppopy-sync-20261204-swift.log",
+        "sha256": "1af8a137d6aba1569b033582678461bf5db6829901a869dd9c794f6a34345e3a"
+      }
+    }
+  ],
+  "limits": [
+    "Historical five strict acceptance mismatches preserved",
+    "No new cloud calls, deployment, real-account actions, device actions, model execution or training",
+    "Current app snapshot is not standalone and contains documented inert example substitutions",
+    "No clinical effectiveness or independent model quality claims"
+  ]
+}

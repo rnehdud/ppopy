@@ -2,6 +2,8 @@
 
 SkinAnalysis의 2026-11-09 작업 트리에서 React/TypeScript 화면, Capacitor iOS 프로젝트와 화면에 직접 필요한 설정을 선택해 가져왔습니다. 원본 커밋과 각 파일의 **복사 전** SHA-256은 [source-manifest.json](source-manifest.json)에 있습니다. 일부 화면은 원본에서 커밋 전이던 변경도 포함합니다. 이 공유본은 원본과 동일한 릴리스나 운영 앱 빌드가 아닙니다.
 
+현재 앱 소스와 확인 범위는 [12월 4일 최종 앱 인계](../app-integration/FINAL_APP.md)를 참조하세요. 이 디렉터리는 11월 9일 화면·네이티브 구조의 과거 검토 자료입니다.
+
 ## 구성
 
 - `frontend/src/`: 화면, 앱 흐름, 클라이언트 계약. `coursePreviewMain.tsx`가 이 저장소 전용 진입점입니다.

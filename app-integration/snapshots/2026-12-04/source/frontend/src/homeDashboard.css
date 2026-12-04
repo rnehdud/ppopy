@@ -1,0 +1,40 @@
+.poppy-visual-theme .miray-workspace .miray-header.home-titlebar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:0; }
+.home-titlebar .ppopy-header-search { flex:none; }
+.poppy-visual-theme .miray-main .miray-home { display:grid; gap:16px; }
+.poppy-visual-theme .miray-header .miray-home-heading .home-date {
+  margin:0; color:#526780; font-size:.875rem; font-weight:600; letter-spacing:normal;
+}
+.home-weather {
+  display:grid; gap:3px;
+  padding:9px 11px; background:#f1f6fc; border:1px solid #e6edf6; border-radius:10px;
+  font-size:.8125rem; color:#405775;
+}
+.home-weather-current, .home-weather-details {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px;
+}
+.home-weather-temperature { font-size:1.125rem; color:#1d3856; }
+.home-weather b { color:#1d3856; font-weight:650; }
+.home-weather small { font-size:.75rem; }
+.home-weather-region { margin-inline-start:auto; color:#586e85; }
+.home-routine-card { min-width:0; position:relative; }
+.home-routine-card h2 { margin:0 0 12px; }
+.poppy-visual-theme .miray-home .home-text-action { width:auto; min-height:44px; border:0; padding:0; background:transparent; color:#365675; text-align:start; }
+.miray-home .routine-period-tabs { box-sizing:border-box; width:100%; gap:2px; padding:3px; margin:0 0 10px; background:#edf2f8; border-radius:14px; }
+.poppy-visual-theme .miray-home .routine-period-tabs>button { min-height:44px; flex:1; min-width:0; padding:3px 14px; background:transparent; border:0; color:#526376; border-radius:11px; }
+.poppy-visual-theme .miray-home .routine-period-tabs>button[aria-selected=true] { background:#fff; color:#0757bd; font-weight:720; box-shadow:0 1px 4px #173b661a; }
+.home-product-order { list-style:none; counter-reset:step; padding:0; margin:0; }
+.home-product-order li { counter-increment:step; display:grid; grid-template-columns:1.75em minmax(0,1fr); gap:8px; align-items:baseline; padding:11px 0; line-height:1.5; font-weight:600; overflow-wrap:anywhere; }
+.home-product-order li+li { border-top:1px solid #edf1f5; }
+.home-product-order li::before { content:counter(step); text-align:center; font-variant-numeric:tabular-nums; color:#456480; border-radius:8px; background:#eff4f9; font-size:.85em; line-height:1.9; }
+.home-unscheduled { font-size:.875rem; color:#536577; overflow-wrap:anywhere; }
+.poppy-visual-theme .miray-main .home-review-card { width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px; border:0; border-radius:16px; background:#f3f6fa; text-align:start; overflow-wrap:anywhere; }
+.home-review-card small { display:block; margin-bottom:3px; color:#52657a; }
+
+@media (max-width:350px) {
+  .home-weather { font-size:.75rem; }
+  .home-weather-current, .home-weather-details { column-gap:6px; }
+  .home-weather small { font-size:.6875rem; }
+}
+
+.home-product-text {display:grid;gap:2px;min-width:0}
+.home-product-category {font-size:.8125rem;font-weight:500;line-height:1.5;color:#526479}

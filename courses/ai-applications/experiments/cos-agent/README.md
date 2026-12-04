@@ -1,5 +1,7 @@
 # BeautyLIFE 개인화 화장품 관리 에이전트
 
+**목표 구조부터 보려면 [Ppopy 런타임·AFA·추천 구조](docs/agent-runtime-target.md)를 읽으세요.** 아래는 기존 데모 실행 안내입니다.
+
 **현재 단계: 전체 가이드라인과 개발 틀 정리.** 기능을 한꺼번에 완성하지 않고, 작은 사용 흐름을 하나씩 검증하며 발전시킵니다. 먼저 [프로젝트 개발 가이드](docs/project-guide.md)를 읽으세요. 아래 실행 방법과 코드는 구조를 살펴보기 위한 실험용 골격이며 기술 선택을 확정하지 않습니다.
 
 iOS 앱과 스마트미러가 같은 HTTP API를 호출하는 Python 초기 골격입니다. **현재는 합성 입력 전용·무저장 기술 데모**입니다. 실제 앱 탑재, 학습된 SLM, 실제 제품 추천이 완료된 상태는 아닙니다.
@@ -34,11 +36,15 @@ SLM은 작은 언어 모델이고, 에이전트는 입력을 보고 필요한 �
 | `agent.py` | 확인 상태 검사, 제외 제품 적용, 초안 생성 |
 | `catalog.py` | 가상 제품 2개와 합성 표시 사용법 |
 | `planner.py` | 기준선 질문 선택 또는 Ollama 질문 ID 선택 |
+| `actions.py`, `action_planner.py`, `action_runtime.py` | 별도 루프의 액션 제안 계약, 실행 조건 검증·fallback·dispatcher |
+| `loop.py` | Python/CLI 다중 턴 세션·정형 확인·트레이스 |
 | `api.py` | HTTP 진입점·스키마 문서 |
 
 현재 `concerns`는 수집 형식만 있고 효능·피부별 계산에 사용하지 않습니다. 자유 대화에서 프로필을 추출·저장하지도 않습니다. 초안 hash는 내용 식별자이며 승인 토큰이 아닙니다. `requires_approval`은 향후 승인 절차를 위한 표시이며 저장 API는 아직 없습니다.
 
 ## 로컬 SLM 연결 — 선택
+
+이 절의 질문 ID 선택 설명은 기존 HTTP API에 해당합니다. 별도 Python/CLI 루프는 전체 액션 제안을 받는 Ollama 경로와 향후 Qwen SFT 주입 계약을 사용합니다. [액션 중심 루프 문서](docs/modular-agent-loop.md)에 실행 조건, 질문 문구 검증 한계 및 합성 SFT 예제를 정리했습니다.
 
 Ollama를 별도로 설치하고 라이선스·메모리·한국어 품질을 확인한 모델을 로컬에 준비한 뒤 서버 시작 전에 설정합니다. 모델은 자동 다운로드하지 않습니다.
 
@@ -56,6 +62,12 @@ Ollama의 [JSON Schema 출력](https://docs.ollama.com/capabilities/structured-o
 
 ## 다음으로 읽을 문서
 
+- [v67 전체 데이터 EDA — 배우며 읽는 보고서](docs/afa-v67-eda.md) — 1,025개 상황·2,453턴의 구성, 검사·그래프·학습 활용 한계
+- [AFA MLflow 대시보드](docs/afa-mlflow.md) — 기존 결과 그래프·학습 곡선·설정·증빙 확인
+- [AFA Policy 시작 안내](docs/afa-policy-guide.md) — 처음 볼 파일, 코드·자료·테스트 구조, 최신 검사 명령
+- [AFA Policy 누적 진행·발표 증빙](docs/afa-policy-progress.md) — 전체 흐름, 단계별 목적·결과·반례·다음 단계
+- [AFA 자료·단계별 문서 목차](data/afa/README.md) — 현재 v2와 초기 v1의 상세 문서
+- [모듈형 에이전트 루프](docs/modular-agent-loop.md) — 기존 API와 별도로 실행하는 합성 다중 턴 프리뷰, 어댑터 및 플래너 교체 계약
 - [STT → Jev 테스트 필드 명세](poc/jev/stt-jev-test-fields.md)
 - [전체 개발 마일스톤](docs/development-milestones.md)
 - [기존 프로젝트 분석과 연결 계획](docs/context-and-integration.md)

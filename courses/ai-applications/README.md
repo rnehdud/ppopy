@@ -1,5 +1,7 @@
 # ITE 351 — AI & Applications
 
+[Target agent architecture](experiments/cos-agent/docs/agent-runtime-target.md) separates the overall workflow and recommendation logic from the AFA question policy. The initial cleanser experiment is one part of that workflow.
+
 Current proposal: **An AI Agent for Evidence-Based Cleansing Routine Support**. The shared KB covers cleansing, moisturizing, and sun protection; the initial research evaluation focuses on facial cleansers.
 
 The agent is intended to retrieve relevant evidence, identify information needed for a decision, ask useful follow-up questions, and explain uncertainty when maintaining or adjusting a routine or considering a product alternative. This repository does not yet contain a trained agent, an independent labeled dataset, or a completed AI comparison.
@@ -35,4 +37,4 @@ Candidate metrics are question relevance and burden, appropriateness of maintain
 
 ## Boundaries
 
-Use public factual product fields and synthetic user context for shared development. Do not publish raw third-party corpora or personal questionnaires. Keep ingredient identity, disclosed ingredient amount, undisclosed active concentration, finished-product performance and personal suitability distinct. Do not infer undisclosed pH/concentrations or score manufacturer quality. Research output does not become an application rule without separate review and integration.
+Use public factual product fields and synthetic user context for shared development. Keep personal questionnaires private. Follow the [public reference material rules](../../docs/repository-scope.md#public-reference-materials) for third-party text and source PDFs. Keep ingredient identity, disclosed ingredient amount, undisclosed active concentration, finished-product performance and personal suitability distinct. Do not infer undisclosed pH/concentrations or score manufacturer quality. Research output does not become an application rule without separate review and integration.

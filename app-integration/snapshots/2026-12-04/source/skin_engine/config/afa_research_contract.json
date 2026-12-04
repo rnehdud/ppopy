@@ -1,0 +1,36 @@
+{
+  "version": "afa-research-B0-20261128-1",
+  "stage": "B0",
+  "runtime_authority": "app_data_use_release_policy",
+  "service_records": "existing encrypted member submission/result bindings; original expiry and source dependencies",
+  "identity_linkage": "separate authority; never a dataset field",
+  "personal_routes": {
+    "consent_research": "app_recommendation_research_retention_draft",
+    "pseudonymous_scientific_research": "app_pseudonymous_scientific_research_review"
+  },
+  "activation_requires": ["study_policy_reference", "record_scoped_eligibility", "purpose", "stage", "minimum_fields", "source_period", "retention_end", "purpose_end", "revocation_hook", "lineage_deletion_hook", "protected_store_binding"],
+  "purpose_fields": {
+    "R1_question_burden": ["case_ref", "template_family", "question_ref", "question_version", "order", "response_state", "duration_ms", "context_category", "burden_source"],
+    "R2_policy_coverage": ["case_ref", "template_family", "facts", "observed_mask", "product_condition_version", "policy_version", "question_refs", "decision_refs", "stop_trigger", "review_ref"],
+    "R3_response_model": ["case_ref", "template_family", "observed_response", "prior_state", "eligible_questions", "selected_question", "response_state", "policy_version"],
+    "R4_learned_policy": ["case_ref", "template_family", "eligible_dataset_refs", "split", "model_version", "experiment_version", "evaluation_version"],
+    "R5_action_burden_plan": ["case_ref", "template_family", "recommendation_refs", "bundle_refs", "plan_version", "placements", "burden_source", "burden_dimensions", "constraint_categories"],
+    "R6_execution_followup": ["case_ref", "template_family", "action_ref", "execution_state", "observation_window", "barrier_category", "observation_source"]
+  },
+  "purpose_reasons": {
+    "R1_question_burden": "Question difficulty, missing answers and abandonment; no plan or execution payload",
+    "R2_policy_coverage": "Judgment support and acquisition completeness; independent reviewer provenance required",
+    "R3_response_model": "Observed responses only; missing shadow answers remain missing",
+    "R4_learned_policy": "Purpose-eligible source datasets and grouped evaluation splits",
+    "R5_action_burden_plan": "Complete allowed plans and burden sources; no inferred execution",
+    "R6_execution_followup": "Reported or measured execution separately from skin outcomes"
+  },
+  "nonpersonal_origins": ["synthetic_no_personal_lineage", "permitted_public"],
+  "nonpersonal_exclusions": ["personal", "pseudonymous", "personal_derived", "private_service_record", "unknown"],
+  "end_events": ["withdrawal", "expiry", "purpose_complete", "account_closure", "protection_incident"],
+  "copy_on_account_closure": false,
+  "service_consent_grants_research": false,
+  "unobserved_shadow_answers_are_observed": false,
+  "design_costs_are_measured_burden": false,
+  "execution_is_skin_improvement": false
+}

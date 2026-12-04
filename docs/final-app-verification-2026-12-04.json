@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Seoul",
+  "scope": "source_upload_not_deployment",
+  "production_enabled": false,
+  "standalone_application": false,
+  "new_snapshot_files": 44,
+  "composed_public_files": 404,
+  "new_snapshot_python_syntax": 30,
+  "new_snapshot_json": 14,
+  "frozen_kb_reused": {
+    "KB/Poppy_KB_v0.6.2/MANIFEST.json": "92f7e6f3b5541111b9b0d1e663c55f87391d39d804a1e6807620b67956ab3eed",
+    "KB/Poppy_KB_v0.6.2/Poppy_KB_seed_v0.6.2.json": "9460048519930f62dccb0143ea4ba061cf903a71096703ee12ca78e473b44a8d",
+    "KB/Poppy_KB_v0.6.2/postwash_reference.py": "ee3e63b69bcd1696aaf7715f6327fe73c334871398c5fd03ee0bd3cf0cd747c6",
+    "KB/Poppy_KB_v0.6.2/B-I01-removal-v1.json": "8e1d30619979c4c755b322081e617a66b425422bc087de4a8c06ddc2bd678a10"
+  },
+  "checks": [
+    {
+      "name": "public_source_integrity",
+      "result": "pass",
+      "files": 44
+    },
+    {
+      "name": "existing_app_snapshot",
+      "result": "pass",
+      "files": 310
+    },
+    {
+      "name": "historical_import",
+      "result": "pass",
+      "files": 27
+    },
+    {
+      "name": "historical_overlay",
+      "result": "pass",
+      "files": 40
+    },
+    {
+      "name": "isolated_public_kb",
+      "result": "pass",
+      "details": [
+        "0.6.2 default",
+        "60 cards",
+        "explicit historical 0.6",
+        "time alone does not authorize change",
+        "five current-policy cases retain original inputs"
+      ]
+    },
+    {
+      "name": "private_source_targeted_regression",
+      "result": "pass",
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "python": "3.12",
+      "files": [
+        "tests/test_kb_v062_app.py",
+        "tests/test_kb_acceptance_reconciliation.py",
+        "tests/test_postwash_catalog.py",
+        "tests/test_member_dryness_episode.py"
+      ],
+      "dependencies": [
+        "pytest",
+        "cryptography",
+        "psycopg[binary]",
+        "openpyxl"
+      ]
+    },
+    {
+      "name": "new_snapshot_credential_and_private_path_scan",
+      "result": "pass",
+      "patterns": [
+        "private_key",
+        "aws_access_key",
+        "github_token",
+        "google_access_token",
+        "private_home",
+        "operational_account"
+      ]
+    },
+    {
+      "name": "diff_whitespace",
+      "result": "pass"
+    }
+  ],
+  "initial_attempts": [
+    {
+      "scope": "private_source_targeted_regression",
+      "passed": 76,
+      "failed": 2,
+      "reason": "openpyxl absent from temporary verification environment; rerun same tests after installing dependency"
+    },
+    {
+      "scope": "public member adapter execution",
+      "result": "not_claimed",
+      "reason": "Existing selected public source lacks the private authenticated host; public executable check is restricted to the shared KB path"
+    }
+  ],
+  "limitations": [
+    "Original frozen 57-case audit and five original mismatches remain unchanged.",
+    "Member authentication/storage and the full frontend/native application require the private host, catalog and bindings.",
+    "Real-device save/read QA was performed before this upload, not repeated by Git publication.",
+    "Mirror concurrent-read PostgreSQL 55P03 remains unresolved.",
+    "No production activation, cloud deployment, new member data export or model run by this upload."
+  ]
+}

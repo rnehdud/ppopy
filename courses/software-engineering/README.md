@@ -1,33 +1,29 @@
 # CSE 406 — Software Engineering
 
-Team CosMate's Ppopy project combines product confirmation, routine records and contextual KB review with proactive guidance on an authorized smart mirror.
+Team CosMate's Ppopy project connects product confirmation and routine review in an iPhone app with guidance on an authorized, output-only home smart mirror.
 
-## Phase 2 submissions
+## Final deliverables · December 4, 2026
 
-The [latest Revised LaTeX package](submissions/phase2/2026-11-06/README.md) contains two independently buildable main documents:
+- [Final C/D report, presentation and editable LaTeX](submissions/final/2026-12-04/README.md)
+- [System architecture v2](architecture/ppopy-system-architecture-v2.svg)
+- [Submission index: final, November C/D and A/B](submissions/README.md)
 
-- [Submission A](submissions/phase2/2026-11-06/Ppopy_Submission_A.tex): proposal and functional/quality requirements.
-- [Submission B](submissions/phase2/2026-11-06/Ppopy_Submission_B.tex): A plus the platform choices and reasons, development environment, itemized budget, software in use, task distribution, processing specifications and verification plans.
+The final report covers requirements R1–R10 and Q1–Q3, implementation modules, use cases, synthetic evaluation and limitations. Its mirror uses fixed morning (05:00–16:59) and evening (17:00–04:59) slots in Seoul time. Account consent, routine edits and questions remain in the app.
 
-The initial presence-triggered concept remains in the [root proposal history](../../README.md#initial-proposal-concept). The latest specification estimates the next routine start from user-confirmed actual-use times and checks the upcoming routine before that start. KB findings and user intent determine whether to show guidance, ask a useful question in the app, or take no new action.
+## Code and evidence
 
-## Proposed workflow
+| Area | Entry point |
+| --- | --- |
+| Current app source and executed checks | [Final app](../../app-integration/FINAL_APP.md) · [December 4 handoff](../../docs/project-progress-2026-12-04.md) |
+| Historical iOS source (November 9) | [Inactive source snapshot](../../app-snapshot/README.md) |
+| Selected application integration source | [app-integration](../../app-integration/README.md) |
+| Runnable team app preview | [app-preview](../../app-preview/README.md) |
+| KB and Python preview | [KB](../../KB/README.md) · [skin_engine/kb_preview](../../skin_engine/kb_preview/README.md) |
+| AI experiments | [AI & Applications](../ai-applications/README.md) |
+| Public export boundaries and historical acceptance audit | [Scope](../../docs/repository-scope.md) · [Verification](../../docs/verification.md) |
 
-```mermaid
-flowchart TD
-    Inputs[Confirmed products, routine plan, user intent and actual-use records] --> Review[Contextual KB review and relevant app questions]
-    Inputs --> Timing[Estimate the next routine start]
-    Review --> Choice[Select guidance or no new intervention]
-    Timing --> Checks[Check timing, approval, revisions and duplicate commands]
-    Choice --> Checks
-    Checks --> Mirror[Authorized output-only smart mirror]
-    Mirror --> Events[Record receipt and first-display acknowledgement]
-```
+The report's synthetic results and team hardware QA are distinct from real-user evaluation and production approval. Publishing the files does not activate services or change runtime settings.
 
-The app handles product photos/screenshots, product confirmation, questions, edits and display approval. The mirror shows selected guidance before the estimated start and otherwise uses its time/weather screen. A review result, display command, acknowledged display and actual-use report are separate records. R1–R10 and Q1–Q3 in the submissions define account controls, evidence checks, history-based timing, expiry, failure handling and traceability.
+## Earlier specifications
 
-## Implementation available here
-
-The broader application uses React/TypeScript/Vite, Capacitor/iOS, Python and AWS/PostgreSQL services. A sanitized [frontend and Capacitor/iOS snapshot](../../app-snapshot/README.md) is available for team review and a synthetic local preview; it is not a deployable production app. The operational backend and infrastructure are not included. The imported [local preview](../../skin_engine/kb_preview/README.md) uses Python and JSON without cloud access; its [KB](../../KB/README.md) remains an inactive development snapshot.
-
-Real account authentication, cloud storage, timing/delivery integration and the physical mirror are integration targets in the submissions. For executed snapshot checks and the five open original acceptance mismatches, see [verification](../../docs/verification.md). Synthetic preview tests do not establish working mirror integration or production approval. Team roles remain those listed in the root README.
+The [November course overview](../../docs/history/software-engineering-before-20261204.md) preserves the predicted-start workflow and Mermaid diagram. The [initial proposal](../../docs/history/overview-before-20261204.md#initial-proposal-concept) preserves the presence-triggered concept. Team membership and roles remain in the [root README](../../README.md#teams).
