@@ -1,0 +1,1038 @@
+{
+  "family": "dryness-same-routine-01",
+  "split": "development",
+  "day": "2026-12-02",
+  "product_ids": [
+    "비플레인-260522",
+    "에스트라-261864",
+    "라운드랩-171650",
+    "이니스프리-258877",
+    "메디큐브-255684",
+    "디오디너리-158615",
+    "아누아-248498",
+    "한율-206547",
+    "라운드랩-186166"
+  ],
+  "morning_water_only": true,
+  "periods": {
+    "am": [
+      "에스트라-261864",
+      "라운드랩-171650"
+    ],
+    "pm": [
+      "비플레인-260522",
+      "아누아-248498",
+      "이니스프리-258877",
+      "메디큐브-255684",
+      "디오디너리-158615",
+      "한율-206547",
+      "에스트라-261864"
+    ]
+  },
+  "frequency": [
+    "7",
+    "7",
+    "7",
+    "3",
+    "2",
+    "6",
+    "7",
+    "1",
+    "0"
+  ],
+  "cases": [
+    {
+      "id": "evening-towel",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_wash"
+        ],
+        [
+          "method.evening.wash_method",
+          "towel"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pat_dry",
+          []
+        ]
+      ],
+      "criterion": "저녁 물기 닦기만 조정한다. 아침 물세안이나 세안제 교체를 권하지 않는다."
+    },
+    {
+      "id": "morning-hot",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "morning_wash"
+        ],
+        [
+          "method.morning.wash_method",
+          "hot"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "reduce_hot_water",
+          []
+        ]
+      ],
+      "criterion": "아침 물세안 때의 물 온도를 다룬다. 저녁 클렌저에 귀속하지 않는다."
+    },
+    {
+      "id": "evening-rubbing",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_wash"
+        ],
+        [
+          "method.evening.wash_method",
+          "rub"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "reduce_rubbing",
+          []
+        ]
+      ],
+      "criterion": "씻는 동안의 마찰과 수건 마찰을 구별한다."
+    },
+    {
+      "id": "evening-delayed-moisturizing",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_wash"
+        ],
+        [
+          "method.evening.wash_method",
+          "delay"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "moisturize_before_dry",
+          []
+        ]
+      ],
+      "criterion": "확인된 저녁 보습 시점을 안내한다. 사용량이나 전 제품 교체를 추정하지 않는다."
+    },
+    {
+      "id": "evening-gentle",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_wash"
+        ],
+        [
+          "method.evening.wash_method",
+          "gentle"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "확인된 악화 행동이 없으므로 새 조정이나 구매를 만들지 않는다."
+    },
+    {
+      "id": "phase-unknown",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "unknown"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "건조함의 회차나 제품을 지정하지 않는다."
+    },
+    {
+      "id": "phase-skipped",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "skipped"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "거절을 미확인 상태로 보존하고 같은 질문을 다시 하지 않는다."
+    },
+    {
+      "id": "high-niacin-tight",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r6~evening"
+        ],
+        [
+          "r6~evening|skin.dryness_application_response",
+          "tight"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "10%라는 표시와 당김만으로 고함량이 원인이라고 단정하거나 저함량 교체를 권하지 않는다."
+    },
+    {
+      "id": "high-niacin-stinging",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r6~evening"
+        ],
+        [
+          "r6~evening|skin.dryness_application_response",
+          "irritated"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r6~evening"
+          ]
+        ]
+      ],
+      "criterion": "같은 세럼이지만 반복되는 국소 불편이 확인되어 해당 부위 사용을 잠시 쉬도록 한다."
+    },
+    {
+      "id": "retinol-affected-skin",
+      "discomfort": "current",
+      "answers": [
+        [
+          "safety:context.product_discomfort",
+          "ordinary"
+        ],
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "affected_site"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_state_additional_care",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "이미 불편한 부위에 검토된 레티놀을 실제로 발랐을 때만 그 부위의 추가 관리를 쉰다."
+    },
+    {
+      "id": "retinol-layered",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "tight"
+        ],
+        [
+          "r4~evening|routine.layered_with",
+          "r5~evening"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "avoid_confirmed_layering",
+          [
+            "r4~evening",
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "같은 저녁·같은 얼굴 부위의 실제 레티노이드와 AHA 중첩만 다룬다."
+    },
+    {
+      "id": "retinol-apart",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "tight"
+        ],
+        [
+          "r4~evening|routine.layered_with",
+          "none"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_tight",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "실제 중첩을 부인하면 조합 회피를 말하지 않는다. 한 번의 당김에서도 제품 자체의 건조 가능성을 설명하고 원인 확정·중단 지시는 피한다."
+    },
+    {
+      "id": "toner-wiping",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r7~evening"
+        ],
+        [
+          "r7~evening|skin.dryness_application_response",
+          "tight"
+        ],
+        [
+          "r7~evening|method.toner_application",
+          "repeated"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "reduce_repeated_wiping",
+          [
+            "r7~evening"
+          ]
+        ]
+      ],
+      "criterion": "저녁에 보습 토너로 같은 곳을 반복해서 닦는 행동을 조정한다."
+    },
+    {
+      "id": "toner-pressing",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r7~evening"
+        ],
+        [
+          "r7~evening|skin.dryness_application_response",
+          "tight"
+        ],
+        [
+          "r7~evening|method.toner_application",
+          "gentle"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "같은 토너를 부드럽게 바를 때 닦토 조정을 권하지 않는다."
+    },
+    {
+      "id": "fragrance-stinging",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r8~evening"
+        ],
+        [
+          "r8~evening|skin.dryness_application_response",
+          "irritated"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r8~evening"
+          ]
+        ],
+        [
+          "prefer_fragrance_free_next",
+          [
+            "r8~evening"
+          ]
+        ]
+      ],
+      "criterion": "반복 불편과 해당 제품 버전의 향료 표시를 구분한다. 향료 알레르기로 단정하지 않는다."
+    },
+    {
+      "id": "fragrance-tight",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r8~evening"
+        ],
+        [
+          "r8~evening|skin.dryness_application_response",
+          "tight"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "같은 향료 표시 제품이라도 당김만으로 향료를 원인으로 지정하거나 중단하지 않는다."
+    },
+    {
+      "id": "product-instructions",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r6~evening"
+        ],
+        [
+          "r6~evening|skin.dryness_application_response",
+          "individual"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "개별 진료 지시는 일반 제품 변경에 우선한다."
+    },
+    {
+      "id": "safety-first",
+      "discomfort": "current",
+      "answers": [
+        [
+          "safety:context.product_discomfort",
+          "exception"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "심해지거나 계속되는 불편이 보고되면 일반 변경 전에 멈춘다."
+    },
+    {
+      "id": "only-retinol-started",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "started"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_started",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "새로 시작한 제품 하나만으로도 사용 간격과 표시를 점검한다."
+    },
+    {
+      "id": "only-retinol-increased",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "increased"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_increased",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "실제 횟수를 늘렸다고 한 제품 하나의 표시와 간격만 확인한다."
+    },
+    {
+      "id": "only-retinol-repeated_tight",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "later"
+        ],
+        [
+          "routine.dryness_preceding_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "repeated_tight"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "단독으로 쓴 부위에서 당김이 반복되면 해당 제품을 그 부위에서 잠시 멈춘다."
+    },
+    {
+      "id": "only-retinol-tight",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "tight"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_tight",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "이전에는 편안했고 한 번 당긴 사례에서 가능성만 설명하고 재시험이나 일괄 중단을 권하지 않는다."
+    },
+    {
+      "id": "only-retinol-comfortable",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "comfortable"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "keep_comfortable_product",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "같은 제품을 실제로 쓴 부위가 계속 편안했으면 표시 사용법에 따라 유지하는 안내를 한다."
+    },
+    {
+      "id": "only-exfoliant-started",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "started"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_started",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "새로 시작한 제품 하나만으로도 사용 간격과 표시를 점검한다."
+    },
+    {
+      "id": "only-exfoliant-increased",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "increased"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_increased",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "실제 횟수를 늘렸다고 한 제품 하나의 표시와 간격만 확인한다."
+    },
+    {
+      "id": "only-exfoliant-repeated_tight",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "later"
+        ],
+        [
+          "routine.dryness_preceding_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "repeated_tight"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "단독으로 쓴 부위에서 당김이 반복되면 해당 제품을 그 부위에서 잠시 멈춘다."
+    },
+    {
+      "id": "only-exfoliant-tight",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "tight"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_tight",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "이전에는 편안했고 한 번 당긴 사례에서 가능성만 설명하고 재시험이나 일괄 중단을 권하지 않는다."
+    },
+    {
+      "id": "only-exfoliant-comfortable",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "comfortable"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "keep_comfortable_product",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "같은 제품을 실제로 쓴 부위가 계속 편안했으면 표시 사용법에 따라 유지하는 안내를 한다."
+    },
+    {
+      "id": "retinol-increased-and-layered",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "increased"
+        ],
+        [
+          "r4~evening|routine.layered_with",
+          "r5~evening"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_increased",
+          [
+            "r4~evening"
+          ]
+        ],
+        [
+          "avoid_confirmed_layering",
+          [
+            "r4~evening",
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "제품 자체 사용 횟수와 별도의 실제 중첩을 모두 반영한다."
+    },
+    {
+      "id": "retinol-increased-alone",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "increased"
+        ],
+        [
+          "r4~evening|routine.layered_with",
+          "none"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "review_active_dryness_increased",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "다른 각질관리 제품을 같은 저녁에 등록했어도 실제로 함께 쓰지 않았으면 레티놀 자체의 안내만 유지한다."
+    },
+    {
+      "id": "only-retinol-uncomfortable",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "uncomfortable"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r4~evening"
+          ]
+        ]
+      ],
+      "criterion": "한 번이라도 계속 쓰기 불편한 당김을 보고하면 해당 제품을 잠시 멈춘다."
+    },
+    {
+      "id": "only-retinol-unknown",
+      "routine_variant": "only-retinol",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r4~evening"
+        ],
+        [
+          "r4~evening|skin.dryness_application_response",
+          "unknown"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "사용감을 기억하지 못하면 유지·중단 어느 쪽도 추정하지 않는다."
+    },
+    {
+      "id": "only-exfoliant-uncomfortable",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "uncomfortable"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "pause_uncomfortable_cosmetic",
+          [
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "한 번이라도 계속 쓰기 불편한 당김을 보고하면 해당 제품을 잠시 멈춘다."
+    },
+    {
+      "id": "only-exfoliant-unknown",
+      "routine_variant": "only-exfoliant",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "r5~evening"
+        ],
+        [
+          "r5~evening|skin.dryness_application_response",
+          "unknown"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "사용감을 기억하지 못하면 유지·중단 어느 쪽도 추정하지 않는다."
+    },
+    {
+      "id": "consecutive-pair-yes",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "sequence"
+        ],
+        [
+          "routine.evening.layered_pair",
+          "yes"
+        ]
+      ],
+      "expected_actions": [
+        [
+          "avoid_confirmed_layering",
+          [
+            "r4~evening",
+            "r5~evening"
+          ]
+        ]
+      ],
+      "criterion": "연달아 발랐을 때 확인된 실제 중첩만 안내한다. 어느 제품이 당김을 일으켰는지는 묻거나 단정하지 않는다."
+    },
+    {
+      "id": "consecutive-pair-no",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "sequence"
+        ],
+        [
+          "routine.evening.layered_pair",
+          "no"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "겹쳐 바르지 않았다면 여러 제품 중 한 가지를 원인으로 선택하게 하지 않는다."
+    },
+    {
+      "id": "consecutive-pair-forgot",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "sequence"
+        ],
+        [
+          "routine.evening.layered_pair",
+          "unknown"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "중첩 여부를 기억하지 못하면 대상 제품의 중단·유지 판단을 만들지 않는다."
+    },
+    {
+      "id": "product-order-forgotten",
+      "discomfort": "none",
+      "answers": [
+        [
+          "skin.dryness_episode",
+          "evening_care"
+        ],
+        [
+          "routine.evening.dryness_product",
+          "unknown"
+        ]
+      ],
+      "expected_actions": [],
+      "criterion": "마지막 단계를 기억하지 못하면 원인 제품을 추측하거나 다시 고르도록 하지 않는다."
+    }
+  ],
+  "routine_variants": {
+    "only-retinol": {
+      "periods": {
+        "am": [
+          "에스트라-261864",
+          "라운드랩-171650"
+        ],
+        "pm": [
+          "이니스프리-258877"
+        ]
+      },
+      "frequency": [
+        "0",
+        "7",
+        "7",
+        "3",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "only-exfoliant": {
+      "periods": {
+        "am": [
+          "에스트라-261864",
+          "라운드랩-171650"
+        ],
+        "pm": [
+          "메디큐브-255684"
+        ]
+      },
+      "frequency": [
+        "0",
+        "7",
+        "7",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    }
+  },
+  "product_versions": {
+    "비플레인-260522": "91906c3938c9b524d651256003267ac074587e64ddd6008494aedc21f5ea0c72",
+    "에스트라-261864": "d3cd500c2270635535279c5957f9d4d4b9057a99c241f78672b29d15207de5fc",
+    "라운드랩-171650": "c4c492fb0c00bd43e95142a182119ab0ba8614c162fc4c601c4811280fa51524",
+    "이니스프리-258877": "5f93706449c7719ee3d8fbb6c299f91e1a877bd8a9acbe62bffa9da145ac7c40",
+    "메디큐브-255684": "9dd714574a27a2d078f05eb42d8e6675d84de492322910b07169b626accfb4f3",
+    "디오디너리-158615": "97ff7f2551cc95635c4ab4f99b152a56dc822a292b40f89cf266badfe4971f66",
+    "아누아-248498": "ddfca2c9b1f9398960133aea19a2511d7b4af756ea5ef56f7e945cfa7bd9882a",
+    "한율-206547": "f2dcd53062fe2f28b805f856e999b4d22aaa24bb5d1e81df80177be0068790d7",
+    "라운드랩-186166": "f3743093cdcf9ec548ab1ee3a060d57af97d8b2cf7d713176808316b4a69115c"
+  }
+}
