@@ -1,6 +1,6 @@
 # CSE 406 — Software Engineering
 
-Team CosMate's Ppopy project connects product confirmation and routine review in an iPhone app with guidance on an authorized, output-only home smart mirror.
+Team PPOPY's Ppopy project connects product confirmation and routine review in an iPhone app with guidance on an authorized, output-only home smart mirror.
 
 ## Final deliverables · December 4, 2026
 

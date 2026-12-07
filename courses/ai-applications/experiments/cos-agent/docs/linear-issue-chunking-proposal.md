@@ -1,6 +1,6 @@
 # [Linear Issue 초안] 자연어 입력의 형태소 기반 의미단위(Chunking) 분할 및 Jev 필드 배정 개선
 
-- **Workspace**: Ppopy (CosMate)
+- **Workspace**: Ppopy (PPOPY)
 - **연계 Issue**:
   - `PPO-5` (스마트미러 음성 인터페이스 및 STT 자연어 전처리 파이프라인)
   - `PPO-16` (사용자 일일 사용 기록 및 피부 상태 구조화 저장 계약)

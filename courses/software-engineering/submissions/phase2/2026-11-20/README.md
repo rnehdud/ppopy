@@ -1,6 +1,6 @@
 # Ppopy · Phase 2 C/D
 
-**Team CosMate · CSE 406 Software Engineering · November 20, 2026**
+**Team PPOPY · CSE 406 Software Engineering · November 20, 2026**
 
 Doyeong Koo, Takgeon Kang, and Geonil Won
 
