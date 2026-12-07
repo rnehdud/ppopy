@@ -50,7 +50,7 @@ The original 57-case acceptance audit retains five documented mismatches. See [v
 | Geonil Won | Department of Information Systems | lingsinsillicon12097@gmail.com |
 | Junhyeong Kim | Department of Information Systems | humbahumba605@gmail.com |
 
-### CSE 406: Software Engineering — Team CosMate
+### CSE 406: Software Engineering — Team PPOPY
 
 | Roles | Name | Task description |
 | --- | --- | --- |

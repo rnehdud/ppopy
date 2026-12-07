@@ -1,6 +1,6 @@
 # CSE 406 — Software Engineering
 
-Team CosMate's Ppopy project combines product confirmation, routine records and contextual KB review with proactive guidance on an authorized smart mirror.
+Team PPOPY's Ppopy project combines product confirmation, routine records and contextual KB review with proactive guidance on an authorized smart mirror.
 
 ## Phase 2 submissions
 
