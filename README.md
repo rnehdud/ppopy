@@ -7,7 +7,9 @@
 
 **A focused routine check in the app. A daily briefing on the mirror.**
 
-ppopy helps people review the skincare products they already use. The iPhone app checks the products and their order, asks follow-up questions when an answer could change the guidance, and lets the user approve any changes. A paired smart mirror brings the approved routine and timely reminders into the room where the routine happens.
+ppopy helps people review the skincare products they already use. The iPhone app checks the products and their order, asks follow-up questions when an answer could change the guidance, and lets the user approve any changes.
+
+Each day, ppopy automatically takes the weather forecast and activity cues from a connected calendar into account. The paired smart mirror shows how to adapt the day's skincare to those conditions while keeping the approved routine's goals and sequence intact.
 
 > Hanyang University · CSE 406 Software Engineering & ITE 351 AI & Applications · 2026
 
