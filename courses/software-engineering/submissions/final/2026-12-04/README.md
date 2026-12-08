@@ -2,12 +2,12 @@
 
 | Deliverable | File |
 | --- | --- |
-| Final C/D report, as supplied (15 pages) | [PDF](Ppopy_Final_Submission_CD.pdf) |
+| Final C/D report, with the team role wording updated (15 pages) | [PDF](Ppopy_Final_Submission_CD.pdf) |
 | Final presentation, as supplied | [PowerPoint](Ppopy_Final_Presentation.pptx) |
 | Editable report source | [LaTeX](Ppopy_Final_Submission_CD.tex) |
 | System architecture v2, as supplied | [SVG](../../../architecture/ppopy-system-architecture-v2.svg) |
 
-The original PDF, PPTX and SVG are preserved byte for byte. Filenames are normalized for portable repository paths; their original names and SHA-256 hashes are in [source-manifest.json](source-manifest.json).
+The [PDF before the team role update](https://github.com/rnehdud/ppopy/blob/60a0c46cfbba9e52c74e61c463b21bacabb1c1b8/courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) is available in the repository history. The original filenames and SHA-256 hashes are in [source-manifest.json](source-manifest.json).
 
 ## LaTeX reconstruction
 
