@@ -86,8 +86,3 @@ Department of Information Systems, Hanyang University
 | Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@gmail.com |
 | Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | lingsinsillicon12097@gmail.com |
 | Junhyeong Kim | Data Collection | ITE 351 | humbahumba605@gmail.com |
-
-## Proposal and progress history
-
-- [Archived overview](docs/history/overview-before-20261204.md) records the initial proposal and development updates.
-- [Course submission archive](courses/software-engineering/submissions/README.md) collects the interim and final deliverables.
