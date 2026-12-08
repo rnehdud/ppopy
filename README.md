@@ -85,6 +85,6 @@ Department of Information Systems, Hanyang University
 | Team member | Project contribution | Course | Email |
 | --- | --- | --- | --- |
 | Doyeong Koo | Skincare Domain Modeling & Backend Integration | CSE 406 · ITE 351 | koody1125@hanyang.ac.kr |
-| Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@gmail.com |
-| Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | lingsinsillicon12097@gmail.com |
-| Junhyeong Kim | Data Collection | ITE 351 | humbahumba605@gmail.com |
+| Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@hanyang.ac.kr |
+| Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | kwon123@hanyang.ac.kr |
+| Junhyeong Kim | Data Collection | ITE 351 | humbahumba65@hanyang.ac.kr |
