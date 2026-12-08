@@ -97,8 +97,6 @@ Department of Information Systems, Hanyang University
 | Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | lingsinsillicon12097@gmail.com |
 | Junhyeong Kim | Data Collection | ITE 351 | humbahumba605@gmail.com |
 
-The [archived course role table](docs/history/overview-before-20261204.md#software-engineering-team) records the CSE 406 role assignments.
-
 ## Proposal and progress history
 
 The [archived overview](docs/history/overview-before-20261204.md) preserves the initial proposals and November updates. The [submission index](courses/software-engineering/submissions/README.md) includes earlier course deliverables and the [December 4 submission](courses/software-engineering/submissions/final/2026-12-04/README.md). The final report uses fixed morning and evening mirror slots. Presence-triggered and predicted-start workflows describe earlier proposals.
