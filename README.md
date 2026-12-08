@@ -29,7 +29,7 @@ Each day, ppopy automatically takes the weather forecast and activity cues from 
 
 From product confirmation to a daily briefing, ppopy keeps the review in the app and puts the result where the user follows the routine.
 
-[![ppopy workflow from product selection and routine review to smart mirror guidance](courses/software-engineering/submissions/final/2026-12-04/fig/flow_en.png)](courses/software-engineering/submissions/final/2026-12-04/fig/flow_en.png)
+[![ppopy routine check, optional Google Calendar lookup, and daily briefing on the smart mirror](assets/branding/ppopy-product-flow.svg)](assets/branding/ppopy-product-flow.svg)
 
 [App and smart mirror gallery](docs/media/2026-12-03-04-app-mirror/README.md)
 
