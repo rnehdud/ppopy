@@ -5,98 +5,86 @@
 
 # Skincare routine support, at home
 
-**ppopy** reviews an existing skincare routine and gives timely reminders based on the day's weather and schedule. In the iPhone app, users confirm their products, answer focused follow-up questions, and approve routine changes. An authorized smart mirror displays guidance at a glance.
+**A focused routine check in the app. A daily briefing on the mirror.**
 
-[Demo video](https://www.youtube.com/watch?v=y6UI_RunTS0) · [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) · [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) · [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs)
+ppopy helps people review the skincare products they already use. The iPhone app checks the products and their order, asks follow-up questions when an answer could change the guidance, and lets the user approve any changes.
 
-[Source repository](https://github.com/rnehdud/ppopy) · [English demo slides](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx)
+Each day, ppopy automatically takes the weather forecast and activity cues from a connected calendar into account. The paired smart mirror shows how to adapt the day's skincare to those conditions while keeping the approved routine's goals and sequence intact.
 
-This public course repository supports **CSE 406: Software Engineering** and **ITE 351: AI & Applications**. It includes a runnable local preview, AI experiments, and selected source from the app, backend, and mirror.
+> Hanyang University · CSE 406 Software Engineering & ITE 351 AI & Applications · 2026
 
-## Features
+## Project links
 
-| Feature | How it works |
+| Resource | What you’ll find |
 | --- | --- |
-| **Routine review** | A curated product catalog and a 60-card Knowledge Base (KB) define what facts matter for cleansing, moisturizing, sun protection, and other cosmetic-use decisions. Rules distinguish keeping a routine, adjusting it, and holding guidance when essential facts are missing. |
-| **Adaptive follow-up questions** | Active Feature Acquisition (AFA) selects questions that can change the decision. The runtime resumes the same review when the user answers. |
-| **Evidence-based explanations** | Reference RAG retrieves relevant passages. The Solution SLM explains the result using confirmed context and the retrieved evidence. A guardrail validates generated output, with a rule-based fallback when generation fails. |
-| **Proactive daily briefing** | The daily workflow combines an approved routine with weather and optional calendar signals. The routine stays read-only during this workflow. |
-| **App and smart mirror** | The app handles questions, edits, and approval. The Raspberry Pi kiosk displays the authorized guidance. |
+| [Demo video](https://www.youtube.com/watch?v=y6UI_RunTS0) | A walkthrough of the iPhone routine check and smart mirror. |
+| [Project blog](https://app.notion.com/p/42885edcd93f80ccb517fb409da216f5) | The ppopy project overview, architecture, and app screens. |
+| [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) | Design decisions and experiments behind the KB, AFA, RAG, and model. |
+| [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [LaTeX source](courses/software-engineering/submissions/final/2026-12-04/README.md) | The CSE 406 report, including requirements, use cases, and results. |
+| [English demo slides](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx) | The demo deck and the archived course presentation. |
+| [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs) | Model artifacts from the Qwen3.5-9B QLoRA runs. |
+| [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) | Project issues and progress organized by status. |
 
-## Architecture
+## Product flow and core capabilities
+
+From product confirmation to a daily briefing, ppopy keeps the review in the app and puts the result where the user follows the routine.
+
+[![ppopy routine check, optional Google Calendar lookup, and daily briefing on the smart mirror](assets/branding/ppopy-product-flow.svg)](assets/branding/ppopy-product-flow.svg)
+
+[App and smart mirror gallery](docs/media/2026-12-03-04-app-mirror/README.md)
+
+| Capability | Implementation |
+| --- | --- |
+| **Routine review · 60-card Knowledge Base** | Match the products and confirmed usage to rules for cleansing, moisturizing, sun protection, and related cosmetic-use decisions. Each card defines what to check, when it applies, and when to defer. |
+| **Focused follow-ups · AFA v5** | Choose which missing fact is worth asking about. An answer submitted to `POST /v3/turns` continues the same review under its request ID. |
+| **Source retrieval · Two-tier Reference RAG** | Fetch routine guidance or explicitly scoped regulatory and safety references using Qwen embeddings, a FAISS index, and a Qwen reranker. |
+| **Guidance generation · Qwen3.5-9B QLoRA and Guardrail** | Generate an explanation from confirmed observations, product evidence, and retrieved passages. Check the output before returning it. |
+| **Proactive Daily and Mirror** | Combine a read-only approved routine with the day's weather and calendar activity signals. Show the briefing on the paired mirror, while the app handles edits and approvals. |
+
+## System architecture and engineering invariants
 
 [![ppopy system architecture](courses/software-engineering/architecture/ppopy-system-notion.svg)](courses/software-engineering/architecture/ppopy-system-notion.svg)
 
-The **review path** resolves catalog and user context, evaluates KB rules, and requests missing facts through AFA. The control plane then constructs an evidence-scoped request for the Solution SLM. Tier 1 provides routine reference passages. Tier 2 handles explicitly scoped source questions with document and version constraints. The semantic retrieval experiment uses Qwen embeddings and reranking with a FAISS index. The default local preview uses a hash-based retrieval baseline for integration checks.
+- **Deterministic-first control plane.** The “0 ms” choice fast path bypasses NLU for structured replies. AFA v5 evaluates whether to ask another question or end information gathering locally. The control plane uses that result and its safety checks to decide whether to call RAG and the SLM.
+- **Hard SLM–KB decoupling.** [`SLMRequest`](courses/ai-applications/experiments/cos-agent/beauty_agent/v3_contracts.py) rejects undeclared fields with `extra="forbid"`, including `kb_judgments`. The `allowed_evidence_refs` allowlist limits citations. [`HardSafetyGuardrail`](courses/ai-applications/experiments/cos-agent/beauty_agent/guardrail/hard_guardrail.py) checks output before delivery, with a deterministic fallback for failed or rejected generation.
+- **Two-tier RAG and dual model serving.** Tier 1 has **151 routine reference chunks**. Tier 2 has **92 regulatory and safety-method chunks** and requires an explicit source scope. The [Modal/vLLM serving setup](courses/ai-applications/experiments/cos-agent/deploy/control-plane-modal.env.example) supports scale-to-zero and routes Solution/Hold to QLoRA and Daily Briefing to the base model.
+- **Explicit approval and persistence boundary.** The [internal worker](app-integration/IOS_LAMBDA_RUNTIME.md) has no direct DB access. Outputs can carry `requires_approval=true` and `saved=false`. After explicit approval, the host Lambda uses the RDS Data API to check the routine revision with compare-and-swap (CAS), apply the update, and log the audit entry in one transaction. Unknown and declined answers retain their original states.
 
-The **daily path** reads an approved routine, derives weather and schedule signals, and creates a briefing for the app and mirror. The application source uses a SwiftUI client and documents API Gateway, Lambda and Aurora PostgreSQL for backend execution and persistence. The research and preview runtime uses Python and FastAPI, with an optional Modal/vLLM inference path for the Qwen3.5-9B QLoRA work.
+## Tech stack
 
-| Area | Code and documentation |
+| Area | Stack |
 | --- | --- |
-| Agent control plane, session flow and module contracts | [AI runtime package](courses/ai-applications/experiments/cos-agent/beauty_agent/) |
-| Knowledge Base and rule engine | [KB bundle](KB/README.md) · [Python rule-engine preview](skin_engine/kb_preview/README.md) |
-| Reference RAG | [Pipeline and setup](courses/ai-applications/experiments/cos-agent/docs/reference-rag-pipeline.md) · [Retrieval evaluation](courses/ai-applications/experiments/cos-agent/data/rag/evaluation/README.md) |
-| Model serving and guardrail | [Serving configuration](courses/ai-applications/experiments/cos-agent/deploy/control-plane-modal.env.example) · [Output guardrail](courses/ai-applications/experiments/cos-agent/beauty_agent/guardrail/hard_guardrail.py) |
-| Daily briefing and mirror | [Proactive runtime](courses/ai-applications/experiments/cos-agent/beauty_agent/proactive/) · [Mirror API](courses/ai-applications/experiments/cos-agent/beauty_agent/proactive/MIRROR_API.md) |
-| App, backend, and catalog exports | [Current app source guide](app-integration/FINAL_APP.md) · [File and provenance index](app-integration/APP_SOURCE_INDEX.md) |
+| **Client** | SwiftUI for iPhone. Raspberry Pi 4, DietPi, and Chromium kiosk for the smart mirror. |
+| **Cloud and database** | AWS API Gateway, Lambda, and Aurora PostgreSQL via the RDS Data API. |
+| **AI core and RAG** | Python, FastAPI, Pydantic, a deterministic KB, AFA v5, Qwen3-Embedding-0.6B, FAISS, and Qwen3-Reranker-0.6B. |
+| **Model serving** | Qwen3.5-9B base and QLoRA variants served with vLLM on Modal. |
+| **External APIs** | Open-Meteo for forecasts, Google Calendar for optional activity signals, and OpenAI for photo-based product lookup candidates. |
 
-## Quick start
+## Repository map
 
-### Run the local web preview
-
-Install **Python 3.10+** and [uv](https://docs.astral.sh/uv/getting-started/installation/). From the repository root:
-
-```sh
-uv run --project courses/ai-applications/experiments/cos-agent --locked python tools/control_plane_preview.py
-```
-
-Open [http://127.0.0.1:4188](http://127.0.0.1:4188) to try the catalog, routine review, daily briefing, and mirror view. The default setup uses the bundled catalog and local fallback logic. See the [preview guide](app-preview/README.md) for synthetic inputs, local approval behavior, and optional model configuration.
-
-### Run the standalone KB example
-
-```sh
-python -m skin_engine.kb_preview tests/fixtures/kb_preview/hot_water.json
-```
-
-This fixture exercises the rule engine with synthetic observations. To inspect the separate iOS and backend source layers, follow the [app source guide](app-integration/FINAL_APP.md).
-
-## Verification
-
-```sh
-uv run --project courses/ai-applications/experiments/cos-agent --locked python -m pytest -q tests/control_plane_preview tests/proactive
-python tools/verify_source_manifest.py
-```
-
-For the complete check list, including how to run the KB validator with its output under `outputs/`, see [verification](docs/verification.md). The frozen 57-scenario KB audit retains five documented acceptance mismatches. [Final app checks](app-integration/FINAL_APP.md) and [course evaluation](courses/software-engineering/submissions/final/2026-12-04/README.md) cover separate paths and report their own limits.
-
-## Repository guide
-
-| Path | Contents |
+| Entry point | What it contains |
 | --- | --- |
-| [`courses/software-engineering/`](courses/software-engineering/README.md) | Requirements, system design, submissions, and demo records |
-| [`courses/ai-applications/`](courses/ai-applications/README.md) | AI course scope, runtime experiments, and evaluation assets |
-| [`app-preview/`](app-preview/README.md) | Runnable local UI, bundled catalog, and synthetic workflows |
-| [`app-integration/`](app-integration/README.md) | Selected, dated app and backend source layers |
-| [`KB/`](KB/README.md) and [`skin_engine/`](skin_engine/kb_preview/README.md) | Versioned rules and the standalone engine |
-| [`docs/`](docs/repository-layout.md) | Repository layout, scope, and verification records |
+| [`beauty_agent/`](courses/ai-applications/experiments/cos-agent/beauty_agent/) | Control plane, AFA, retrieval, SLM request contracts, guardrail, and proactive runtime. |
+| [`KB/`](KB/README.md) | Versioned knowledge base, rule cards, and source references. |
+| [`skin_engine/`](skin_engine/kb_preview/README.md) | Deterministic rule evaluation and standalone KB preview. |
+| [`app-integration/`](app-integration/FINAL_APP.md) | Selected iOS, backend, and mirror sources, with catalog and integration documentation. |
+| [`app-preview/`](app-preview/README.md) | Local development UI and bundled catalog for synthetic workflows. |
+| [`courses/`](courses/software-engineering/README.md) · [`docs/`](docs/repository-layout.md) | [AI & Applications](courses/ai-applications/README.md), Software Engineering deliverables, and project documentation. |
 
-## Scope and contributions
+## Scope
 
-The public preview is a development environment. Selected source exports support inspection and offline checks, while production credentials, personal records, and deployment bindings remain private. Course results are based on synthetic cases and team QA. ppopy does not diagnose skin conditions or automatically assess skin improvement.
+The public runtime uses `development_preview` with `production_enabled=false`. Course evaluation uses synthetic cases and team QA.
+ppopy provides non-clinical cosmetic routine guidance and does not diagnose skin conditions.
 
-Read [AGENTS.md](AGENTS.md) and the [repository scope](docs/repository-scope.md) before contributing. Use a task branch and pull request. Keep generated reports in ignored `outputs/` and follow the [source reuse rules](docs/repository-scope.md#public-reference-materials).
+<a name="teams"></a>
 
-## Teams
+## Team
 
 Department of Information Systems, Hanyang University
 
 | Team member | Project contribution | Course | Email |
 | --- | --- | --- | --- |
 | Doyeong Koo | Skincare Domain Modeling & Backend Integration | CSE 406 · ITE 351 | koody1125@hanyang.ac.kr |
-| Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@gmail.com |
-| Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | lingsinsillicon12097@gmail.com |
-| Junhyeong Kim | Data Collection | ITE 351 | humbahumba605@gmail.com |
-
-## Proposal and progress history
-
-The [archived overview](docs/history/overview-before-20261204.md) preserves the initial proposals and November updates. The [submission index](courses/software-engineering/submissions/README.md) includes earlier course deliverables and the [December 4 submission](courses/software-engineering/submissions/final/2026-12-04/README.md). The final report uses fixed morning and evening mirror slots. Presence-triggered and predicted-start workflows describe earlier proposals.
+| Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@hanyang.ac.kr |
+| Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | kwon123@hanyang.ac.kr |
+| Junhyeong Kim | Data Collection | ITE 351 | humbahumba65@hanyang.ac.kr |
