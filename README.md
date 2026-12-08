@@ -11,7 +11,17 @@ ppopy helps people review the skincare products they already use. The iPhone app
 
 > Hanyang University · CSE 406 Software Engineering & ITE 351 AI & Applications · 2026
 
-[Watch the demo](https://www.youtube.com/watch?v=y6UI_RunTS0) · [Project blog](https://app.notion.com/p/42885edcd93f80ccb517fb409da216f5) · [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) · [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf)
+## Project links
+
+| Resource | What you’ll find |
+| --- | --- |
+| [Demo video](https://www.youtube.com/watch?v=y6UI_RunTS0) | A walkthrough of the iPhone routine check and smart mirror. |
+| [Project blog](https://app.notion.com/p/42885edcd93f80ccb517fb409da216f5) | The ppopy project overview, architecture, and app screens. |
+| [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) | Design decisions and experiments behind the KB, AFA, RAG, and model. |
+| [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [LaTeX source](courses/software-engineering/submissions/final/2026-12-04/README.md) | The CSE 406 report, including requirements, use cases, and results. |
+| [English demo slides](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx) | The demo deck and the archived course presentation. |
+| [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs) | Model artifacts from the Qwen3.5-9B QLoRA runs. |
+| [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) | Project issues and progress organized by status. |
 
 ## How ppopy works
 
@@ -55,13 +65,14 @@ The demo follows a routine review in the iPhone app and shows how a paired mirro
 
 [App and smart mirror gallery](docs/media/2026-12-03-04-app-mirror/README.md)
 
-## Project materials
+## Repository and course materials
 
-| Area | Materials |
+| Resource | What you’ll find |
 | --- | --- |
-| **Software Engineering** | [Course overview](courses/software-engineering/README.md) · [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [Report source](courses/software-engineering/submissions/final/2026-12-04/README.md) · [English demo slides](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx) |
-| **AI & Applications** | [Course overview](courses/ai-applications/README.md) · [Hugging Face model artifacts](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs) · [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) |
-| **Repository** | [Local preview](app-preview/README.md) · [Source index](app-integration/APP_SOURCE_INDEX.md) · [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) · [Proposal and submission history](courses/software-engineering/submissions/README.md) · [Archived overview](docs/history/overview-before-20261204.md) |
+| [Software Engineering](courses/software-engineering/README.md) | System requirements, implementation notes, and course deliverables. |
+| [AI & Applications](courses/ai-applications/README.md) | AI course scope and research materials. |
+| [Local preview](app-preview/README.md) · [Source index](app-integration/APP_SOURCE_INDEX.md) | The development preview and an index of the selected application source. |
+| [Submission archive](courses/software-engineering/submissions/README.md) · [Earlier project overview](docs/history/overview-before-20261204.md) | Project proposals, course submissions, and earlier design decisions. |
 
 The public repository includes course experiments, a local preview, and selected application source. ppopy provides cosmetic routine guidance. The course results describe synthetic cases and team QA.
 
