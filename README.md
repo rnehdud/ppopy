@@ -7,7 +7,9 @@
 
 **ppopy** reviews an existing skincare routine and gives timely reminders based on the day's weather and schedule. In the iPhone app, users confirm their products, answer focused follow-up questions, and approve routine changes. An authorized smart mirror displays guidance at a glance.
 
-[Demo video](https://www.youtube.com/watch?v=y6UI_RunTS0) · [Final report](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [Presentation](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx) · [Model artifacts](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs)
+[Demo video](https://www.youtube.com/watch?v=y6UI_RunTS0) · [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) · [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) · [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs)
+
+[Source repository](https://github.com/rnehdud/ppopy) · [English demo slides](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx)
 
 This public course repository supports **CSE 406: Software Engineering** and **ITE 351: AI & Applications**. It includes a runnable local preview, AI experiments, and selected source from the app, backend, and mirror.
 
@@ -23,7 +25,7 @@ This public course repository supports **CSE 406: Software Engineering** and **I
 
 ## Architecture
 
-[![ppopy system architecture](courses/software-engineering/architecture/ppopy-system-architecture-v2.svg)](courses/software-engineering/architecture/ppopy-system-architecture-v2.svg)
+[![ppopy system architecture](courses/software-engineering/architecture/ppopy-system-notion.svg)](courses/software-engineering/architecture/ppopy-system-notion.svg)
 
 The **review path** resolves catalog and user context, evaluates KB rules, and requests missing facts through AFA. The control plane then constructs an evidence-scoped request for the Solution SLM. Tier 1 provides routine reference passages. Tier 2 handles explicitly scoped source questions with document and version constraints. The semantic retrieval experiment uses Qwen embeddings and reranking with a FAISS index. The default local preview uses a hash-based retrieval baseline for integration checks.
 
@@ -86,23 +88,16 @@ Read [AGENTS.md](AGENTS.md) and the [repository scope](docs/repository-scope.md)
 
 ## Teams
 
-### ITE 351: AI & Applications
+Department of Information Systems, Hanyang University
 
-| Name | Organization | Email |
-| --- | --- | --- |
-| Doyeong Koo | Department of Information Systems | koody1125@hanyang.ac.kr |
-| Takgeon Kang | Department of Information Systems | mms123601@gmail.com |
-| Geonil Won | Department of Information Systems | lingsinsillicon12097@gmail.com |
-| Junhyeong Kim | Department of Information Systems | humbahumba605@gmail.com |
+| Team member | Project contribution | Course | Email |
+| --- | --- | --- | --- |
+| Doyeong Koo | Skincare Domain Modeling & Backend Integration | CSE 406 · ITE 351 | koody1125@hanyang.ac.kr |
+| Takgeon Kang | AI System Architecture & Agent Runtime | CSE 406 · ITE 351 | mms123601@gmail.com |
+| Geonil Won | SLM Fine-Tuning & Smart Mirror Integration | CSE 406 · ITE 351 | lingsinsillicon12097@gmail.com |
+| Junhyeong Kim | Data Collection | ITE 351 | humbahumba605@gmail.com |
 
-### CSE 406: Software Engineering — Team PPOPY
-
-| Roles | Name | Task description |
-| --- | --- | --- |
-| User | Takgeon Kang, Geonil Won | Review routine workflows, app questions and mirror usability. |
-| Customer | Doyeong Koo | Define requirements, feature priorities, budget and acceptance criteria. |
-| Software developer | All members | Koo: app/backend, KB and integration; Kang: agent questions and guidance; Won: mirror hardware and display. All: data collection and testing. |
-| Development manager | All members (joint) | Share schedule and progress updates, agree on changes and review system integration. |
+The [archived course role table](docs/history/overview-before-20261204.md#software-engineering-team) records the CSE 406 role assignments.
 
 ## Proposal and progress history
 
