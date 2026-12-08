@@ -76,7 +76,9 @@ From product confirmation to a daily briefing, ppopy keeps the review in the app
 The public runtime uses `development_preview` with `production_enabled=false`. Course evaluation uses synthetic cases and team QA.
 ppopy provides non-clinical cosmetic routine guidance and does not diagnose skin conditions.
 
-## Teams
+<a name="teams"></a>
+
+## Team
 
 Department of Information Systems, Hanyang University
 
