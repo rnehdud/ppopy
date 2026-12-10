@@ -20,6 +20,7 @@ The final report covers requirements R1–R10 and Q1–Q3, implementation module
 | Runnable team app preview | [app-preview](../../app-preview/README.md) |
 | KB and Python preview | [KB](../../KB/README.md) · [skin_engine/kb_preview](../../skin_engine/kb_preview/README.md) |
 | AI experiments | [AI & Applications](../ai-applications/README.md) |
+| Presentation AFA comparison, 57 · 68–69 · 71 · 80 | [Four-question policy experiment and original synthetic results](../ai-applications/experiments/joint-routine-afa-20261119/README.md) |
 | Public export boundaries and historical acceptance audit | [Scope](../../docs/repository-scope.md) · [Verification](../../docs/verification.md) |
 
 The report's synthetic results and team hardware QA are distinct from real-user evaluation and production approval. Publishing the files does not activate services or change runtime settings.

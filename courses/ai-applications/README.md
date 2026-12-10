@@ -4,10 +4,11 @@
 
 Current proposal: **An AI Agent for Evidence-Based Cleansing Routine Support**. The shared KB covers cleansing, moisturizing, and sun protection; the initial research evaluation focuses on facial cleansers.
 
-The agent is intended to retrieve relevant evidence, identify information needed for a decision, ask useful follow-up questions, and explain uncertainty when maintaining or adjusting a routine or considering a product alternative. This repository does not yet contain a trained agent, an independent labeled dataset, or a completed AI comparison.
+The agent is intended to retrieve relevant evidence, identify information needed for a decision, ask useful follow-up questions, and explain uncertainty when maintaining or adjusting a routine or considering a product alternative. The proposal and design below preserve the initial course plan. The historical synthetic policy comparison linked below has a separate scope and does not establish independently validated judgments or user benefit.
 
 ## Assets available now
 
+- [Historical four-question AFA policy comparison](experiments/joint-routine-afa-20261119/README.md): the presentation's 57 / 68–69 / 71 / 80 values, with original synthetic paths and reproducible code. This dated experiment is separate from the course plan below and the current app policy.
 - A [v0.6 draft KB](../../KB/README.md) with explicit source/review states and conditional information requirements.
 - A deterministic [local preview](../../skin_engine/kb_preview/README.md) for structured observations, card comparison, follow-up updates, exceptions and evidence tracing.
 - Synthetic scenarios and software regression tests. They are development assets, not independent expert labels or clinical results.

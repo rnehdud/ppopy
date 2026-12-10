@@ -1,0 +1,40 @@
+{
+  "schema": "ppopy-joint-afa-publication-verification-v1",
+  "verified_on": "2026-12-11",
+  "data_kind": "synthetic",
+  "verification_type": "AI-executed offline replay and CPU retraining; not owner review or independent evaluation",
+  "original_artifacts_overwritten": false,
+  "frozen_trace_replay_paths": 1400,
+  "train_cases": 600,
+  "test_cases": 200,
+  "train_test_families_disjoint": true,
+  "budget_per_case": 4,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "training_steps_per_seed": 8192,
+  "cpu_retraining_full_results_equal": true,
+  "cpu_retraining_uncompressed_traces_equal": true,
+  "ppo_matched": [
+    643,
+    637,
+    634
+  ],
+  "adaptive_rule_matched": 656,
+  "fixed_matched": 532,
+  "hindsight_upper_bound": 744,
+  "available_judgments": 930,
+  "historical_kb_sha256": "10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+  "production_enabled": false,
+  "checks": [
+    "Source and dependency hashes",
+    "Question eligibility and no duplicate questions",
+    "Safety holds and shared KB outcomes",
+    "Exact aggregation and hindsight bounds",
+    "Complete result JSON and decompressed trace equality after retraining",
+    "Relative Markdown links",
+    "Explicit selected-file export inspection"
+  ]
+}
