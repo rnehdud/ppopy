@@ -17,7 +17,7 @@ Each day, ppopy automatically takes the weather forecast and activity cues from 
 
 | Resource | What you’ll find |
 | --- | --- |
-| [Demo video](https://www.youtube.com/watch?v=9Pk_lMewo4Q) | A walkthrough of the iPhone routine check and smart mirror. |
+| [Demo video](https://www.youtube.com/watch?v=_Y88s5F4Z30) | A walkthrough of the iPhone routine check and smart mirror. |
 | [Project blog](https://app.notion.com/p/42885edcd93f80ccb517fb409da216f5) | The ppopy project overview, architecture, and app screens. |
 | [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) | Design decisions and experiments behind the KB, AFA, RAG, and model. |
 | [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [LaTeX source](courses/software-engineering/submissions/final/2026-12-04/README.md) | The CSE 406 report, including requirements, use cases, and results. |
