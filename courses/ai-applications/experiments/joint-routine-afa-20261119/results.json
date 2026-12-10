@@ -1,0 +1,614 @@
+{
+  "budget": 4,
+  "train_cases": 600,
+  "test_cases": 200,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "steps_per_seed": 8192,
+  "kb_sha256": "10e054a8f6f2b363a4a991a3adc096604a11ad115c0ddd01f51789f75b5529dd",
+  "targets": {
+    "B-C02": "evening:cleanser",
+    "B-C05": "evening:cleanser",
+    "B-M01": "evening:lotion",
+    "B-M03": "morning:moisturizing_sunscreen",
+    "B-P02": "morning:moisturizing_sunscreen",
+    "B-P03": "morning:moisturizing_sunscreen"
+  },
+  "fitted_fixed_order": [
+    "sun.coverage_gaps",
+    "sun.reapplication",
+    "method.drying",
+    "moisturizing.after_wash_delay",
+    "skin.dryness",
+    "method.friction",
+    "dose.proxy_amount",
+    "sun.sweat",
+    "moisturizing.comfort",
+    "cleansing.target_load",
+    "cleansing.repeat_wash",
+    "sun.outdoor_time"
+  ],
+  "max_reachable_cards": 744,
+  "max_exact_cases": 73,
+  "paired_examples": {
+    "sun.reapplication": [
+      {
+        "family": "paired",
+        "view": "sun.reapplication",
+        "safety": false,
+        "initial": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "until_completely_dry",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.sweat": "yes"
+        },
+        "truth": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "until_completely_dry",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "none",
+          "sun.sweat": "yes"
+        },
+        "questions": [
+          [
+            "sun.reapplication",
+            "none"
+          ]
+        ],
+        "expected": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        },
+        "actual": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        }
+      },
+      {
+        "family": "paired",
+        "view": "sun.reapplication",
+        "safety": false,
+        "initial": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "until_completely_dry",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.sweat": "yes"
+        },
+        "truth": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "until_completely_dry",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "matched_to_exposure_and_label",
+          "sun.sweat": "yes"
+        },
+        "questions": [
+          [
+            "sun.reapplication",
+            "matched_to_exposure_and_label"
+          ]
+        ],
+        "expected": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:aligned:0db1f7ae"
+        },
+        "actual": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:aligned:0db1f7ae"
+        }
+      }
+    ],
+    "moisturizing.after_wash_delay": [
+      {
+        "family": "paired",
+        "view": "moisturizing.after_wash_delay",
+        "safety": false,
+        "initial": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "none",
+          "sun.sweat": "yes"
+        },
+        "truth": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "until_completely_dry",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "none",
+          "sun.sweat": "yes"
+        },
+        "questions": [
+          [
+            "moisturizing.after_wash_delay",
+            "until_completely_dry"
+          ]
+        ],
+        "expected": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        },
+        "actual": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:difference:9ef247ac",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        }
+      },
+      {
+        "family": "paired",
+        "view": "moisturizing.after_wash_delay",
+        "safety": false,
+        "initial": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "none",
+          "sun.sweat": "yes"
+        },
+        "truth": {
+          "method.friction": "gentle",
+          "method.drying": "pat_gently",
+          "cleansing.target_load": "heavy_sweat",
+          "cleansing.repeat_wash": "purpose_matched",
+          "moisturizing.after_wash_delay": "prompt_while_slightly_damp",
+          "skin.dryness": "persistent",
+          "moisturizing.comfort": "comfortable",
+          "sun.coverage_gaps": "none",
+          "dose.proxy_amount": "according_to_label",
+          "sun.outdoor_time": "none",
+          "sun.reapplication": "none",
+          "sun.sweat": "yes"
+        },
+        "questions": [
+          [
+            "moisturizing.after_wash_delay",
+            "prompt_while_slightly_damp"
+          ]
+        ],
+        "expected": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:aligned:0db1f7ae",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        },
+        "actual": {
+          "B-C02": "B-C02:aligned:0db1f7ae",
+          "B-C05": "B-C05:exception:ee700178",
+          "B-M01": "B-M01:aligned:0db1f7ae",
+          "B-M03": "B-M03:exception:56eab8e8",
+          "B-P02": "B-P02:aligned:0db1f7ae",
+          "B-P03": "B-P03:difference:e96835f5"
+        }
+      }
+    ]
+  },
+  "results": {
+    "cleanser_only": {
+      "cases": 200,
+      "questions": 511,
+      "exact": 8,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 192
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 111
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 0
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 0
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 0
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 0
+        }
+      },
+      "available": 930,
+      "matched": 303
+    },
+    "fixed_all": {
+      "cases": 200,
+      "questions": 767,
+      "exact": 16,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 192
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 111
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 109
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 73
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 39
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 8
+        }
+      },
+      "available": 930,
+      "matched": 532
+    },
+    "fitted_fixed": {
+      "cases": 200,
+      "questions": 765,
+      "exact": 47,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 162
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 14
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 118
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 118
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 83
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 132
+        }
+      },
+      "available": 930,
+      "matched": 627
+    },
+    "adaptive_rule": {
+      "cases": 200,
+      "questions": 767,
+      "exact": 40,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 184
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 38
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 127
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 145
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 84
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 78
+        }
+      },
+      "available": 930,
+      "matched": 656
+    },
+    "ppo-0": {
+      "cases": 200,
+      "questions": 765,
+      "exact": 48,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 192
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 14
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 118
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 117
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 85
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 117
+        }
+      },
+      "available": 930,
+      "matched": 643
+    },
+    "ppo-1": {
+      "cases": 200,
+      "questions": 765,
+      "exact": 46,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 164
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 17
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 138
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 145
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 75
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 98
+        }
+      },
+      "available": 930,
+      "matched": 637
+    },
+    "ppo-2": {
+      "cases": 200,
+      "questions": 765,
+      "exact": 44,
+      "safety_holds": 8,
+      "wrong": 0,
+      "cards": {
+        "B-C02": {
+          "available": 192,
+          "matched": 162
+        },
+        "B-C05": {
+          "available": 111,
+          "matched": 14
+        },
+        "B-M01": {
+          "available": 138,
+          "matched": 138
+        },
+        "B-M03": {
+          "available": 171,
+          "matched": 139
+        },
+        "B-P02": {
+          "available": 126,
+          "matched": 85
+        },
+        "B-P03": {
+          "available": 192,
+          "matched": 96
+        }
+      },
+      "available": 930,
+      "matched": 634
+    }
+  },
+  "outcomes": {
+    "B-C02:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ],
+    "B-C02:difference:be806ff8": [
+      "difference",
+      [
+        "suggest_behavior_change"
+      ],
+      "강한 마찰은 줄이고 기본 도구는 손으로 안내한다. 도구 사용만으로 현재 피부 문제의 원인이라고 설명하지 않는다."
+    ],
+    "B-C05:difference:428f0fcb": [
+      "difference",
+      [
+        "suggest_behavior_change"
+      ],
+      "빈도·단계의 이유를 확인하고 불필요한 반복을 줄일 여지를 안내한다. 피부타입만으로 특정 pH별 주간 횟수를 부과하지 않는다."
+    ],
+    "B-C05:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ],
+    "B-C05:exception:ee700178": [
+      "exception",
+      [
+        "review_exception"
+      ],
+      "개별 지시·상황을 우선 검토하여 유지 또는 별도 검토. 기본값을 강제하지 않는다."
+    ],
+    "B-M01:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ],
+    "B-M01:difference:9ef247ac": [
+      "difference",
+      [
+        "suggest_behavior_change"
+      ],
+      "현재 보유 보습제를 사용하는 시점을 앞당기는 방법을 안내한다. 몇 초·몇 분이라는 임의의 강제 제한은 두지 않는다."
+    ],
+    "B-M03:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ],
+    "B-M03:exception:56eab8e8": [
+      "exception",
+      [
+        "ask_targeted_question",
+        "review_exception"
+      ],
+      "개별 지시·상황을 우선 검토하여 유지 또는 별도 검토. 기본값을 강제하지 않는다."
+    ],
+    "B-M03:exception:16cff7a4": [
+      "exception",
+      [
+        "review_exception",
+        "inform_general_practice"
+      ],
+      "개별 지시·상황을 우선 검토하여 유지 또는 별도 검토. 기본값을 강제하지 않는다."
+    ],
+    "B-P02:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ],
+    "B-P02:difference:2449f688": [
+      "difference",
+      [
+        "suggest_behavior_change"
+      ],
+      "누락 부위·사용량을 확인하고 제품 지침에 맞는 도포법을 안내한다. 피부 면적·정확 g를 필수 입력으로 요구하지 않는다."
+    ],
+    "B-P03:not_applicable:d1611a40": [
+      "not_applicable",
+      [
+        "maintain"
+      ],
+      "현재 적용 범위를 확인해 주세요."
+    ],
+    "B-P03:difference:e96835f5": [
+      "difference",
+      [
+        "suggest_behavior_change"
+      ],
+      "야외 일정과 제품 지침에 맞는 재도포 시점을 안내한다. 실내 체류만으로 일률적인 2시간 알림을 생성하지 않는다."
+    ],
+    "B-P03:aligned:0db1f7ae": [
+      "aligned",
+      [
+        "maintain"
+      ],
+      "해당 항목은 유지. 기준에 맞는다는 사실이 제품 전체의 무해성·효능을 보증하지는 않는다."
+    ]
+  }
+}

@@ -24,6 +24,7 @@ Each day, ppopy automatically takes the weather forecast and activity cues from 
 | [Final presentation (PDF)](courses/software-engineering/submissions/final/2026-12-11/se-G7-ppopy-presentation.pdf) · [Final presentation (PPTX)](courses/software-engineering/submissions/final/2026-12-11/se-G7-ppopy-presentation.pptx) | The final presentation deck in PDF and PowerPoint formats. |
 | [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs) | Model artifacts from the Qwen3.5-9B QLoRA runs. |
 | [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) | Project issues and progress organized by status. |
+| [AFA presentation comparison: 57 · 68–69 · 71 · 80](courses/ai-applications/experiments/joint-routine-afa-20261119/README.md) | Historical synthetic four-question policy experiment, frozen results, and reproduction instructions. |
 
 ## Product flow and core capabilities
 
