@@ -21,7 +21,7 @@ Each day, ppopy automatically takes the weather forecast and activity cues from 
 | [Project blog](https://app.notion.com/p/42885edcd93f80ccb517fb409da216f5) | The ppopy project overview, architecture, and app screens. |
 | [Dev Log](https://app.notion.com/p/42a85edcd93f81cb9843cf0ed6abc647) | Design decisions and experiments behind the KB, AFA, RAG, and model. |
 | [Final report (PDF)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Submission_CD.pdf) · [LaTeX source](courses/software-engineering/submissions/final/2026-12-04/README.md) | The CSE 406 report, including requirements, use cases, and results. |
-| [Final presentation (PDF)](courses/software-engineering/submissions/final/2026-12-11/ppopy-se-final-presentation.pdf) · [Notion](https://app.notion.com/p/42c85edcd93f81e6906fe47b153e222c) · [Presentation archive (PPTX)](courses/software-engineering/submissions/final/2026-12-04/Ppopy_Final_Presentation.pptx) | The final presentation PDF and the archived PowerPoint deck. |
+| [Final presentation (PDF)](courses/software-engineering/submissions/final/2026-12-11/G7-ppopy-se-final-presentation.pdf) · [Final presentation (PPTX)](courses/software-engineering/submissions/final/2026-12-11/G7-ppopy-se-final-presentation.pptx) | The final presentation deck in PDF and PowerPoint formats. |
 | [Hugging Face](https://huggingface.co/ling123/ppopy-qwen35-9b-qlora-runs) | Model artifacts from the Qwen3.5-9B QLoRA runs. |
 | [Issue tracker overview](https://app.notion.com/p/42a85edcd93f811896aeed04485d69ab) | Project issues and progress organized by status. |
 
